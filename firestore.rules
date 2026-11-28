@@ -1,0 +1,436 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Read-only connection health check doc (contains no PII)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Global Hardened Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidClientKey(key) {
+      return key is string && key.size() >= 24 && key.size() <= 64 && key.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email.lower() == 'elhosam77@gmail.com';
+    }
+
+    function isDynamicAdmin() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/adminEmails/$(request.auth.token.email.lower()))
+        && get(/databases/$(database)/documents/adminEmails/$(request.auth.token.email.lower())).data.active == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || isDynamicAdmin();
+    }
+
+    function isValidDateStr(d) {
+      return d is string && (d == '' || (d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    function isValidPlanAndAmount(planType, amount) {
+      return (planType == 'semi_annual' && amount == 300)
+        || (planType == 'annual' && amount == 600);
+    }
+
+    function isValidAdminEmail(data) {
+      return data.keys().hasAll(['email', 'phone', 'displayName', 'active', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'phone', 'displayName', 'active', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 30
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.active is bool
+        && data.addedBy is string && data.addedBy.size() >= 5 && data.addedBy.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPaymentConfig(data) {
+      return data.keys().hasAll(['instapayNumber', 'vodafoneCashNumber', 'accountTitle', 'updatedAt'])
+        && data.keys().hasOnly(['instapayNumber', 'vodafoneCashNumber', 'accountTitle', 'updatedAt'])
+        && data.instapayNumber is string && data.instapayNumber.size() >= 4 && data.instapayNumber.size() <= 30
+        && data.vodafoneCashNumber is string && data.vodafoneCashNumber.size() >= 4 && data.vodafoneCashNumber.size() <= 30
+        && data.accountTitle is string && data.accountTitle.size() >= 1 && data.accountTitle.size() <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriptionRequest(data) {
+      return data.keys().hasAll([
+          'id', 'clientKey', 'tradeName', 'customerPhone',
+          'planType', 'amount', 'receiptProof', 'status', 'adminNote',
+          'startDate', 'endDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'clientKey', 'tradeName', 'customerPhone',
+          'planType', 'amount', 'receiptProof', 'status', 'adminNote',
+          'startDate', 'endDate', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidClientKey(data.clientKey)
+        && data.tradeName is string && data.tradeName.size() >= 1 && data.tradeName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 4 && data.customerPhone.size() <= 30
+        && data.planType is string
+        && data.amount is number
+        && isValidPlanAndAmount(data.planType, data.amount)
+        && data.receiptProof is string && data.receiptProof.size() >= 20 && data.receiptProof.size() <= 350000
+        && data.status in ['pending', 'active', 'rejected', 'canceled']
+        && data.adminNote is string && data.adminNote.size() <= 300
+        && isValidDateStr(data.startDate)
+        && isValidDateStr(data.endDate)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSubscription(data) {
+      return data.keys().hasAll([
+          'clientKey', 'tradeName', 'planType', 'amount',
+          'status', 'startDate', 'endDate', 'lastRequestId',
+          'adminNote', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'clientKey', 'tradeName', 'planType', 'amount',
+          'status', 'startDate', 'endDate', 'lastRequestId',
+          'adminNote', 'updatedAt'
+        ])
+        && isValidClientKey(data.clientKey)
+        && data.tradeName is string && data.tradeName.size() >= 1 && data.tradeName.size() <= 120
+        && data.planType is string
+        && data.amount is number
+        && isValidPlanAndAmount(data.planType, data.amount)
+        && data.status in ['active', 'rejected', 'canceled', 'expired']
+        && data.startDate is string && data.startDate.size() == 10 && data.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.endDate is string && data.endDate.size() == 10 && data.endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isValidId(data.lastRequestId)
+        && data.adminNote is string && data.adminNote.size() <= 300
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMerchantAccount(data) {
+      return data.keys().hasAll([
+          'clientKey', 'configured', 'tradeName', 'pinCode',
+          'securityQuestions', 'nextInvoiceNumber', 'seededV2', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'clientKey', 'configured', 'tradeName', 'pinCode',
+          'securityQuestions', 'nextInvoiceNumber', 'seededV2', 'createdAt', 'updatedAt'
+        ])
+        && isValidClientKey(data.clientKey)
+        && data.configured is bool
+        && data.tradeName is string && data.tradeName.size() <= 120
+        && data.pinCode is string && data.pinCode.size() <= 12
+        && data.securityQuestions is list && data.securityQuestions.size() <= 3
+        && (data.securityQuestions.size() == 0 || data.securityQuestions[0] is map)
+        && data.nextInvoiceNumber is number && data.nextInvoiceNumber >= 1
+        && data.seededV2 is bool
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidMerchantCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'sortOrder', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'sortOrder', 'createdAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.sortOrder is number
+        && data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    function isValidMerchantProduct(data) {
+      return data.keys().hasAll([
+          'id', 'categoryId', 'name', 'defaultPrice', 'unit', 'stockQty', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'categoryId', 'name', 'defaultPrice', 'unit', 'stockQty', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.defaultPrice is number && data.defaultPrice >= 0
+        && data.unit in ['piece', 'weight', 'carton']
+        && data.stockQty is number && data.stockQty >= 0
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidMerchantCustomer(data) {
+      return data.keys().hasAll(['id', 'name', 'phone', 'address', 'notes', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'phone', 'address', 'notes', 'createdAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.address is string && data.address.size() <= 240
+        && data.notes is string && data.notes.size() <= 400
+        && data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    function isValidMerchantInvoice(data) {
+      return data.keys().hasAll([
+          'id', 'invoiceNumber', 'customerId', 'customerName', 'items',
+          'subtotal', 'totalDiscount', 'invoiceDiscount', 'totalAmount',
+          'paidAmount', 'remainingAmount', 'status', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'invoiceNumber', 'customerId', 'customerName', 'items',
+          'subtotal', 'totalDiscount', 'invoiceDiscount', 'totalAmount',
+          'paidAmount', 'remainingAmount', 'status', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.invoiceNumber is number
+        && (data.customerId == null || (data.customerId is string && data.customerId.size() <= 128))
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 160
+        && data.items is list && data.items.size() <= 200
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.subtotal is number
+        && data.totalDiscount is number
+        && data.invoiceDiscount is number
+        && data.totalAmount is number
+        && data.paidAmount is number
+        && data.remainingAmount is number
+        && data.status in ['paid', 'partial', 'credit']
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidMerchantPayment(data) {
+      return data.keys().hasAll([
+          'id', 'customerId', 'customerName', 'invoiceId', 'amount', 'date', 'note', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'customerId', 'customerName', 'invoiceId', 'amount', 'date', 'note', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 160
+        && (data.invoiceId == null || (data.invoiceId is string && data.invoiceId.size() <= 128))
+        && data.amount is number && data.amount >= 0
+        && data.date is string && data.date.size() <= 20
+        && data.note is string && data.note.size() <= 300
+        && data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    function isValidMerchantReturn(data) {
+      return data.keys().hasAll([
+          'id', 'invoiceId', 'customerId', 'customerName', 'productId',
+          'productName', 'unit', 'qty', 'unitPrice', 'refundAmount', 'reason', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'invoiceId', 'customerId', 'customerName', 'productId',
+          'productName', 'unit', 'qty', 'unitPrice', 'refundAmount', 'reason', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && (data.invoiceId == null || (data.invoiceId is string && data.invoiceId.size() <= 128))
+        && (data.customerId == null || (data.customerId is string && data.customerId.size() <= 128))
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 160
+        && data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160
+        && data.unit in ['piece', 'weight', 'carton']
+        && data.qty is number && data.qty > 0
+        && data.unitPrice is number && data.unitPrice >= 0
+        && data.refundAmount is number && data.refundAmount >= 0
+        && data.reason is string && data.reason.size() <= 300
+        && data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    // 1. Authorized Admin Emails (strictly admin-only read/write, PII isolated)
+    match /adminEmails/{emailDoc} {
+      allow get: if isAdmin() && emailDoc is string && emailDoc.size() >= 5 && emailDoc.size() <= 160;
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && emailDoc is string && emailDoc.size() >= 5 && emailDoc.size() <= 160
+        && isValidAdminEmail(incoming())
+        && incoming().email.lower() == emailDoc
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && emailDoc is string && emailDoc.size() >= 5 && emailDoc.size() <= 160
+        && isValidAdminEmail(incoming())
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'displayName', 'active']);
+      allow delete: if isAdmin() && emailDoc != 'elhosam77@gmail.com';
+    }
+
+    // 2. Public Payment Numbers Config (InstaPay / Vodafone Cash), writable only by Admin
+    match /appConfig/{docId} {
+      allow get: if docId == 'paymentInfo';
+      allow create, update: if docId == 'paymentInfo'
+        && isAdmin()
+        && isValidPaymentConfig(incoming())
+        && incoming().updatedAt == request.time;
+    }
+
+    // 3. Customer Subscription Payment Requests (created without Google login; read/manage strictly Admin-only)
+    match /subscriptionRequests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId)
+        && isValidSubscriptionRequest(incoming())
+        && incoming().id == requestId
+        && incoming().status == 'pending'
+        && incoming().startDate == ''
+        && incoming().endDate == ''
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId) && isAdmin()
+        && isValidSubscriptionRequest(incoming())
+        && incoming().id == existing().id
+        && incoming().clientKey == existing().clientKey
+        && incoming().tradeName == existing().tradeName
+        && incoming().customerPhone == existing().customerPhone
+        && incoming().planType == existing().planType
+        && incoming().amount == existing().amount
+        && incoming().receiptProof == existing().receiptProof
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'startDate', 'endDate', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // 4. Authoritative User Subscriptions (no PII; readable by unguessable clientKey or Admin; writable strictly by Admin)
+    match /subscriptions/{clientKey} {
+      allow get: if isValidClientKey(clientKey);
+      allow list: if isAdmin();
+      allow create: if isValidClientKey(clientKey) && isAdmin()
+        && isValidUserSubscription(incoming())
+        && incoming().clientKey == clientKey
+        && incoming().updatedAt == request.time;
+      allow update: if isValidClientKey(clientKey) && isAdmin()
+        && isValidUserSubscription(incoming())
+        && incoming().clientKey == existing().clientKey
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tradeName', 'planType', 'amount',
+          'status', 'startDate', 'endDate', 'lastRequestId', 'adminNote', 'updatedAt'
+        ]);
+      allow delete: if isValidClientKey(clientKey) && isAdmin();
+    }
+
+    // 5. Per-Merchant Cloud Database (isolated by unguessable clientKey; Admin can list/audit)
+    match /merchants/{clientKey} {
+      allow get: if isValidClientKey(clientKey) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidClientKey(clientKey)
+        && isValidMerchantAccount(incoming())
+        && incoming().clientKey == clientKey;
+      allow update: if isValidClientKey(clientKey)
+        && isValidMerchantAccount(incoming())
+        && incoming().clientKey == existing().clientKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'configured', 'tradeName', 'pinCode', 'securityQuestions',
+          'nextInvoiceNumber', 'seededV2', 'updatedAt'
+        ]);
+      allow delete: if isValidClientKey(clientKey) && isAdmin();
+
+      match /categories/{categoryId} {
+        allow get: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(categoryId);
+        allow list: if isValidClientKey(clientKey) || isAdmin();
+        allow create: if isValidClientKey(clientKey) && isValidId(categoryId)
+          && isValidMerchantCategory(incoming()) && incoming().id == categoryId;
+        allow update: if isValidClientKey(clientKey) && isValidId(categoryId)
+          && isValidMerchantCategory(incoming()) && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sortOrder']);
+        allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(categoryId);
+      }
+
+      match /products/{productId} {
+        allow get: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(productId);
+        allow list: if isValidClientKey(clientKey) || isAdmin();
+        allow create: if isValidClientKey(clientKey) && isValidId(productId)
+          && isValidMerchantProduct(incoming()) && incoming().id == productId;
+        allow update: if isValidClientKey(clientKey) && isValidId(productId)
+          && isValidMerchantProduct(incoming()) && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'categoryId', 'name', 'defaultPrice', 'unit', 'stockQty', 'updatedAt'
+          ]);
+        allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(productId);
+      }
+
+      match /customers/{customerId} {
+        allow get: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(customerId);
+        allow list: if isValidClientKey(clientKey) || isAdmin();
+        allow create: if isValidClientKey(clientKey) && isValidId(customerId)
+          && isValidMerchantCustomer(incoming()) && incoming().id == customerId;
+        allow update: if isValidClientKey(clientKey) && isValidId(customerId)
+          && isValidMerchantCustomer(incoming()) && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'notes']);
+        allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(customerId);
+      }
+
+      match /invoices/{invoiceId} {
+        allow get: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(invoiceId);
+        allow list: if isValidClientKey(clientKey) || isAdmin();
+        allow create: if isValidClientKey(clientKey) && isValidId(invoiceId)
+          && isValidMerchantInvoice(incoming()) && incoming().id == invoiceId;
+        allow update: if isValidClientKey(clientKey) && isValidId(invoiceId)
+          && isValidMerchantInvoice(incoming()) && incoming().id == existing().id
+          && incoming().invoiceNumber == existing().invoiceNumber
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'customerId', 'customerName', 'items', 'subtotal', 'totalDiscount',
+            'invoiceDiscount', 'totalAmount', 'paidAmount', 'remainingAmount',
+            'status', 'notes', 'updatedAt'
+          ]);
+        allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(invoiceId);
+      }
+
+      match /payments/{paymentId} {
+        allow get: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(paymentId);
+        allow list: if isValidClientKey(clientKey) || isAdmin();
+        allow create: if isValidClientKey(clientKey) && isValidId(paymentId)
+          && isValidMerchantPayment(incoming()) && incoming().id == paymentId;
+        allow update: if isValidClientKey(clientKey) && isValidId(paymentId)
+          && isValidMerchantPayment(incoming()) && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'customerId', 'customerName', 'invoiceId', 'amount', 'date', 'note'
+          ]);
+        allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(paymentId);
+      }
+
+      match /returns/{returnId} {
+        allow get: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(returnId);
+        allow list: if isValidClientKey(clientKey) || isAdmin();
+        allow create: if isValidClientKey(clientKey) && isValidId(returnId)
+          && isValidMerchantReturn(incoming()) && incoming().id == returnId;
+        allow update: if isValidClientKey(clientKey) && isValidId(returnId)
+          && isValidMerchantReturn(incoming()) && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'invoiceId', 'customerId', 'customerName', 'productId',
+            'productName', 'unit', 'qty', 'unitPrice', 'refundAmount', 'reason'
+          ]);
+        allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(returnId);
+      }
+    }
+  }
+}

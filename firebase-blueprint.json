@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "AdminEmail": {
+      "title": "AdminEmail",
+      "description": "Authorized admin account keyed by lowercase verified email address.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "active": { "type": "boolean" },
+        "addedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "phone", "displayName", "active", "addedBy", "createdAt"]
+    },
+    "PaymentConfig": {
+      "title": "PaymentConfig",
+      "description": "Public InstaPay and Vodafone Cash numbers displayed on subscription checkout.",
+      "type": "object",
+      "properties": {
+        "instapayNumber": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "vodafoneCashNumber": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "accountTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instapayNumber", "vodafoneCashNumber", "accountTitle", "updatedAt"]
+    },
+    "SubscriptionRequest": {
+      "title": "SubscriptionRequest",
+      "description": "Customer subscription payment request submitted with name, phone, and receipt proof.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientKey": { "type": "string", "minLength": 24, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tradeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "planType": { "type": "string", "enum": ["semi_annual", "annual"] },
+        "amount": { "type": "number" },
+        "receiptProof": { "type": "string", "minLength": 20, "maxLength": 350000 },
+        "status": { "type": "string", "enum": ["pending", "active", "rejected", "canceled"] },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "startDate": { "type": "string", "maxLength": 10 },
+        "endDate": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "clientKey", "tradeName", "customerPhone", "planType",
+        "amount", "receiptProof", "status", "adminNote", "startDate",
+        "endDate", "createdAt", "updatedAt"
+      ]
+    },
+    "UserSubscription": {
+      "title": "UserSubscription",
+      "description": "Authoritative subscription status per device clientKey managed strictly by admins.",
+      "type": "object",
+      "properties": {
+        "clientKey": { "type": "string", "minLength": 24, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tradeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "planType": { "type": "string", "enum": ["semi_annual", "annual"] },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "rejected", "canceled", "expired"] },
+        "startDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "endDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "lastRequestId": { "type": "string", "maxLength": 128 },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "clientKey", "tradeName", "planType", "amount", "status",
+        "startDate", "endDate", "lastRequestId", "adminNote", "updatedAt"
+      ]
+    },
+    "MerchantAccount": {
+      "title": "MerchantAccount",
+      "description": "Per-merchant ledger account settings and counters stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "clientKey": { "type": "string", "minLength": 24, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "configured": { "type": "boolean" },
+        "tradeName": { "type": "string", "maxLength": 120 },
+        "pinCode": { "type": "string", "maxLength": 12 },
+        "securityQuestions": { "type": "array" },
+        "nextInvoiceNumber": { "type": "number" },
+        "seededV2": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "clientKey", "configured", "tradeName", "pinCode",
+        "securityQuestions", "nextInvoiceNumber", "seededV2", "createdAt", "updatedAt"
+      ]
+    },
+    "MerchantCategory": {
+      "title": "MerchantCategory",
+      "description": "Product category belonging to a merchant account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "sortOrder", "createdAt"]
+    },
+    "MerchantProduct": {
+      "title": "MerchantProduct",
+      "description": "Product & warehouse stock belonging to a merchant account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "defaultPrice": { "type": "number" },
+        "unit": { "type": "string", "enum": ["piece", "weight", "carton"] },
+        "stockQty": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "categoryId", "name", "defaultPrice", "unit", "stockQty", "createdAt", "updatedAt"]
+    },
+    "MerchantCustomer": {
+      "title": "MerchantCustomer",
+      "description": "Customer record belonging to a merchant account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 240 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "phone", "address", "notes", "createdAt"]
+    },
+    "MerchantInvoice": {
+      "title": "MerchantInvoice",
+      "description": "Invoice record belonging to a merchant account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "number" },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "totalDiscount": { "type": "number" },
+        "invoiceDiscount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["paid", "partial", "credit"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "id", "invoiceNumber", "customerId", "customerName", "items",
+        "subtotal", "totalDiscount", "invoiceDiscount", "totalAmount",
+        "paidAmount", "remainingAmount", "status", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "MerchantPayment": {
+      "title": "MerchantPayment",
+      "description": "Customer payment record belonging to a merchant account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 20 },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "customerId", "customerName", "invoiceId", "amount", "date", "note", "createdAt"]
+    },
+    "MerchantReturn": {
+      "title": "MerchantReturn",
+      "description": "Returned item record belonging to a merchant account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "unit": { "type": "string", "enum": ["piece", "weight", "carton"] },
+        "qty": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "refundAmount": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "id", "invoiceId", "customerId", "customerName", "productId",
+        "productName", "unit", "qty", "unitPrice", "refundAmount", "reason", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/adminEmails/{email}": {
+      "schema": { "$ref": "#/entities/AdminEmail" },
+      "description": "Authorized admin accounts, readable and writable only by admins."
+    },
+    "/appConfig/{docId}": {
+      "schema": { "$ref": "#/entities/PaymentConfig" },
+      "description": "Public InstaPay and Vodafone Cash numbers (paymentInfo doc), writable only by admins."
+    },
+    "/subscriptionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SubscriptionRequest" },
+      "description": "Subscription payment requests created by users with receipt screenshots; readable, updatable, and deletable strictly by admins."
+    },
+    "/subscriptions/{clientKey}": {
+      "schema": { "$ref": "#/entities/UserSubscription" },
+      "description": "Authoritative subscription status keyed by private high-entropy clientKey; writable only by admins."
+    },
+    "/merchants/{clientKey}": {
+      "schema": { "$ref": "#/entities/MerchantAccount" },
+      "description": "Per-merchant ledger account settings and invoice counter keyed by private clientKey."
+    },
+    "/merchants/{clientKey}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MerchantCategory" },
+      "description": "Merchant product categories."
+    },
+    "/merchants/{clientKey}/products/{productId}": {
+      "schema": { "$ref": "#/entities/MerchantProduct" },
+      "description": "Merchant products and warehouse stock quantities."
+    },
+    "/merchants/{clientKey}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/MerchantCustomer" },
+      "description": "Merchant credit/cash customers."
+    },
+    "/merchants/{clientKey}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/MerchantInvoice" },
+      "description": "Merchant sales invoices."
+    },
+    "/merchants/{clientKey}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/MerchantPayment" },
+      "description": "Merchant customer payments."
+    },
+    "/merchants/{clientKey}/returns/{returnId}": {
+      "schema": { "$ref": "#/entities/MerchantReturn" },
+      "description": "Merchant product return records."
+    }
+  }
+}

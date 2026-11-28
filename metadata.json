@@ -1,0 +1,6 @@
+{
+  "name": "الكراسة الصفراء",
+  "description": "تطبيق الكراسة الصفراء لإدارة المبيعات الميدانية والجملة والآجل والمخزن بالتصوير الذكي.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
