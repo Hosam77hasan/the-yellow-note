@@ -383,9 +383,30 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
               <p className="text-xs text-[#A7F3D0]/75 leading-relaxed">
                 لضمان حماية صور إيصالات العملاء وقواعد بيانات Firebase من أي دخول غير مصرح به.
               </p>
+              {statusMsg && (
+                <p className="rounded-xl border border-rose-400/40 bg-rose-950/40 px-3 py-2 text-xs font-bold text-rose-200">
+                  {statusMsg}
+                </p>
+              )}
               <button
                 type="button"
-                onClick={() => signInWithPopup(auth, googleProvider)}
+                onClick={async () => {
+                  setStatusMsg(null);
+                  try {
+                    await signInWithPopup(auth, googleProvider);
+                  } catch (err) {
+                    const msg = err instanceof Error ? err.message : String(err);
+                    if (msg.includes('unauthorized-domain')) {
+                      setStatusMsg(
+                        `النطاق الحالي (${window.location.hostname}) غير مضاف في Authorized domains داخل إعدادات Firebase Authentication.`
+                      );
+                    } else if (msg.includes('popup-closed-by-user')) {
+                      setStatusMsg('تم إغلاق نافذة تسجيل الدخول قبل الإتمام.');
+                    } else {
+                      setStatusMsg('تعذر تسجيل الدخول بجوجل — تأكد من السماح بالنوافذ المنبثقة.');
+                    }
+                  }
+                }}
                 className="emerald-key w-full max-w-xs mx-auto min-h-[46px] rounded-2xl text-sm font-extrabold"
               >
                 تأكيد حساب الأدمن (Google)
