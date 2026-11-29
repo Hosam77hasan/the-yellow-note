@@ -229,10 +229,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           >
             <img
-              src="./cd-icon-192.png"
+              src="./cd-emblem-192.png"
               alt="Cash Dash"
               referrerPolicy="no-referrer"
-              className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border border-white/15 shadow-xl"
+              className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover shadow-xl"
             />
           </motion.div>
           <span dir="ltr" className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#E8F0EC] leading-tight">

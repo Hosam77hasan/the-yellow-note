@@ -14,10 +14,10 @@ export const AppLogo: React.FC<AppLogoProps> = ({ size = 'md', tradeName }) => {
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 select-none">
       <img
-        src="./cash-dash-icon.png"
+        src="./cd-emblem-192.png"
         alt="Cash Dash"
         referrerPolicy="no-referrer"
-        className={`${iconClass} object-cover shrink-0 border border-white/15 shadow-sm`}
+        className={`${iconClass} object-cover shrink-0 shadow-sm`}
       />
       <span className="flex flex-col text-right leading-none">
         <span dir="ltr" className={`${titleClass} font-extrabold tracking-tight text-[#E8F0EC]`}>

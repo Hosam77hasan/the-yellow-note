@@ -18,11 +18,10 @@ export default defineConfig(() => {
         filename: 'sw.ts',
         registerType: 'autoUpdate',
         includeAssets: [
-          'cash-dash-icon.png',
-          'cd-apple-touch-icon.png',
-          'cd-icon-192.png',
-          'cd-icon-512.png',
-          'cd-icon-maskable-512.png',
+          'cd-emblem-apple.png',
+          'cd-emblem-192.png',
+          'cd-emblem-512.png',
+          'cd-emblem-maskable-512.png',
         ],
         manifest: {
           id: isGhPages ? './' : '/',
@@ -30,9 +29,8 @@ export default defineConfig(() => {
           short_name: 'Cash Dash',
           description: 'تطبيق Cash Dash لإدارة المبيعات والجملة والآجل والمخزن بحساب سحابي متزامن.',
           theme_color: '#0A110D',
-          background_color: '#0A110D',
+          background_color: '#2D5435',
           display: 'standalone',
-          display_override: ['fullscreen', 'standalone'],
           orientation: 'portrait',
           start_url: isGhPages ? './' : '/',
           scope: isGhPages ? './' : '/',
@@ -40,19 +38,19 @@ export default defineConfig(() => {
           lang: 'ar',
           icons: [
             {
-              src: isGhPages ? './cd-icon-192.png' : '/cd-icon-192.png',
+              src: isGhPages ? './cd-emblem-192.png' : '/cd-emblem-192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: isGhPages ? './cd-icon-512.png' : '/cd-icon-512.png',
+              src: isGhPages ? './cd-emblem-512.png' : '/cd-emblem-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: isGhPages ? './cd-icon-maskable-512.png' : '/cd-icon-maskable-512.png',
+              src: isGhPages ? './cd-emblem-maskable-512.png' : '/cd-emblem-maskable-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -64,7 +62,7 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,woff,woff2}'],
         },
         devOptions: {
-          enabled: false,
+          enabled: true,
           type: 'module',
         },
       }),

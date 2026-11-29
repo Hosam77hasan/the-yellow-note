@@ -58,8 +58,8 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'Cash Dash';
   const options: NotificationOptions = {
     body: payload.body || 'لديك إشعار جديد في Cash Dash',
-    icon: './cd-icon-192.png',
-    badge: './cd-icon-192.png',
+    icon: './cd-emblem-192.png',
+    badge: './cd-emblem-192.png',
     dir: 'rtl',
     lang: 'ar',
     tag: payload.tag || 'cashdash-alert',

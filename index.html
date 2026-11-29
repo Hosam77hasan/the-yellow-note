@@ -14,8 +14,20 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Cash Dash" />
-    <link rel="apple-touch-icon" href="./cd-apple-touch-icon.png" />
-    <link rel="icon" type="image/png" href="./cd-icon-192.png" />
+    <link rel="apple-touch-icon" href="./cd-emblem-apple.png" />
+    <link rel="icon" type="image/png" href="./cd-emblem-192.png" />
+    <script>
+      window.__cdDeferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__cdDeferredPrompt = e;
+        window.dispatchEvent(new CustomEvent('cd-install-ready'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__cdDeferredPrompt = null;
+        window.dispatchEvent(new CustomEvent('cd-app-installed'));
+      });
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
