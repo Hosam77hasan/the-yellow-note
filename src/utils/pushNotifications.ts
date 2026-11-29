@@ -41,15 +41,16 @@ export async function showInstantNotification(title: string, body: string): Prom
       if (reg) {
         await reg.showNotification(title, {
           body,
-          icon: './pwa-192x192.png',
-          badge: './pwa-192x192.png',
+          icon: './cd-emblem-192.png',
+          badge: './cd-emblem-192.png',
           dir: 'rtl',
           lang: 'ar',
+          requireInteraction: true,
         });
         return;
       }
     }
-    new Notification(title, { body, icon: './pwa-192x192.png', dir: 'rtl', lang: 'ar' });
+    new Notification(title, { body, icon: './cd-emblem-192.png', dir: 'rtl', lang: 'ar' });
   } catch {
     // Ignore browser restriction errors
   }

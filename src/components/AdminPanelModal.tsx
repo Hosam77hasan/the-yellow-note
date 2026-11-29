@@ -44,6 +44,7 @@ import {
   type UserSubscriptionRecord,
 } from '../db/subscriptionDb';
 import { registerDevicePush, showInstantNotification } from '../utils/pushNotifications';
+import { computeAccessState } from '../utils/deviceTrial';
 
 interface AdminPanelModalProps {
   onClose: () => void;
@@ -168,6 +169,17 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
       setVerifyingPass(false);
     }
   };
+
+  useEffect(() => {
+    if (!passcodeUnlocked || !isAdmin) return;
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      registerDevicePush({ role: 'admin', adminToken })
+        .then((res) => {
+          if (res.ok) setPushMsg('إشعارات الخلفية مفعّلة — يصلك تنبيه فوري حتى عند إغلاق التطبيق ✅');
+        })
+        .catch(() => {});
+    }
+  }, [passcodeUnlocked, isAdmin, adminToken]);
 
   const handleEnableAdminPush = async () => {
     const res = await registerDevicePush({ role: 'admin', adminToken });
@@ -701,6 +713,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                             <p className="text-[11px] text-[#D1FAE5] mt-1">
                               من <span className="font-num">{sub.startDate}</span> إلى{' '}
                               <span className="font-num text-[#FACC15]">{sub.endDate}</span>
+                            </p>
+                            <p className="text-[11px] font-bold text-[#FACC15] mt-0.5">
+                              {computeAccessState(null, sub).badgeText}
                             </p>
                           </div>
                           <span

@@ -39,6 +39,8 @@ interface CustomersTabProps {
   openAddTrigger?: number;
   onStartInvoiceForCustomer: (customerId: string) => void;
   onDataChanged: () => Promise<void>;
+  isPreviewMode?: boolean;
+  onPromptRealSetup?: (actionLabel?: string) => void;
 }
 
 export const CustomersTab: React.FC<CustomersTabProps> = ({
@@ -52,6 +54,8 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
   openAddTrigger = 0,
   onStartInvoiceForCustomer,
   onDataChanged,
+  isPreviewMode = false,
+  onPromptRealSetup,
 }) => {
   const [subView, setSubView] = useState<'all' | 'credit'>('all');
   const [search, setSearch] = useState('');
@@ -150,6 +154,10 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
 
   const handleRecordPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isPreviewMode) {
+      onPromptRealSetup?.('تسجيل دفعة سداد');
+      return;
+    }
     if (!activeCustomerData) return;
     const amount = Number(payAmount);
     if (!amount || amount <= 0) return;
@@ -191,7 +199,11 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => setShowAddCustomer(true)}
+            onClick={() =>
+              isPreviewMode
+                ? onPromptRealSetup?.('إضافة عميل جديد')
+                : setShowAddCustomer(true)
+            }
             className="white-key min-h-[40px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold whitespace-nowrap shrink-0"
           >
             <UserPlus className="h-3.5 w-3.5" />
@@ -635,6 +647,11 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
           products={products}
           customers={customers}
           onSave={async (updated, prev) => {
+            if (isPreviewMode) {
+              setEditingInvoice(null);
+              onPromptRealSetup?.('تعديل وحفظ الفاتورة');
+              return;
+            }
             await saveInvoiceWithStock(updated, prev);
             await onDataChanged();
             setEditingInvoice(null);

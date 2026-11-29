@@ -141,7 +141,10 @@ async function sendPushBatch(
 
   for (const sub of subs) {
     try {
-      await webpush.sendNotification(sub, body);
+      await webpush.sendNotification(sub, body, {
+        TTL: 60 * 60 * 24,
+        urgency: 'high',
+      });
       sent += 1;
       remaining.push(sub);
     } catch (err: unknown) {
@@ -156,6 +159,7 @@ async function sendPushBatch(
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', true);
   const vapid = initVapid();
   app.use(express.json({ limit: '20mb' }));
 
@@ -179,7 +183,7 @@ async function startServer() {
     res.json({ supported: true, publicKey: vapid.publicKey });
   });
 
-  // Register device PushSubscription for customer or admin
+  // Register or refresh device PushSubscription for customer or admin
   app.post('/api/push/subscribe', (req, res) => {
     const { role, clientKey, subscription } = req.body || {};
     if (!isValidPushSub(subscription)) {
@@ -194,11 +198,12 @@ async function startServer() {
         res.status(401).json({ ok: false, error: 'يتطلب التحقق من كلمة مرور الإدارة.' });
         return;
       }
-      if (!store.admins.some((s) => s.endpoint === subscription.endpoint)) {
-        store.admins.push(subscription);
-        writeStoredSubscriptions(store);
-      }
-      res.json({ ok: true, role: 'admin' });
+      store.admins = [
+        ...store.admins.filter((s) => s.endpoint !== subscription.endpoint),
+        subscription,
+      ].slice(-10);
+      writeStoredSubscriptions(store);
+      res.json({ ok: true, role: 'admin', total: store.admins.length });
       return;
     }
 
@@ -208,10 +213,11 @@ async function startServer() {
       /^[a-zA-Z0-9_-]{24,64}$/.test(clientKey)
     ) {
       const list = store.customers[clientKey] || [];
-      if (!list.some((s) => s.endpoint === subscription.endpoint)) {
-        store.customers[clientKey] = [...list, subscription].slice(-5);
-        writeStoredSubscriptions(store);
-      }
+      store.customers[clientKey] = [
+        ...list.filter((s) => s.endpoint !== subscription.endpoint),
+        subscription,
+      ].slice(-5);
+      writeStoredSubscriptions(store);
       res.json({ ok: true, role: 'customer' });
       return;
     }
@@ -301,9 +307,21 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    app.use(express.static(distPath, { index: false }));
+    app.get('*', (req, res) => {
+      const indexPath = path.join(distPath, 'index.html');
+      try {
+        let html = fs.readFileSync(indexPath, 'utf8');
+        const host = req.get('host');
+        if (host) {
+          const proto = (req.headers['x-forwarded-proto'] as string)?.split(',')[0]?.trim() || req.protocol || 'https';
+          const absCardUrl = `${proto}://${host}/cd-share-card.png`;
+          html = html.replace(/\.\/cd-share-card\.png/g, absCardUrl);
+        }
+        res.type('html').send(html);
+      } catch {
+        res.sendFile(indexPath);
+      }
     });
   }
 

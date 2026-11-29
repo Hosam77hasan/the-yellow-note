@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Check, Cloud, Crown, KeyRound, Store, X } from 'lucide-react';
+import { Check, Cloud, Crown, KeyRound, Share2, ShieldCheck, Store, X } from 'lucide-react';
 import type { AppSettings } from '../types/ledger';
+import { DEFAULT_SECURITY_QUESTIONS } from '../types/ledger';
 import { saveAppSettings } from '../db/ledgerDb';
+import { shareCashDashApp } from '../utils/fullscreen';
 
 interface SettingsModalProps {
   settings: AppSettings;
@@ -18,6 +20,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const [tradeName, setTradeName] = useState(settings.tradeName);
   const [newPin, setNewPin] = useState(settings.pinCode);
+  const [secA1, setSecA1] = useState(settings.securityQuestions[0]?.answer || '');
+  const [secA2, setSecA2] = useState(settings.securityQuestions[1]?.answer || '');
+  const [secA3, setSecA3] = useState(settings.securityQuestions[2]?.answer || '');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -27,10 +32,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setStatusMsg('يجب أن يكون الباسوورد 4 أرقام.');
       return;
     }
+    const answers = [secA1.trim(), secA2.trim(), secA3.trim()];
+    const hasAnyAnswer = answers.some((a) => a.length > 0);
+    const hasAllAnswers = answers.every((a) => a.length > 0);
+    if (hasAnyAnswer && !hasAllAnswers) {
+      setStatusMsg('يرجى إكمال إجابات الأسئلة الثلاثة معاً لتفعيل استرجاع الباسوورد، أو تركها فارغة.');
+      return;
+    }
+
     const updated: AppSettings = {
       ...settings,
       tradeName: tradeName.trim() || settings.tradeName,
       pinCode: cleanPin,
+      securityQuestions: hasAllAnswers
+        ? [
+            { question: DEFAULT_SECURITY_QUESTIONS[0], answer: answers[0] },
+            { question: DEFAULT_SECURITY_QUESTIONS[1], answer: answers[1] },
+            { question: DEFAULT_SECURITY_QUESTIONS[2], answer: answers[2] },
+          ]
+        : [],
       updatedAt: new Date().toISOString(),
     };
     await saveAppSettings(updated);
@@ -97,12 +117,56 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
 
+            {/* Optional Security Questions for PIN Recovery */}
+            <div className="rounded-2xl border border-white/10 bg-black/25 p-3 space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#6CC497]">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span>أسئلة الأمان لاسترجاع الباسوورد (اختياري)</span>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
+                  ١. {DEFAULT_SECURITY_QUESTIONS[0]}
+                </label>
+                <input
+                  type="text"
+                  value={secA1}
+                  onChange={(e) => setSecA1(e.target.value)}
+                  placeholder="اختياري..."
+                  className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
+                  ٢. {DEFAULT_SECURITY_QUESTIONS[1]}
+                </label>
+                <input
+                  type="text"
+                  value={secA2}
+                  onChange={(e) => setSecA2(e.target.value)}
+                  placeholder="اختياري..."
+                  className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
+                  ٣. {DEFAULT_SECURITY_QUESTIONS[2]}
+                </label>
+                <input
+                  type="text"
+                  value={secA3}
+                  onChange={(e) => setSecA3(e.target.value)}
+                  placeholder="اختياري..."
+                  className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
+                />
+              </div>
+            </div>
+
             <button
               type="submit"
               className="emerald-key w-full min-h-[42px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5"
             >
               <Check className="h-4 w-4" />
-              <span>حفظ الاسم والباسوورد</span>
+              <span>حفظ الإعدادات</span>
             </button>
           </form>
 
@@ -116,6 +180,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               جميع بيانات منتجاتك وعملائك وفواتيرك محفوظة تلقائياً في حسابك السحابي مع دعم العمل دون إنترنت والمزامنة التلقائية فور الاتصال.
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={async () => {
+              const res = await shareCashDashApp();
+              if (res === 'copied') {
+                setStatusMsg('تم نسخ رابط Cash Dash بنجاح — يمكنك إرساله الآن.');
+              }
+            }}
+            className="glass-key w-full min-h-[42px] rounded-2xl text-xs sm:text-sm font-extrabold text-[#E8F0EC] flex items-center justify-center gap-2"
+          >
+            <Share2 className="h-4 w-4 text-[#6CC497]" />
+            <span>نسخ ومشاركة رابط التطبيق</span>
+          </button>
 
           <button
             type="button"

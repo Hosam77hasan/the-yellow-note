@@ -14,7 +14,6 @@ import type {
   Category,
   Customer,
   Invoice,
-  InvoiceItem,
   InvoiceStatus,
   Payment,
   Product,
@@ -87,16 +86,7 @@ async function ensureMerchantInitialized(): Promise<string> {
       return;
     }
 
-    const now = new Date();
-    const iso = (daysAgo = 0) => {
-      const d = new Date(now);
-      d.setDate(d.getDate() - daysAgo);
-      return d.toISOString();
-    };
-    const dateOnly = (daysAgo = 0) => iso(daysAgo).slice(0, 10);
-    const nowIso = iso(0);
-
-    const batch = writeBatch(db);
+    const nowIso = new Date().toISOString();
 
     const accountDoc: MerchantAccountDoc = {
       clientKey,
@@ -104,256 +94,14 @@ async function ensureMerchantInitialized(): Promise<string> {
       tradeName: '',
       pinCode: '',
       securityQuestions: [],
-      nextInvoiceNumber: 1003,
+      nextInvoiceNumber: 1001,
       seededV2: true,
       createdAt: nowIso,
       updatedAt: nowIso,
     };
-    batch.set(ref, accountDoc);
-
-    const starterCategories: Category[] = [
-      { id: 'cat-cheese', name: 'الأجبان', sortOrder: 1, createdAt: iso(10) },
-      { id: 'cat-meat', name: 'اللحوم المصنعة', sortOrder: 2, createdAt: iso(10) },
-      { id: 'cat-dairy', name: 'الألبان', sortOrder: 3, createdAt: iso(10) },
-      { id: 'cat-grocery', name: 'البقالة', sortOrder: 4, createdAt: iso(10) },
-    ];
-    for (const c of starterCategories) {
-      batch.set(merchantSubDoc(clientKey, 'categories', c.id), c);
-    }
-
-    const starterProducts: Product[] = [
-      {
-        id: 'prod-rumi',
-        categoryId: 'cat-cheese',
-        name: 'جبنة رومي معتقة',
-        defaultPrice: 245,
-        unit: 'weight',
-        stockQty: 48,
-        createdAt: iso(9),
-        updatedAt: iso(9),
-      },
-      {
-        id: 'prod-feta-tin',
-        categoryId: 'cat-cheese',
-        name: 'صفيحة جبنة بيضاء 2 كجم',
-        defaultPrice: 185,
-        unit: 'carton',
-        stockQty: 26,
-        createdAt: iso(9),
-        updatedAt: iso(9),
-      },
-      {
-        id: 'prod-luncheon',
-        categoryId: 'cat-meat',
-        name: 'كوز لانشون بقري',
-        defaultPrice: 195,
-        unit: 'weight',
-        stockQty: 32,
-        createdAt: iso(9),
-        updatedAt: iso(9),
-      },
-      {
-        id: 'prod-pastrami',
-        categoryId: 'cat-meat',
-        name: 'بسطرمة بلدي',
-        defaultPrice: 360,
-        unit: 'weight',
-        stockQty: 14,
-        createdAt: iso(8),
-        updatedAt: iso(8),
-      },
-      {
-        id: 'prod-milk',
-        categoryId: 'cat-dairy',
-        name: 'لبن كامل الدسم 1 لتر',
-        defaultPrice: 42,
-        unit: 'piece',
-        stockQty: 90,
-        createdAt: iso(9),
-        updatedAt: iso(9),
-      },
-      {
-        id: 'prod-butter',
-        categoryId: 'cat-dairy',
-        name: 'زبدة طبيعي قالب',
-        defaultPrice: 280,
-        unit: 'weight',
-        stockQty: 18,
-        createdAt: iso(8),
-        updatedAt: iso(8),
-      },
-      {
-        id: 'prod-oil',
-        categoryId: 'cat-grocery',
-        name: 'كرتونة زيت طعام 12 زجاجة',
-        defaultPrice: 780,
-        unit: 'carton',
-        stockQty: 14,
-        createdAt: iso(8),
-        updatedAt: iso(8),
-      },
-    ];
-    for (const p of starterProducts) {
-      batch.set(merchantSubDoc(clientKey, 'products', p.id), p);
-    }
-
-    const starterCustomers: Customer[] = [
-      {
-        id: 'cust-baraka',
-        name: 'سوبر ماركت البركة',
-        phone: '01012345678',
-        address: 'شارع المحطة — الجيزة',
-        notes: 'عميل أسبوعي مستمر',
-        createdAt: iso(10),
-      },
-      {
-        id: 'cust-noor',
-        name: 'ألبان النور — الحاج محمود',
-        phone: '01123456789',
-        address: 'سوق التوفيقية',
-        notes: 'توريد أجبان ولحوم',
-        createdAt: iso(4),
-      },
-      {
-        id: 'cust-amal',
-        name: 'ميني ماركت الأمل',
-        phone: '01298765432',
-        address: 'حدائق القبة',
-        notes: 'دفع آجل',
-        createdAt: iso(1),
-      },
-    ];
-    for (const cust of starterCustomers) {
-      batch.set(merchantSubDoc(clientKey, 'customers', cust.id), cust);
-    }
-
-    const inv1Items: InvoiceItem[] = [
-      {
-        id: 'item-1',
-        productId: 'prod-rumi',
-        productName: 'جبنة رومي معتقة',
-        unit: 'weight',
-        qty: 5,
-        defaultPrice: 245,
-        finalPrice: 235,
-        discountAmount: 10,
-        lineTotal: 1175,
-      },
-      {
-        id: 'item-2',
-        productId: 'prod-milk',
-        productName: 'لبن كامل الدسم 1 لتر',
-        unit: 'piece',
-        qty: 12,
-        defaultPrice: 42,
-        finalPrice: 42,
-        discountAmount: 0,
-        lineTotal: 504,
-      },
-    ];
-    const inv2Items: InvoiceItem[] = [
-      {
-        id: 'item-3',
-        productId: 'prod-luncheon',
-        productName: 'كوز لانشون بقري',
-        unit: 'weight',
-        qty: 4,
-        defaultPrice: 195,
-        finalPrice: 190,
-        discountAmount: 5,
-        lineTotal: 760,
-      },
-      {
-        id: 'item-4',
-        productId: 'prod-feta-tin',
-        productName: 'صفيحة جبنة بيضاء 2 كجم',
-        unit: 'carton',
-        qty: 3,
-        defaultPrice: 185,
-        finalPrice: 185,
-        discountAmount: 0,
-        lineTotal: 555,
-      },
-    ];
-
-    const starterInvoices: Invoice[] = [
-      {
-        id: 'inv-1001',
-        invoiceNumber: 1001,
-        customerId: 'cust-baraka',
-        customerName: 'سوبر ماركت البركة',
-        items: inv1Items,
-        subtotal: 1729,
-        totalDiscount: 50,
-        invoiceDiscount: 0,
-        totalAmount: 1679,
-        paidAmount: 1000,
-        remainingAmount: 679,
-        status: 'partial',
-        notes: 'خصم خاص للكيلو',
-        createdAt: iso(2),
-        updatedAt: iso(2),
-      },
-      {
-        id: 'inv-1002',
-        invoiceNumber: 1002,
-        customerId: 'cust-noor',
-        customerName: 'ألبان النور — الحاج محمود',
-        items: inv2Items,
-        subtotal: 1335,
-        totalDiscount: 20,
-        invoiceDiscount: 0,
-        totalAmount: 1315,
-        paidAmount: 500,
-        remainingAmount: 815,
-        status: 'partial',
-        notes: 'باقي الحساب الأسبوع القادم',
-        createdAt: iso(0),
-        updatedAt: iso(0),
-      },
-    ];
-    for (const inv of starterInvoices) {
-      batch.set(merchantSubDoc(clientKey, 'invoices', inv.id), inv);
-    }
-
-    const starterPayments = [
-      {
-        id: 'pay-1',
-        customerId: 'cust-baraka',
-        customerName: 'سوبر ماركت البركة',
-        invoiceId: 'inv-1001',
-        amount: 1000,
-        date: dateOnly(2),
-        note: 'دفعة استلام فاتورة #1001',
-        createdAt: iso(2),
-      },
-      {
-        id: 'pay-2',
-        customerId: 'cust-baraka',
-        customerName: 'سوبر ماركت البركة',
-        invoiceId: null,
-        amount: 279,
-        date: dateOnly(1),
-        note: 'سداد نقدي من الحساب',
-        createdAt: iso(1),
-      },
-      {
-        id: 'pay-3',
-        customerId: 'cust-noor',
-        customerName: 'ألبان النور — الحاج محمود',
-        invoiceId: 'inv-1002',
-        amount: 500,
-        date: dateOnly(0),
-        note: 'دفعة أولى مع الاستلام',
-        createdAt: iso(0),
-      },
-    ];
-    for (const pay of starterPayments) {
-      batch.set(merchantSubDoc(clientKey, 'payments', pay.id), pay);
-    }
 
     try {
-      await batch.commit();
+      await setDoc(ref, accountDoc);
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, path);
     }
@@ -365,6 +113,83 @@ async function ensureMerchantInitialized(): Promise<string> {
   initPromises.set(clientKey, runInit);
   await runInit;
   return clientKey;
+}
+
+const KNOWN_STARTER_IDS = {
+  categories: ['cat-cheese', 'cat-meat', 'cat-dairy', 'cat-grocery'],
+  products: [
+    'prod-rumi',
+    'prod-feta-tin',
+    'prod-luncheon',
+    'prod-pastrami',
+    'prod-milk',
+    'prod-butter',
+    'prod-oil',
+  ],
+  customers: ['cust-baraka', 'cust-noor', 'cust-amal'],
+  invoices: ['inv-1001', 'inv-1002'],
+  payments: ['pay-1', 'pay-2', 'pay-3'],
+};
+
+async function purgeStarterDemoDataIfPresent(clientKey: string): Promise<void> {
+  try {
+    const [invSnap, custSnap, prodSnap, catSnap, paySnap] = await Promise.all([
+      getDocs(merchantSubCollection(clientKey, 'invoices')),
+      getDocs(merchantSubCollection(clientKey, 'customers')),
+      getDocs(merchantSubCollection(clientKey, 'products')),
+      getDocs(merchantSubCollection(clientKey, 'categories')),
+      getDocs(merchantSubCollection(clientKey, 'payments')),
+    ]);
+
+    const hasRealInvoice = invSnap.docs.some(
+      (d) => !KNOWN_STARTER_IDS.invoices.includes(d.id)
+    );
+    if (hasRealInvoice) return;
+
+    const batch = writeBatch(db);
+    let deletes = 0;
+
+    for (const d of invSnap.docs) {
+      if (KNOWN_STARTER_IDS.invoices.includes(d.id)) {
+        batch.delete(d.ref);
+        deletes += 1;
+      }
+    }
+    for (const d of paySnap.docs) {
+      if (KNOWN_STARTER_IDS.payments.includes(d.id)) {
+        batch.delete(d.ref);
+        deletes += 1;
+      }
+    }
+    for (const d of custSnap.docs) {
+      if (KNOWN_STARTER_IDS.customers.includes(d.id)) {
+        batch.delete(d.ref);
+        deletes += 1;
+      }
+    }
+    for (const d of prodSnap.docs) {
+      if (KNOWN_STARTER_IDS.products.includes(d.id)) {
+        batch.delete(d.ref);
+        deletes += 1;
+      }
+    }
+    for (const d of catSnap.docs) {
+      if (KNOWN_STARTER_IDS.categories.includes(d.id)) {
+        batch.delete(d.ref);
+        deletes += 1;
+      }
+    }
+
+    if (deletes > 0) {
+      batch.update(merchantRef(clientKey), {
+        nextInvoiceNumber: 1001,
+        updatedAt: new Date().toISOString(),
+      });
+      await batch.commit();
+    }
+  } catch {
+    // Non-fatal cleanup
+  }
 }
 
 export interface AllLedgerData {
@@ -479,7 +304,10 @@ export async function loadAllLedgerData(): Promise<AllLedgerData> {
   }
 }
 
-export async function saveAppSettings(settings: AppSettings): Promise<void> {
+export async function saveAppSettings(
+  settings: AppSettings,
+  options?: { isFirstOnboarding?: boolean }
+): Promise<void> {
   const clientKey = await ensureMerchantInitialized();
   const path = `merchants/${clientKey}`;
   try {
@@ -490,6 +318,9 @@ export async function saveAppSettings(settings: AppSettings): Promise<void> {
       securityQuestions: settings.securityQuestions.slice(0, 3),
       updatedAt: settings.updatedAt.slice(0, 40),
     });
+    if (options?.isFirstOnboarding) {
+      await purgeStarterDemoDataIfPresent(clientKey);
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }

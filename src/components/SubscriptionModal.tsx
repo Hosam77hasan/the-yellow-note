@@ -29,14 +29,17 @@ import {
 } from '../db/subscriptionDb';
 import { normalizeNumericInput } from '../utils/formatters';
 import { registerDevicePush } from '../utils/pushNotifications';
+import type { AccessState } from '../utils/deviceTrial';
 
 interface SubscriptionModalProps {
   tradeName: string;
+  accessState?: AccessState;
   onClose: () => void;
 }
 
 export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   tradeName,
+  accessState,
   onClose,
 }) => {
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlanType>('semi_annual');
@@ -192,7 +195,20 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
           {/* Current Subscription Live Status */}
           <div className="rounded-2xl border border-white/15 bg-black/30 p-3 space-y-1.5">
-            {sub?.status === 'active' ? (
+            {accessState && (
+              <div
+                className={`rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold mb-1.5 ${
+                  accessState.isLocked
+                    ? 'bg-rose-500/20 text-rose-200 border border-rose-400/35'
+                    : accessState.showWarningBanner
+                      ? 'bg-[#EAB308]/20 text-[#FEF08A] border border-[#EAB308]/40'
+                      : 'bg-[#255C40]/35 text-[#86EFAC] border border-[#6CC497]/30'
+                }`}
+              >
+                {accessState.badgeText}
+              </div>
+            )}
+            {sub?.status === 'active' && accessState?.phase !== 'sub_expired' ? (
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-[#6CC497] shrink-0 mt-0.5" />
                 <div className="text-xs space-y-0.5">

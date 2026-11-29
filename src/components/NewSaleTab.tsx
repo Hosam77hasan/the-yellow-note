@@ -48,6 +48,8 @@ interface NewSaleTabProps {
   selectedCustomerId: string | null;
   onSelectCustomerId: (id: string | null) => void;
   onDataChanged: () => Promise<void>;
+  isPreviewMode?: boolean;
+  onPromptRealSetup?: (actionLabel?: string) => void;
 }
 
 interface SelectedSaleEntry {
@@ -70,6 +72,8 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
   selectedCustomerId,
   onSelectCustomerId,
   onDataChanged,
+  isPreviewMode = false,
+  onPromptRealSetup,
 }) => {
   // Opened category sections (toggle checkboxes)
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>(() => {
@@ -236,7 +240,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
   const handleCompleteInvoice = async () => {
     const validEntries = selectedList.filter((e) => e.qty > 0);
     if (validEntries.length === 0) return;
-    const invoiceNumber = await getNextInvoiceNumber();
+    const invoiceNumber = isPreviewMode ? 1003 : await getNextInvoiceNumber();
     const nowIso = new Date().toISOString();
 
     const items: InvoiceItem[] = validEntries.map((entry, idx) => {
@@ -365,7 +369,11 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setShowNewCustomerModal(true)}
+            onClick={() =>
+              isPreviewMode
+                ? onPromptRealSetup?.('إضافة عميل جديد')
+                : setShowNewCustomerModal(true)
+            }
             className="glass-key min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-[#E8F0EC]"
           >
             <UserPlus className="h-3.5 w-3.5 text-[#6CC497] shrink-0" />
@@ -388,7 +396,11 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
         </div>
         <button
           type="button"
-          onClick={() => setShowNewCatModal(true)}
+          onClick={() =>
+            isPreviewMode
+              ? onPromptRealSetup?.('إضافة قسم جديد')
+              : setShowNewCatModal(true)
+          }
           className="glass-key min-h-[40px] inline-flex items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-[#E8F0EC] whitespace-nowrap shrink-0"
         >
           <FolderPlus className="h-3.5 w-3.5 text-[#6CC497]" />
@@ -677,7 +689,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
         <motion.div
           initial={{ y: 16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="fixed bottom-[calc(62px+env(safe-area-inset-bottom,0px))] md:bottom-4 inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-lg z-30"
+          className="fixed bottom-[calc(14px+env(safe-area-inset-bottom,0px))] md:bottom-4 inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-lg z-30"
         >
           <button
             type="button"
@@ -874,6 +886,11 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
           products={products}
           customers={customers}
           onSave={async (finalInv) => {
+            if (isPreviewMode) {
+              setCheckoutDraft(null);
+              onPromptRealSetup?.('حفظ وإصدار الفاتورة');
+              return;
+            }
             await saveInvoiceWithStock(finalInv, null);
             await onDataChanged();
             setSelectedMap({});

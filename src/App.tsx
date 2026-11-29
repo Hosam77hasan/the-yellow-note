@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, Home, Package, Plus, Settings, Users } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Crown, Lock, Rocket, Settings, Sparkles } from 'lucide-react';
 import type {
   AppSettings,
   Category,
@@ -9,22 +9,40 @@ import type {
   Product,
   ReturnRecord,
 } from './types/ledger';
-import { loadAllLedgerData } from './db/ledgerDb';
+import { loadAllLedgerData, saveAppSettings, saveCategory } from './db/ledgerDb';
+import { getDemoPreviewData, PREVIEW_CATEGORIES_META } from './db/demoPreviewData';
 import { AppLogo } from './components/AppLogo';
 import { AuthGate } from './components/AuthGate';
 import { SettingsModal } from './components/SettingsModal';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { AdminPanelModal } from './components/AdminPanelModal';
+import { RealSetupModal } from './components/RealSetupModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { HomeHub } from './components/HomeHub';
 import { NewSaleTab } from './components/NewSaleTab';
 import { CustomersTab } from './components/CustomersTab';
 import { ProductsTab } from './components/ProductsTab';
 import { MySalesTab } from './components/MySalesTab';
-import { subscribeMySubscription } from './db/subscriptionDb';
+import {
+  subscribeMySubscription,
+  type UserSubscriptionRecord,
+} from './db/subscriptionDb';
 import { showInstantNotification } from './utils/pushNotifications';
+import {
+  computeAccessState,
+  resolveDeviceTrialAnchor,
+} from './utils/deviceTrial';
+import { tryEnterFullscreen } from './utils/fullscreen';
 
 type AppTab = 'home' | 'products' | 'sale' | 'customers' | 'sales';
+
+const TAB_TITLES: Record<AppTab, string> = {
+  home: 'حساباتي',
+  sale: 'عملية بيع جديدة',
+  customers: 'عملائي والآجل',
+  products: 'منتجاتي والمخزن',
+  sales: 'مبيعاتي والتقارير',
+};
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
@@ -34,6 +52,10 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showSubscription, setShowSubscription] = useState(false);
   const [showAdminPanel, setShowAdminPanel] = useState(false);
+  const [realSetupModal, setRealSetupModal] = useState<{
+    mode: 'prompt' | 'setup';
+    actionLabel?: string;
+  } | null>(null);
   const secretTapRef = useRef<{ count: number; lastTap: number }>({ count: 0, lastTap: 0 });
 
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -44,6 +66,14 @@ export default function App() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [returns, setReturns] = useState<ReturnRecord[]>([]);
   const [selectedSaleCustomerId, setSelectedSaleCustomerId] = useState<string | null>(null);
+
+  // Device 7-day trial & live subscription state
+  const [trialFirstSeenMs, setTrialFirstSeenMs] = useState<number | null>(null);
+  const [mySub, setMySub] = useState<UserSubscriptionRecord | null>(null);
+  const [timeTick, setTimeTick] = useState(0);
+
+  const [liveAlert, setLiveAlert] = useState<string | null>(null);
+  const lastSubStatusRef = useRef<string | null>(null);
 
   const refreshData = useCallback(async () => {
     try {
@@ -56,6 +86,10 @@ export default function App() {
       setInvoices(data.invoices);
       setPayments(data.payments);
       setReturns(data.returns);
+      // First-open experience: when no real account is configured yet, enter live Preview Mode directly
+      if (!data.settings) {
+        setUnlocked(true);
+      }
     } catch (err) {
       console.error('Failed to initialize ledger database:', err);
       setLoadError(
@@ -66,16 +100,30 @@ export default function App() {
     }
   }, []);
 
-  const [liveAlert, setLiveAlert] = useState<string | null>(null);
-  const lastSubStatusRef = useRef<string | null>(null);
-
   useEffect(() => {
     refreshData();
+    resolveDeviceTrialAnchor()
+      .then((anchor) => setTrialFirstSeenMs(anchor.firstSeenMs))
+      .catch(() => {});
   }, [refreshData]);
+
+  // Periodically re-evaluate time-based expiry & countdown when returning to app
+  useEffect(() => {
+    const id = setInterval(() => setTimeTick((t) => t + 1), 60_000);
+    const onFocus = () => setTimeTick((t) => t + 1);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+    };
+  }, []);
 
   useEffect(() => {
     const unsub = subscribeMySubscription(
       (sub) => {
+        setMySub(sub);
         if (!sub) return;
         const prev = lastSubStatusRef.current;
         if (prev !== null && prev !== sub.status) {
@@ -98,12 +146,195 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  const handleStartInvoiceForCustomer = (customerId: string) => {
-    setSelectedSaleCustomerId(customerId);
-    setActiveTab('sale');
+  const accessState = useMemo(() => {
+    void timeTick;
+    return computeAccessState(trialFirstSeenMs, mySub);
+  }, [trialFirstSeenMs, mySub, timeTick]);
+
+  // Seed initial history guard once unlocked so hardware Back / edge-swipe stays inside the app
+  useEffect(() => {
+    if (!unlocked) return;
+    try {
+      window.history.replaceState({ cdView: 'home' }, '');
+      window.history.pushState({ cdView: 'home', cdGuard: true }, '');
+    } catch {
+      // Ignore history restrictions
+    }
+  }, [unlocked]);
+
+  // Keep refs of current UI states for popstate handler
+  const navStateRef = useRef({
+    activeTab,
+    showSettings,
+    showSubscription,
+    showAdminPanel,
+    hasRealSetupModal: Boolean(realSetupModal),
+  });
+  navStateRef.current = {
+    activeTab,
+    showSettings,
+    showSubscription,
+    showAdminPanel,
+    hasRealSetupModal: Boolean(realSetupModal),
   };
 
-  const tradeName = settings?.tradeName || 'Cash Dash';
+  useEffect(() => {
+    if (!unlocked) return;
+    const handlePopState = (e: PopStateEvent) => {
+      const cur = navStateRef.current;
+      if (cur.hasRealSetupModal) {
+        setRealSetupModal(null);
+        return;
+      }
+      if (cur.showAdminPanel) {
+        setShowAdminPanel(false);
+        return;
+      }
+      if (cur.showSubscription) {
+        setShowSubscription(false);
+        return;
+      }
+      if (cur.showSettings) {
+        setShowSettings(false);
+        return;
+      }
+      if (cur.activeTab !== 'home') {
+        const nextTab = (e.state as { cdView?: AppTab } | null)?.cdView;
+        setActiveTab(nextTab && nextTab !== cur.activeTab ? nextTab : 'home');
+        return;
+      }
+      // On home screen: re-arm guard so accidental single back-swipe doesn't exit immediately
+      try {
+        window.history.pushState({ cdView: 'home', cdGuard: true }, '');
+      } catch {
+        // Ignore
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [unlocked]);
+
+  const navigateToTab = useCallback((nextTab: AppTab) => {
+    tryEnterFullscreen();
+    if (nextTab === 'home') {
+      setActiveTab('home');
+      return;
+    }
+    try {
+      window.history.pushState({ cdView: nextTab }, '');
+    } catch {
+      // Ignore
+    }
+    setActiveTab(nextTab);
+  }, []);
+
+  const handleBackToHome = useCallback(() => {
+    if (realSetupModal) {
+      setRealSetupModal(null);
+      return;
+    }
+    if (showAdminPanel) {
+      setShowAdminPanel(false);
+      return;
+    }
+    if (showSubscription) {
+      setShowSubscription(false);
+      return;
+    }
+    if (showSettings) {
+      setShowSettings(false);
+      return;
+    }
+    if (activeTab !== 'home') {
+      try {
+        if ((window.history.state as { cdView?: string } | null)?.cdView === activeTab) {
+          window.history.back();
+          return;
+        }
+      } catch {
+        // Fallback below
+      }
+      setActiveTab('home');
+    }
+  }, [activeTab, realSetupModal, showAdminPanel, showSettings, showSubscription]);
+
+  const openModalWithHistory = useCallback((which: 'settings' | 'subscription' | 'admin') => {
+    tryEnterFullscreen();
+    try {
+      window.history.pushState({ cdView: activeTab, cdModal: which }, '');
+    } catch {
+      // Ignore
+    }
+    if (which === 'settings') setShowSettings(true);
+    else if (which === 'subscription') setShowSubscription(true);
+    else setShowAdminPanel(true);
+  }, [activeTab]);
+
+  const openRealSetup = useCallback(
+    (mode: 'prompt' | 'setup', actionLabel?: string) => {
+      tryEnterFullscreen();
+      try {
+        window.history.pushState({ cdView: activeTab, cdModal: 'real_setup' }, '');
+      } catch {
+        // Ignore
+      }
+      setRealSetupModal({ mode, actionLabel });
+    },
+    [activeTab]
+  );
+
+  const handleStartInvoiceForCustomer = (customerId: string) => {
+    setSelectedSaleCustomerId(customerId);
+    navigateToTab('sale');
+  };
+
+  const isPreviewMode = !settings;
+  const demoData = useMemo(() => getDemoPreviewData(), []);
+
+  const activeCategories = isPreviewMode ? demoData.categories : categories;
+  const activeProducts = isPreviewMode ? demoData.products : products;
+  const activeCustomers = isPreviewMode ? demoData.customers : customers;
+  const activeInvoices = isPreviewMode ? demoData.invoices : invoices;
+  const activePayments = isPreviewMode ? demoData.payments : payments;
+  const activeReturns = isPreviewMode ? demoData.returns : returns;
+
+  const tradeName = isPreviewMode
+    ? 'Cash Dash (معاينة)'
+    : settings?.tradeName || 'Cash Dash';
+
+  const handleCompleteRealSetup = async (params: {
+    tradeName: string;
+    pinCode: string;
+    keepStarterCategories: boolean;
+  }) => {
+    const nowIso = new Date().toISOString();
+    const newSettings: AppSettings = {
+      id: 'app_settings',
+      tradeName: params.tradeName,
+      pinCode: params.pinCode,
+      securityQuestions: [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    await saveAppSettings(newSettings, { isFirstOnboarding: true });
+    if (params.keepStarterCategories) {
+      for (const catMeta of PREVIEW_CATEGORIES_META) {
+        await saveCategory({
+          id: catMeta.id,
+          name: catMeta.name,
+          sortOrder: catMeta.sortOrder,
+          createdAt: nowIso,
+        });
+      }
+    }
+    setRealSetupModal(null);
+    setSelectedSaleCustomerId(null);
+    await refreshData();
+    setUnlocked(true);
+    setLiveAlert('تم تفعيل حسابك الحقيقي بنجاح — ابدأ بإضافة شغلك الآن ✅');
+    setTimeout(() => setLiveAlert(null), 4500);
+  };
 
   if (loading) {
     return (
@@ -148,15 +379,6 @@ export default function App() {
     );
   }
 
-  // Exact requested order: حساباتي -> منتجاتي -> عملية بيع (center) -> عملائي -> مبيعاتي
-  const navItems: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
-    { id: 'home', label: 'حساباتي', icon: Home },
-    { id: 'products', label: 'منتجاتي', icon: Package },
-    { id: 'sale', label: 'عملية بيع', icon: Plus },
-    { id: 'customers', label: 'عملائي', icon: Users },
-    { id: 'sales', label: 'مبيعاتي', icon: BarChart3 },
-  ];
-
   return (
     <div className="h-[100dvh] flex flex-col bg-[#0A110D] text-[#E8F0EC] relative overflow-hidden">
       {/* Soft Muted Olive Ambient Backdrop */}
@@ -182,204 +404,237 @@ export default function App() {
 
       {/* Compact Top App Bar */}
       <header className="shrink-0 z-30 border-b border-white/10 bg-[#0A110D]/90 backdrop-blur-xl pt-safe">
-        <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-4 sm:gap-6">
-          {/* Zone 1: Logo + Wordmark (5 silent consecutive taps open hidden Admin Panel) */}
-          <div
-            onClick={() => {
-              const now = Date.now();
-              if (now - secretTapRef.current.lastTap > 2500) {
-                secretTapRef.current.count = 1;
-              } else {
-                secretTapRef.current.count += 1;
-              }
-              secretTapRef.current.lastTap = now;
-              if (secretTapRef.current.count >= 5) {
-                secretTapRef.current.count = 0;
-                setShowAdminPanel(true);
-              }
-            }}
-            className="whitespace-nowrap shrink-0 text-right cursor-default select-none"
-          >
-            <AppLogo size="sm" tradeName={settings?.tradeName} />
+        <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
+          {/* Zone 1: Back Arrow (inside sub-screens) + Logo/Wordmark (5 silent consecutive taps open hidden Admin Panel) */}
+          <div className="flex items-center gap-2 min-w-0">
+            {activeTab !== 'home' && !accessState.isLocked && (
+              <button
+                type="button"
+                onClick={handleBackToHome}
+                className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-white shrink-0"
+                aria-label="رجوع"
+              >
+                <ArrowRight className="h-4 w-4 text-[#6CC497]" />
+                <span>رجوع</span>
+              </button>
+            )}
+            <div
+              onClick={() => {
+                const now = Date.now();
+                if (now - secretTapRef.current.lastTap > 2500) {
+                  secretTapRef.current.count = 1;
+                } else {
+                  secretTapRef.current.count += 1;
+                }
+                secretTapRef.current.lastTap = now;
+                if (secretTapRef.current.count >= 5) {
+                  secretTapRef.current.count = 0;
+                  openModalWithHistory('admin');
+                }
+              }}
+              className="whitespace-nowrap shrink-0 text-right cursor-default select-none"
+            >
+              <AppLogo size="sm" tradeName={settings?.tradeName} />
+            </div>
           </div>
 
-          {/* Zone 2: Desktop Single-Line Nav Links */}
-          <nav className="hidden md:flex items-center gap-6">
-            {navItems.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`py-2 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-                    isActive
-                      ? 'border-white text-white'
-                      : 'border-transparent text-[#8CA697] hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
+          {/* Zone 2: Current Screen Title on Sub-screens */}
+          {activeTab !== 'home' && !accessState.isLocked && (
+            <span className="hidden sm:inline-block text-xs sm:text-sm font-extrabold text-[#DCE9E1] truncate">
+              {TAB_TITLES[activeTab]}
+            </span>
+          )}
 
-          {/* Zone 3: Settings */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowSettings(true)}
-              className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#DCE9E1] whitespace-nowrap"
-            >
-              <Settings className="h-3.5 w-3.5 text-[#8AB89E]" />
-              <span>الإعدادات</span>
-            </button>
+          {/* Zone 3: Settings (or Subscribe CTA when locked) */}
+          <div className="flex items-center gap-2 shrink-0">
+            {accessState.isLocked ? (
+              <button
+                type="button"
+                onClick={() => openModalWithHistory('subscription')}
+                className="white-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap"
+              >
+                <Crown className="h-3.5 w-3.5 text-[#B45309]" />
+                <span>{accessState.ctaText}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  isPreviewMode
+                    ? openRealSetup('prompt', 'تخصيص اسم التجارة والباسوورد')
+                    : openModalWithHistory('settings')
+                }
+                className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#DCE9E1] whitespace-nowrap"
+              >
+                <Settings className="h-3.5 w-3.5 text-[#8AB89E]" />
+                <span>الإعدادات</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Main Content App Viewport (NO z-index trap so child modals always sit cleanly above header/nav) */}
+      {/* Main Content App Viewport */}
       <main className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 py-3 sm:py-5 pb-8">
-          {activeTab === 'home' && (
-            <HomeHub
-              products={products}
-              customers={customers}
-              invoices={invoices}
-              payments={payments}
-              returns={returns}
-              onStartNewSale={() => setActiveTab('sale')}
-              onOpenCustomers={() => setActiveTab('customers')}
-              onOpenProducts={() => setActiveTab('products')}
-              onOpenMySales={() => setActiveTab('sales')}
-              onOpenSubscription={() => setShowSubscription(true)}
-            />
-          )}
+        <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 py-3 sm:py-5 pb-10">
+          {accessState.isLocked ? (
+            /* Hard Paywall Screen after 7-day trial or subscription expiry */
+            <div className="min-h-[70dvh] flex items-center justify-center p-2">
+              <div className="glass-panel max-w-md w-full rounded-3xl p-6 text-center space-y-4 border border-[#EAB308]/35">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAB308]/15 border border-[#EAB308]/40">
+                  <Lock className="h-7 w-7 text-[#EAB308]" />
+                </div>
+                <div className="space-y-1.5">
+                  <h2 className="text-base sm:text-lg font-extrabold text-white">
+                    {accessState.phase === 'sub_expired'
+                      ? 'انتهى اشتراكك — فعّل الآن'
+                      : accessState.phase === 'sub_canceled'
+                        ? 'تم إيقاف الاشتراك — اشترك الآن'
+                        : 'انتهت الفترة المجانية (7 أيام)'}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#9BB3A4] leading-relaxed">
+                    {accessState.phase === 'sub_expired'
+                      ? 'انتهت مدة باقتك الحالية. جدّد الاشتراك الآن لمواصلة إدارة مبيعاتك وعملائك وفواتيرك بأمان.'
+                      : 'انتهت مدة التجربة المجانية الخاصة بهذا الجهاز. اشترك الآن لمواصلة استخدام Cash Dash بكامل بياناتك المحفوظة.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openModalWithHistory('subscription')}
+                  className="white-key w-full min-h-[46px] rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2"
+                >
+                  <Crown className="h-4 w-4 text-[#B45309]" />
+                  <span>{accessState.ctaText}</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Interactive Preview Mode Sticky Banner */}
+              {isPreviewMode && (
+                <div className="mb-3 rounded-2xl border border-[#EAB308]/40 bg-[#EAB308]/12 px-3 py-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Sparkles className="h-4 w-4 text-[#EAB308] shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-extrabold text-[#FEF08A] truncate">
+                      وضع معاينة ببيانات توضيحية
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openRealSetup('setup')}
+                    className="white-key min-h-[32px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0"
+                  >
+                    <Rocket className="h-3.5 w-3.5 text-[#1A422E]" />
+                    <span>ابدأ شغلك الحقيقي</span>
+                  </button>
+                </div>
+              )}
 
-          {activeTab === 'sale' && (
-            <NewSaleTab
-              tradeName={tradeName}
-              categories={categories}
-              products={products}
-              customers={customers}
-              invoices={invoices}
-              payments={payments}
-              returns={returns}
-              selectedCustomerId={selectedSaleCustomerId}
-              onSelectCustomerId={setSelectedSaleCustomerId}
-              onDataChanged={refreshData}
-            />
-          )}
+              {/* Mobile/Desktop Sub-Screen Sticky Header Bar with Clear Back Button */}
+              {activeTab !== 'home' && (
+                <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/30 px-3 py-2">
+                  <button
+                    type="button"
+                    onClick={handleBackToHome}
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#6CC497] hover:text-white"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                    <span>العودة للرئيسية</span>
+                  </button>
+                  <span className="text-xs sm:text-sm font-extrabold text-white">
+                    {TAB_TITLES[activeTab]}
+                  </span>
+                </div>
+              )}
 
-          {activeTab === 'customers' && (
-            <CustomersTab
-              tradeName={tradeName}
-              categories={categories}
-              products={products}
-              customers={customers}
-              invoices={invoices}
-              payments={payments}
-              returns={returns}
-              openAddTrigger={0}
-              onStartInvoiceForCustomer={handleStartInvoiceForCustomer}
-              onDataChanged={refreshData}
-            />
-          )}
+              {activeTab === 'home' && (
+                <HomeHub
+                  products={activeProducts}
+                  customers={activeCustomers}
+                  invoices={activeInvoices}
+                  payments={activePayments}
+                  returns={activeReturns}
+                  accessState={accessState}
+                  onStartNewSale={() => navigateToTab('sale')}
+                  onOpenCustomers={() => navigateToTab('customers')}
+                  onOpenProducts={() => navigateToTab('products')}
+                  onOpenMySales={() => navigateToTab('sales')}
+                  onOpenSubscription={() => openModalWithHistory('subscription')}
+                />
+              )}
 
-          {activeTab === 'products' && (
-            <ProductsTab
-              categories={categories}
-              products={products}
-              customers={customers}
-              returns={returns}
-              openAddTrigger={0}
-              onDataChanged={refreshData}
-            />
-          )}
+              {activeTab === 'sale' && (
+                <NewSaleTab
+                  tradeName={tradeName}
+                  categories={activeCategories}
+                  products={activeProducts}
+                  customers={activeCustomers}
+                  invoices={activeInvoices}
+                  payments={activePayments}
+                  returns={activeReturns}
+                  selectedCustomerId={selectedSaleCustomerId}
+                  onSelectCustomerId={setSelectedSaleCustomerId}
+                  onDataChanged={refreshData}
+                  isPreviewMode={isPreviewMode}
+                  onPromptRealSetup={(label) => openRealSetup('prompt', label)}
+                />
+              )}
 
-          {activeTab === 'sales' && (
-            <MySalesTab
-              tradeName={tradeName}
-              categories={categories}
-              products={products}
-              customers={customers}
-              invoices={invoices}
-              payments={payments}
-              returns={returns}
-              onDataChanged={refreshData}
-            />
+              {activeTab === 'customers' && (
+                <CustomersTab
+                  tradeName={tradeName}
+                  categories={activeCategories}
+                  products={activeProducts}
+                  customers={activeCustomers}
+                  invoices={activeInvoices}
+                  payments={activePayments}
+                  returns={activeReturns}
+                  openAddTrigger={0}
+                  onStartInvoiceForCustomer={handleStartInvoiceForCustomer}
+                  onDataChanged={refreshData}
+                  isPreviewMode={isPreviewMode}
+                  onPromptRealSetup={(label) => openRealSetup('prompt', label)}
+                />
+              )}
+
+              {activeTab === 'products' && (
+                <ProductsTab
+                  categories={activeCategories}
+                  products={activeProducts}
+                  customers={activeCustomers}
+                  returns={activeReturns}
+                  openAddTrigger={0}
+                  onDataChanged={refreshData}
+                  isPreviewMode={isPreviewMode}
+                  onPromptRealSetup={(label) => openRealSetup('prompt', label)}
+                />
+              )}
+
+              {activeTab === 'sales' && (
+                <MySalesTab
+                  tradeName={tradeName}
+                  categories={activeCategories}
+                  products={activeProducts}
+                  customers={activeCustomers}
+                  invoices={activeInvoices}
+                  payments={activePayments}
+                  returns={activeReturns}
+                  onDataChanged={refreshData}
+                  isPreviewMode={isPreviewMode}
+                  onPromptRealSetup={(label) => openRealSetup('prompt', label)}
+                />
+              )}
+            </>
           )}
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar — Calm Olive + Crisp White Center Action */}
-      <nav className="md:hidden shrink-0 z-30 border-t border-white/10 bg-[#0B140F]/95 backdrop-blur-xl pb-safe">
-        <div className="grid grid-cols-5 h-[54px] items-center px-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            const isCenterSale = item.id === 'sale';
-
-            if (isCenterSale) {
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab('sale')}
-                  className="flex flex-col items-center justify-end pb-1 min-h-[44px] relative"
-                >
-                  <span
-                    className={`-mt-5 h-11 w-11 rounded-full flex items-center justify-center ring-4 ring-[#0B140F] transition-all active:scale-95 ${
-                      isActive
-                        ? 'bg-white text-[#0B1610] shadow-[0_4px_14px_rgba(255,255,255,0.22)] ring-[#2E6B4B]'
-                        : 'bg-[#EFF3F1] text-[#0B1610] shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
-                    }`}
-                  >
-                    <Plus className="h-5 w-5 stroke-[2.6]" />
-                  </span>
-                  <span
-                    className={`mt-1 text-[10px] whitespace-nowrap leading-none ${
-                      isActive ? 'font-extrabold text-white' : 'font-semibold text-[#8EA698]'
-                    }`}
-                  >
-                    {item.label}
-                  </span>
-                </button>
-              );
-            }
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center min-h-[44px] gap-1 relative transition-colors ${
-                  isActive ? 'text-white' : 'text-[#748C7E]'
-                }`}
-              >
-                {isActive && (
-                  <span className="absolute top-0 inset-x-4 h-[2px] rounded-full bg-white" />
-                )}
-                <Icon className={`h-[18px] w-[18px] ${isActive ? 'stroke-[2.4]' : 'stroke-[1.75]'}`} />
-                <span
-                  className={`text-[10px] whitespace-nowrap leading-none ${
-                    isActive ? 'font-extrabold' : 'font-medium'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Settings & Export Modal */}
-      {showSettings && settings && (
+      {/* Settings Modal */}
+      {showSettings && settings && !accessState.isLocked && (
         <SettingsModal
           settings={settings}
           onSaved={refreshData}
-          onOpenSubscription={() => setShowSubscription(true)}
+          onOpenSubscription={() => openModalWithHistory('subscription')}
           onClose={() => setShowSettings(false)}
         />
       )}
@@ -388,7 +643,18 @@ export default function App() {
       {showSubscription && (
         <SubscriptionModal
           tradeName={tradeName}
+          accessState={accessState}
           onClose={() => setShowSubscription(false)}
+        />
+      )}
+
+      {/* Real Onboarding Setup Modal (from Preview Mode) */}
+      {realSetupModal && !accessState.isLocked && (
+        <RealSetupModal
+          initialMode={realSetupModal.mode}
+          actionLabel={realSetupModal.actionLabel}
+          onComplete={handleCompleteRealSetup}
+          onClose={() => setRealSetupModal(null)}
         />
       )}
 

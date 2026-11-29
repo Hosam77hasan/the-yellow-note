@@ -22,15 +22,17 @@ export default defineConfig(() => {
           'cd-emblem-192.png',
           'cd-emblem-512.png',
           'cd-emblem-maskable-512.png',
+          'cd-share-card.png',
         ],
         manifest: {
           id: isGhPages ? './' : '/',
           name: 'Cash Dash',
           short_name: 'Cash Dash',
-          description: 'تطبيق Cash Dash لإدارة المبيعات والجملة والآجل والمخزن بحساب سحابي متزامن.',
+          description: 'بيع براحتك — تطبيق Cash Dash لإدارة المبيعات والجملة والآجل والمخزن بحساب سحابي متزامن.',
           theme_color: '#0A110D',
           background_color: '#2D5435',
-          display: 'standalone',
+          display: 'fullscreen',
+          display_override: ['fullscreen', 'standalone'],
           orientation: 'portrait',
           start_url: isGhPages ? './' : '/',
           scope: isGhPages ? './' : '/',
@@ -66,6 +68,16 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
+      {
+        name: 'cashdash-ghp-og-image',
+        transformIndexHtml(html: string) {
+          if (!isGhPages) return html;
+          return html.replace(
+            /\.\/cd-share-card\.png/g,
+            'https://hosam77hasan.github.io/the-yellow-note/cd-share-card.png'
+          );
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

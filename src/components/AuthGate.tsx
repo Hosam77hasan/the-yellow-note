@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Check, Delete, KeyRound, Lock, ShieldCheck, Store } from 'lucide-react';
+import { Check, Delete, KeyRound, Lock, Share2, ShieldCheck, Store } from 'lucide-react';
 import type { AppSettings } from '../types/ledger';
 import { DEFAULT_SECURITY_QUESTIONS } from '../types/ledger';
 import { saveAppSettings } from '../db/ledgerDb';
 import { PWAInstallButton } from './PWAInstallButton';
+import { shareCashDashApp, tryEnterFullscreen } from '../utils/fullscreen';
 
 interface AuthGateProps {
   settings: AppSettings | null;
@@ -27,6 +28,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
   const [shakeError, setShakeError] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
 
   // Forgot PIN recovery flow
   const [forgotMode, setForgotMode] = useState<'none' | 'questions' | 'new_pin'>('none');
@@ -96,6 +98,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
       return;
     }
     setUnlocking(true);
+    tryEnterFullscreen();
     const nowIso = new Date().toISOString();
     const newSettings: AppSettings = {
       id: 'app_settings',
@@ -109,7 +112,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
       createdAt: nowIso,
       updatedAt: nowIso,
     };
-    await saveAppSettings(newSettings);
+    await saveAppSettings(newSettings, { isFirstOnboarding: true });
     setTimeout(() => {
       onUnlocked(newSettings);
     }, 650);
@@ -181,7 +184,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
           <button
             key={d}
             type="button"
-            onClick={() => handleTapDigit(d, target)}
+            onClick={() => {
+              tryEnterFullscreen();
+              handleTapDigit(d, target);
+            }}
             className="glass-key h-12 rounded-2xl font-num text-lg font-extrabold text-[#E8F0EC] hover:border-white/30 flex items-center justify-center"
           >
             {d}
@@ -413,6 +419,32 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                 )}
               </motion.div>
             ) : forgotMode === 'questions' ? (
+              settings && settings.securityQuestions.length < 3 ? (
+                <motion.div
+                  key="forgot-no-questions"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-3.5 text-center"
+                >
+                  <div className="flex items-center justify-center gap-2 text-[#6CC497]">
+                    <KeyRound className="h-4 w-4" />
+                    <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">استرجاع الباسوورد</h2>
+                  </div>
+                  <p className="text-xs text-[#B6C9BD] leading-relaxed rounded-2xl border border-white/10 bg-black/30 p-3.5">
+                    لم يتم إعداد أسئلة أمان لهذا الحساب بعد — يمكنك إضافتها لاحقاً من الإعدادات بعد الدخول، أو تواصل مع الإدارة لاسترجاع الحساب.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotMode('none');
+                      setErrorText(null);
+                    }}
+                    className="white-key w-full min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold"
+                  >
+                    رجوع لإدخال الباسوورد
+                  </button>
+                </motion.div>
+              ) : (
               <motion.form
                 key="forgot-questions"
                 initial={{ opacity: 0, y: 10 }}
@@ -468,6 +500,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                   </button>
                 </div>
               </motion.form>
+              )
             ) : forgotMode === 'new_pin' ? (
               <motion.div
                 key="forgot-new-pin"
@@ -525,8 +558,28 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
           </AnimatePresence>
         </div>
 
-        {/* Single Install Button — ONLY on the Lock/Home Entry Screen */}
+        {/* Single Install Button + Quick Share Link — ONLY on Lock/Entry Screen */}
         <PWAInstallButton />
+
+        <div className="flex flex-col items-center gap-1 pt-0.5">
+          <button
+            type="button"
+            onClick={async () => {
+              const res = await shareCashDashApp();
+              if (res === 'copied') {
+                setShareMsg('تم نسخ رابط Cash Dash بنجاح');
+                setTimeout(() => setShareMsg(null), 2500);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#8CA697] hover:text-white py-1 px-3 rounded-xl"
+          >
+            <Share2 className="h-3.5 w-3.5 text-[#6CC497]" />
+            <span>مشاركة رابط التطبيق</span>
+          </button>
+          {shareMsg && (
+            <span className="text-[11px] font-bold text-[#6CC497]">{shareMsg}</span>
+          )}
+        </div>
       </motion.div>
     </div>
   );

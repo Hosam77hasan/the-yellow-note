@@ -56,13 +56,16 @@ self.addEventListener('push', (event) => {
   }
 
   const title = payload.title || 'Cash Dash';
-  const options: NotificationOptions = {
+  const options: NotificationOptions & { renotify?: boolean; vibrate?: number[] } = {
     body: payload.body || 'لديك إشعار جديد في Cash Dash',
     icon: './cd-emblem-192.png',
     badge: './cd-emblem-192.png',
     dir: 'rtl',
     lang: 'ar',
     tag: payload.tag || 'cashdash-alert',
+    renotify: true,
+    requireInteraction: true,
+    vibrate: [200, 100, 200],
     data: { url: payload.url || './' },
   };
 

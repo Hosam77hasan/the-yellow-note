@@ -22,6 +22,8 @@ interface MySalesTabProps {
   payments: Payment[];
   returns: ReturnRecord[];
   onDataChanged: () => Promise<void>;
+  isPreviewMode?: boolean;
+  onPromptRealSetup?: (actionLabel?: string) => void;
 }
 
 type SalesViewFilter = 'all' | 'today' | 'week' | 'month' | 'credit' | 'new_customers';
@@ -35,6 +37,8 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
   payments,
   returns,
   onDataChanged,
+  isPreviewMode = false,
+  onPromptRealSetup,
 }) => {
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [activeFilter, setActiveFilter] = useState<SalesViewFilter>('all');
@@ -485,6 +489,11 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           products={products}
           customers={customers}
           onSave={async (updated, prev) => {
+            if (isPreviewMode) {
+              setEditingInvoice(null);
+              onPromptRealSetup?.('تعديل وحفظ الفاتورة');
+              return;
+            }
             await saveInvoiceWithStock(updated, prev);
             await onDataChanged();
             setEditingInvoice(null);

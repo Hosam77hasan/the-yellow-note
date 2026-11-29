@@ -34,6 +34,8 @@ interface ProductsTabProps {
   returns: ReturnRecord[];
   openAddTrigger?: number;
   onDataChanged: () => Promise<void>;
+  isPreviewMode?: boolean;
+  onPromptRealSetup?: (actionLabel?: string) => void;
 }
 
 export const ProductsTab: React.FC<ProductsTabProps> = ({
@@ -43,6 +45,8 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   returns,
   openAddTrigger = 0,
   onDataChanged,
+  isPreviewMode = false,
+  onPromptRealSetup,
 }) => {
   const [subView, setSubView] = useState<'catalog' | 'warehouse' | 'returns'>('catalog');
   const [selectedCatId, setSelectedCatId] = useState<string>('all');
@@ -71,6 +75,10 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   const [retReason, setRetReason] = useState('');
 
   const openNewProductModal = () => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('إضافة منتج جديد');
+      return;
+    }
     setEditingProduct(null);
     setProdName('');
     setProdCatId(categories[0]?.id || '');
@@ -101,6 +109,10 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   }, [products, selectedCatId, search]);
 
   const openEditProductModal = (prod: Product) => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('تعديل بيانات المنتج');
+      return;
+    }
     setEditingProduct(prod);
     setProdName(prod.name);
     setProdCatId(prod.categoryId);
@@ -112,13 +124,25 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!prodName.trim() || !prodCatId) return;
+    if (!prodName.trim()) return;
     setSavingProd(true);
     try {
       const nowIso = new Date().toISOString();
+      let targetCatId = prodCatId || categories[0]?.id || '';
+      if (!targetCatId) {
+        const defaultCat: Category = {
+          id: 'cat-general',
+          name: 'عام',
+          sortOrder: 1,
+          createdAt: nowIso,
+        };
+        await saveCategory(defaultCat);
+        targetCatId = defaultCat.id;
+      }
+
       const product: Product = {
         id: editingProduct ? editingProduct.id : `prod-${Date.now()}`,
-        categoryId: prodCatId,
+        categoryId: targetCatId,
         name: prodName.trim(),
         defaultPrice: Math.max(0, parseFloat(normalizeNumericInput(prodPrice)) || 0),
         unit: prodUnit,
@@ -136,6 +160,11 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isPreviewMode) {
+      setShowCatModal(false);
+      onPromptRealSetup?.('إضافة قسم جديد');
+      return;
+    }
     if (!newCatName.trim()) return;
     const cat: Category = {
       id: `cat-${Date.now()}`,
@@ -150,6 +179,10 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   };
 
   const handleQuickRestock = async (prod: Product, delta: number) => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('تعديل كمية المخزن');
+      return;
+    }
     const updated: Product = {
       ...prod,
       stockQty: Math.max(0, Math.round((prod.stockQty + delta) * 1000) / 1000),
@@ -160,6 +193,10 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   };
 
   const openNewReturnModal = () => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('تسجيل مرتجع للمخزن');
+      return;
+    }
     const firstProd = products[0];
     setRetProductId(firstProd?.id || '');
     setRetPrice(firstProd ? String(firstProd.defaultPrice) : '0');
@@ -298,7 +335,25 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
       )}
 
       {/* Manual Products Catalog View */}
-      {subView === 'catalog' && (
+      {subView === 'catalog' && filteredProducts.length === 0 ? (
+        <div className="glass-panel rounded-2xl p-6 text-center space-y-3">
+          <p className="text-xs sm:text-sm font-bold text-[#9BB3A4]">
+            {products.length === 0
+              ? 'لا توجد منتجات مضافة بعد — أضف أصنافك الخاصة لتظهر في عملية البيع والمخزن.'
+              : 'لا توجد منتجات مطابقة للبحث.'}
+          </p>
+          {products.length === 0 && (
+            <button
+              type="button"
+              onClick={openNewProductModal}
+              className="white-key min-h-[40px] rounded-xl px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
+            >
+              <PackagePlus className="h-4 w-4" />
+              <span>إضافة أول منتج الآن</span>
+            </button>
+          )}
+        </div>
+      ) : subView === 'catalog' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {filteredProducts.map((prod, idx) => (
             <motion.div
@@ -353,6 +408,10 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                   <button
                     type="button"
                     onClick={async () => {
+                      if (isPreviewMode) {
+                        onPromptRealSetup?.('حذف منتج');
+                        return;
+                      }
                       await deleteProduct(prod.id);
                       await onDataChanged();
                     }}
@@ -512,6 +571,11 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                   <button
                     type="button"
                     onClick={async () => {
+                      if (isPreviewMode) {
+                        setShowCatModal(false);
+                        onPromptRealSetup?.('حذف قسم');
+                        return;
+                      }
                       await deleteCategory(cat.id);
                       await onDataChanged();
                     }}

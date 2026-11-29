@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, Crown } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, Crown } from 'lucide-react';
 import type { Customer, Invoice, Payment, Product, ReturnRecord } from '../types/ledger';
 import { computeCustomerBalance } from '../db/ledgerDb';
 import { formatMoney } from '../utils/formatters';
+import type { AccessState } from '../utils/deviceTrial';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HomeHubProps {
   products: Product[];
@@ -11,6 +13,7 @@ interface HomeHubProps {
   invoices: Invoice[];
   payments: Payment[];
   returns: ReturnRecord[];
+  accessState: AccessState;
   onStartNewSale: () => void;
   onOpenCustomers: () => void;
   onOpenProducts: () => void;
@@ -24,6 +27,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   invoices,
   payments,
   returns,
+  accessState,
   onStartNewSale,
   onOpenCustomers,
   onOpenProducts,
@@ -52,6 +56,27 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
   return (
     <div className="space-y-2.5 sm:space-y-3.5">
+      {/* Warning Banner when in last day of trial or <=3 days before paid expiry */}
+      {accessState.showWarningBanner && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          onClick={onOpenSubscription}
+          className="w-full rounded-2xl border border-[#EAB308]/50 bg-[#EAB308]/15 px-3.5 py-2.5 flex items-center justify-between gap-2 text-right"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="h-4 w-4 text-[#EAB308] shrink-0" />
+            <span className="text-xs font-extrabold text-[#FEF08A] truncate">
+              {accessState.bannerText}
+            </span>
+          </div>
+          <span className="shrink-0 rounded-xl bg-[#EAB308] text-[#0B1610] px-2.5 py-1 text-[11px] font-extrabold">
+            {accessState.ctaText}
+          </span>
+        </motion.button>
+      )}
+
       {/* Top Card: Today's Sales ONLY */}
       <motion.div
         initial={{ opacity: 0, y: 6 }}
@@ -225,13 +250,16 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             <h3 className="text-[13px] sm:text-sm font-extrabold text-[#0B1610] leading-tight">
               الاشتراكات
             </h3>
-            <p className="text-[11px] font-semibold text-neutral-600 mt-0.5">
-              تفعيل ومتابعة حسابك
+            <p className="text-[11px] font-bold text-neutral-700 mt-0.5">
+              {accessState.badgeText}
             </p>
           </div>
         </div>
         <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#0B1610] shrink-0" />
       </motion.button>
+
+      {/* Direct 1-Tap PWA Install on supported browsers (hidden once installed) */}
+      <PWAInstallButton />
     </div>
   );
 };

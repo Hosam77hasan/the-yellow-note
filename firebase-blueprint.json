@@ -199,6 +199,18 @@
         "id", "invoiceId", "customerId", "customerName", "productId",
         "productName", "unit", "qty", "unitPrice", "refundAmount", "reason", "createdAt"
       ]
+    },
+    "DeviceTrial": {
+      "title": "DeviceTrial",
+      "description": "Immutable 7-day free trial record keyed by device fingerprint hash.",
+      "type": "object",
+      "properties": {
+        "deviceHash": { "type": "string", "minLength": 24, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientKey": { "type": "string", "minLength": 24, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trialDays": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceHash", "clientKey", "trialDays", "createdAt"]
     }
   },
   "firestore": {
@@ -245,6 +257,10 @@
     "/merchants/{clientKey}/returns/{returnId}": {
       "schema": { "$ref": "#/entities/MerchantReturn" },
       "description": "Merchant product return records."
+    },
+    "/deviceTrials/{deviceHash}": {
+      "schema": { "$ref": "#/entities/DeviceTrial" },
+      "description": "Immutable 7-day free trial anchor per device; write-once on create, update/delete admin-only."
     }
   }
 }

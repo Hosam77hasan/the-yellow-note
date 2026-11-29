@@ -257,6 +257,15 @@ service cloud.firestore {
         && data.createdAt is string && data.createdAt.size() <= 40;
     }
 
+    function isValidDeviceTrial(data) {
+      return data.keys().hasAll(['deviceHash', 'clientKey', 'trialDays', 'createdAt'])
+        && data.keys().hasOnly(['deviceHash', 'clientKey', 'trialDays', 'createdAt'])
+        && isValidClientKey(data.deviceHash)
+        && isValidClientKey(data.clientKey)
+        && data.trialDays is number && data.trialDays == 7
+        && data.createdAt is timestamp;
+    }
+
     // 1. Authorized Admin Emails (strictly admin-only read/write, PII isolated)
     match /adminEmails/{emailDoc} {
       allow get: if isAdmin() && emailDoc is string && emailDoc.size() >= 5 && emailDoc.size() <= 160;
@@ -431,6 +440,23 @@ service cloud.firestore {
           ]);
         allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(returnId);
       }
+    }
+
+    // 6. Immutable 7-Day Free Trial Anchor per Device
+    match /deviceTrials/{deviceHash} {
+      allow get: if isValidClientKey(deviceHash) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidClientKey(deviceHash)
+        && isValidDeviceTrial(incoming())
+        && incoming().deviceHash == deviceHash
+        && incoming().trialDays == 7
+        && incoming().createdAt == request.time;
+      allow update: if isValidClientKey(deviceHash) && isAdmin()
+        && isValidDeviceTrial(incoming())
+        && incoming().deviceHash == existing().deviceHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['clientKey', 'trialDays']);
+      allow delete: if isValidClientKey(deviceHash) && isAdmin();
     }
   }
 }
