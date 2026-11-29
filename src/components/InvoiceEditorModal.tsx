@@ -15,7 +15,6 @@ import {
   formatMoney,
   formatWeightAr,
   normalizeNumericInput,
-  splitKgAndGrams,
 } from '../utils/formatters';
 
 interface InvoiceEditorModalProps {
@@ -54,6 +53,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [selectedCatId, setSelectedCatId] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [weightDrafts, setWeightDrafts] = useState<Record<string, string>>({});
 
   const totals = useMemo(() => {
     const subtotal = items.reduce((sum, item) => sum + item.defaultPrice * item.qty, 0);
@@ -398,46 +398,31 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                     {!isReadOnly && (
                       <div className="grid grid-cols-2 gap-2.5 pt-1">
                         {item.unit === 'weight' ? (
-                          <div className="grid grid-cols-2 gap-1.5">
-                            <div>
-                              <label className="block text-[11px] font-semibold text-[#A7F3D0]/80 mb-1">
-                                كيلو
-                              </label>
-                              <input
-                                type="text"
-                                inputMode="decimal"
-                                value={splitKgAndGrams(item.qty).kg}
-                                onChange={(e) => {
-                                  const kg = Math.max(
-                                    0,
-                                    parseFloat(normalizeNumericInput(e.target.value)) || 0
-                                  );
-                                  const g = splitKgAndGrams(item.qty).grams;
-                                  updateItemQty(item.id, kg + g / 1000);
-                                }}
-                                className="w-full h-9 rounded-xl border border-emerald-400/25 bg-[#050D09] text-center font-num text-sm font-bold outline-none"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-semibold text-[#FACC15]/90 mb-1">
-                                جرام
-                              </label>
-                              <input
-                                type="text"
-                                inputMode="numeric"
-                                maxLength={3}
-                                value={splitKgAndGrams(item.qty).grams}
-                                onChange={(e) => {
-                                  const g = Math.min(
-                                    999,
-                                    Math.max(0, parseInt(normalizeNumericInput(e.target.value).replace(/\D/g, ''), 10) || 0)
-                                  );
-                                  const kg = splitKgAndGrams(item.qty).kg;
-                                  updateItemQty(item.id, Math.max(0.001, kg + g / 1000));
-                                }}
-                                className="w-full h-9 rounded-xl border border-[#FACC15]/35 bg-[#050D09] text-center font-num text-sm font-bold text-[#FACC15] outline-none"
-                              />
-                            </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#A7F3D0]/80 mb-1">
+                              الوزن (كيلو.جرام)
+                            </label>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              value={weightDrafts[item.id] ?? String(item.qty)}
+                              placeholder="مثال: 13.700"
+                              onChange={(e) => {
+                                const normalized = normalizeNumericInput(e.target.value).replace(/[^0-9.]/g, '');
+                                const dotIdx = normalized.indexOf('.');
+                                const clean =
+                                  dotIdx === -1
+                                    ? normalized
+                                    : normalized.slice(0, dotIdx + 1) +
+                                      normalized.slice(dotIdx + 1).replace(/\./g, '');
+                                setWeightDrafts((prev) => ({ ...prev, [item.id]: clean }));
+                                const parsed = parseFloat(clean);
+                                if (!Number.isNaN(parsed) && parsed > 0) {
+                                  updateItemQty(item.id, parsed);
+                                }
+                              }}
+                              className="w-full h-9 rounded-xl border border-emerald-400/25 bg-[#050D09] px-2 text-center font-num text-sm font-bold text-[#ECFDF5] outline-none focus:border-[#4ADE80]"
+                            />
                           </div>
                         ) : (
                           <div>

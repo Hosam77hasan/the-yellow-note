@@ -1,6 +1,6 @@
 {
-  "name": "الكراسة الصفراء",
-  "description": "تطبيق الكراسة الصفراء لإدارة المبيعات الميدانية والجملة والآجل والمخزن بالتصوير الذكي.",
-  "requestFramePermissions": ["camera"],
+  "name": "Cash Dash",
+  "description": "تطبيق Cash Dash لإدارة المبيعات الميدانية والجملة والآجل والمخزن بحساب سحابي متزامن.",
+  "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

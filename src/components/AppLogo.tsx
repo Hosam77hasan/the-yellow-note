@@ -1,5 +1,4 @@
 import React from 'react';
-import { OpenNotebookIcon } from './OpenNotebookIcon';
 
 interface AppLogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -8,19 +7,24 @@ interface AppLogoProps {
 
 export const AppLogo: React.FC<AppLogoProps> = ({ size = 'md', tradeName }) => {
   const iconClass =
-    size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-16 w-16' : 'h-10 w-10';
+    size === 'sm' ? 'h-8 w-8 rounded-lg' : size === 'lg' ? 'h-16 w-16 rounded-2xl' : 'h-10 w-10 rounded-xl';
   const titleClass =
     size === 'sm' ? 'text-base' : size === 'lg' ? 'text-3xl' : 'text-lg sm:text-xl';
 
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 select-none">
-      <OpenNotebookIcon className={`${iconClass} shrink-0 drop-shadow-[0_4px_12px_rgba(250,204,21,0.35)]`} />
+    <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none">
+      <img
+        src="./cash-dash-icon.png"
+        alt="Cash Dash"
+        referrerPolicy="no-referrer"
+        className={`${iconClass} object-cover shrink-0 border border-[#4ADE80]/30 shadow-[0_4px_12px_rgba(34,197,94,0.28)]`}
+      />
       <span className="flex flex-col text-right leading-none">
-        <span className={`${titleClass} font-signature font-bold tracking-normal text-[#FACC15]`}>
-          الكراسة الصفرا
+        <span dir="ltr" className={`${titleClass} font-extrabold tracking-tight text-[#4ADE80]`}>
+          Cash Dash
         </span>
         {tradeName && (
-          <span className="text-[10px] font-bold text-[#86EFAC]/80 truncate max-w-[160px] mt-1">
+          <span className="text-[10px] font-bold text-[#A7F3D0]/80 truncate max-w-[140px] sm:max-w-[180px] mt-1">
             {tradeName}
           </span>
         )}

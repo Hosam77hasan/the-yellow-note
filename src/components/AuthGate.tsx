@@ -5,7 +5,6 @@ import type { AppSettings } from '../types/ledger';
 import { DEFAULT_SECURITY_QUESTIONS } from '../types/ledger';
 import { saveAppSettings } from '../db/ledgerDb';
 import { PWAInstallButton } from './PWAInstallButton';
-import { OpenNotebookIcon } from './OpenNotebookIcon';
 
 interface AuthGateProps {
   settings: AppSettings | null;
@@ -100,7 +99,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
     const nowIso = new Date().toISOString();
     const newSettings: AppSettings = {
       id: 'app_settings',
-      tradeName: tradeName.trim() || 'تجارة الكراسة الصفرا',
+      tradeName: tradeName.trim() || 'تجارة Cash Dash',
       pinCode: pinInput,
       securityQuestions: [
         { question: DEFAULT_SECURITY_QUESTIONS[0], answer: q1.trim() },
@@ -209,7 +208,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#050D09] text-[#ECFDF5] flex items-center justify-center p-4">
+    <div className="min-h-[100dvh] relative overflow-x-hidden bg-[#050D09] text-[#ECFDF5] flex items-center justify-center p-4 pt-safe pb-safe">
       {/* Ambient Emerald Glass Glow */}
       <div className="pointer-events-none fixed inset-0">
         <div className="absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-[#22C55E]/20 blur-[110px]" />
@@ -220,27 +219,40 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
         initial={{ opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-md space-y-4"
+        className="relative z-10 w-full max-w-md space-y-3"
       >
-        {/* Brand Header: Single Frameless Open Yellow Notebook + Signature */}
+        {/* Brand Header: Cash Dash Emblem */}
         <div className="flex flex-col items-center text-center gap-2">
           <motion.div
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           >
-            <OpenNotebookIcon className="h-20 w-20 drop-shadow-[0_8px_22px_rgba(250,204,21,0.38)]" />
+            <img
+              src="./cash-dash-icon.png"
+              alt="Cash Dash"
+              referrerPolicy="no-referrer"
+              className="h-20 w-20 sm:h-24 sm:w-24 rounded-3xl object-cover border border-[#4ADE80]/35 shadow-[0_12px_32px_rgba(34,197,94,0.3)]"
+            />
           </motion.div>
-          <span className="font-signature text-3xl font-bold text-[#FACC15] leading-tight">
-            الكراسة الصفرا
+          <span dir="ltr" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#4ADE80] leading-tight">
+            Cash Dash
           </span>
-          <span className="inline-flex items-center rounded-xl border border-[#FACC15]/35 bg-[#FACC15]/12 px-3.5 py-1 text-xs font-extrabold text-[#FEF08A]">
-            {settings?.tradeName ? `${settings.tradeName} · بيع بالأجل` : 'بيع بالأجل'}
-          </span>
+          {settings?.tradeName && (
+            <span className="text-xs font-bold text-[#A7F3D0]/80">
+              {settings.tradeName}
+            </span>
+          )}
         </div>
 
-        {/* Main Glass Card */}
-        <div className="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl">
+        {/* Open Frameless PIN Entry on Screen; Glass Card only for Multi-Field Setup/Recovery */}
+        <div
+          className={
+            !isFirstTime && forgotMode === 'none' && !unlocking
+              ? 'w-full py-2'
+              : 'glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl'
+          }
+        >
           <AnimatePresence mode="wait">
             {unlocking ? (
               <motion.div
@@ -255,7 +267,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                   className="h-14 w-14 rounded-full border-4 border-[#4ADE80]/25 border-t-[#4ADE80]"
                 />
                 <div className="space-y-1">
-                  <p className="text-base font-extrabold text-[#4ADE80]">جاري فتح الكراسة...</p>
+                  <p className="text-base font-extrabold text-[#4ADE80]">جاري فتح Cash Dash...</p>
                   <p className="text-xs text-[#A7F3D0]/80">تحميل بيانات حسابك السحابي</p>
                 </div>
               </motion.div>

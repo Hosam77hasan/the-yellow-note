@@ -136,7 +136,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
         ) {
           const newest = list.find((r) => r.status === 'pending');
           showInstantNotification(
-            'طلب اشتراك جديد - الكراسة الصفرا',
+            'طلب اشتراك جديد - Cash Dash',
             newest
               ? `${newest.tradeName} (${newest.customerPhone}) — ${newest.amount} ج.م`
               : 'وصل إيصال دفع جديد للمراجعة.'

@@ -6,7 +6,6 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import type { PushSubscription } from 'web-push';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 const require = createRequire(import.meta.url);
 const webpush = require('web-push') as typeof import('web-push');
@@ -155,20 +154,6 @@ async function sendPushBatch(
   return { sent, remaining };
 }
 
-interface CandidateProduct {
-  id: string;
-  name: string;
-  categoryName: string;
-  unit: string;
-  referenceImages: string[];
-}
-
-function parseDataUrl(dataUrl: string): { mimeType: string; data: string } | null {
-  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-  if (!match) return null;
-  return { mimeType: match[1], data: match[2] };
-}
-
 async function startServer() {
   const app = express();
   const vapid = initVapid();
@@ -244,9 +229,9 @@ async function startServer() {
         return;
       }
       const { sent, remaining } = await sendPushBatch(store.admins, {
-        title: 'طلب اشتراك جديد - الكراسة الصفرا',
+        title: 'طلب اشتراك جديد - Cash Dash',
         body: `${String(tradeName || 'تاجر').slice(0, 60)} (${String(customerPhone || '').slice(0, 20)}) · ${String(planLabel || '')} (${Number(amount) || 0} ج.م)`,
-        tag: 'korassa-admin-sub',
+        tag: 'cashdash-admin-sub',
         url: './',
       });
       if (remaining.length !== store.admins.length) {
@@ -278,13 +263,13 @@ async function startServer() {
         return;
       }
 
-      let title = 'تحديث اشتراك الكراسة الصفرا';
+      let title = 'تحديث اشتراك Cash Dash';
       let body = String(adminNote || 'تم تحديث حالة اشتراكك.');
       if (status === 'active') {
-        title = 'تم تفعيل اشتراكك في الكراسة الصفرا ✅';
+        title = 'تم تفعيل اشتراكك في Cash Dash ✅';
         body = `الاشتراك ساري من ${startDate} حتى ${endDate}`;
       } else if (status === 'canceled') {
-        title = 'تم إلغاء الاشتراك - الكراسة الصفرا';
+        title = 'تم إلغاء الاشتراك - Cash Dash';
         body = String(adminNote || 'تم إيقاف الاشتراك من لوحة الإدارة.');
       } else if (status === 'rejected') {
         title = 'تعذر قبول إيصال الدفع';
@@ -294,7 +279,7 @@ async function startServer() {
       const { sent, remaining } = await sendPushBatch(subs, {
         title,
         body,
-        tag: `korassa-cust-${clientKey.slice(0, 12)}`,
+        tag: `cashdash-cust-${clientKey.slice(0, 12)}`,
         url: './',
       });
       if (remaining.length !== subs.length) {
@@ -304,120 +289,6 @@ async function startServer() {
       res.json({ ok: true, sent });
     } catch {
       res.json({ ok: false, sent: 0 });
-    }
-  });
-
-  app.post('/api/match-product', async (req, res) => {
-    try {
-      const apiKey = process.env.GEMINI_API_KEY;
-      if (!apiKey) {
-        res.status(503).json({
-          error: 'GEMINI_API_KEY is not configured on the server.',
-          fallbackRecommended: true,
-        });
-        return;
-      }
-
-      const { capturedImage, candidates } = req.body as {
-        capturedImage?: string;
-        candidates?: CandidateProduct[];
-      };
-
-      if (!capturedImage || !Array.isArray(candidates) || candidates.length === 0) {
-        res.status(400).json({ error: 'capturedImage and candidates are required.' });
-        return;
-      }
-
-      const parsedCapture = parseDataUrl(capturedImage);
-      if (!parsedCapture) {
-        res.status(400).json({ error: 'Invalid capturedImage data URL.' });
-        return;
-      }
-
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build',
-          },
-        },
-      });
-
-      const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
-        {
-          text:
-            'أنت نظام مطابقة بصرية للمنتجات الغذائية والتجارية في تطبيق توزيع ميداني (الكراسة الصفرا).\n' +
-            'الصورة الأولى هي الصورة الملتقطة الآن أمام العميل.\n' +
-            'بعدها ستجد قائمة منتجات مرشحة مع صورها المرجعية المخزنة (من زوايا وإضاءات مختلفة).\n' +
-            'المطلوب: قارن الصورة الملتقطة مع الصور المرجعية لكل منتج.\n' +
-            '- إذا كانت الصورة الملتقطة تطابق بوضوح أحد المنتجات (نفس العبوة أو الشكل أو النوع)، أرجع matched=true و productId المطابق.\n' +
-            '- إذا لم تتطابق بوضوح مع أي منتج، أرجع matched=false و productId=null.\n\n' +
-            'الصورة الملتقطة الآن:',
-        },
-        { inlineData: parsedCapture },
-      ];
-
-      const limitedCandidates = candidates.slice(0, 6);
-      for (const candidate of limitedCandidates) {
-        parts.push({
-          text: `\nالمنتج المرشح: id="${candidate.id}" | الاسم="${candidate.name}" | القسم="${candidate.categoryName}"`,
-        });
-        const refs = (candidate.referenceImages || []).slice(0, 2);
-        for (const ref of refs) {
-          const parsedRef = parseDataUrl(ref);
-          if (parsedRef) {
-            parts.push({ inlineData: parsedRef });
-          }
-        }
-      }
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: { parts },
-        config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              matched: {
-                type: Type.BOOLEAN,
-                description: 'True only if the captured image clearly matches one of the candidate products.',
-              },
-              productId: {
-                type: Type.STRING,
-                nullable: true,
-                description: 'The matching candidate product id, or null if not matched.',
-              },
-              confidence: {
-                type: Type.NUMBER,
-                description: 'Confidence score from 0 to 1.',
-              },
-              reason: {
-                type: Type.STRING,
-                description: 'Short Arabic explanation of the visual match or mismatch.',
-              },
-            },
-            required: ['matched', 'confidence', 'reason'],
-          },
-        },
-      });
-
-      const rawText = (response.text ?? '{}').trim();
-      const parsed = JSON.parse(rawText);
-      res.json({
-        matched: Boolean(parsed.matched && parsed.productId),
-        productId: parsed.matched ? parsed.productId : null,
-        confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0,
-        reason: typeof parsed.reason === 'string' ? parsed.reason : '',
-        source: 'gemini',
-      });
-    } catch (error) {
-      console.error('Product matching error:', error);
-      res.status(502).json({
-        error: error instanceof Error ? error.message : 'Failed to match product image',
-        fallbackRecommended: true,
-      });
     }
   });
 
@@ -437,7 +308,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Al-Korassa Al-Safra server running at http://0.0.0.0:${PORT}`);
+    console.log(`Cash Dash server running at http://0.0.0.0:${PORT}`);
   });
 }
 

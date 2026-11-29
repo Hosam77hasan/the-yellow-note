@@ -48,7 +48,7 @@ export const PRIMARY_ADMIN_EMAIL = 'elhosam77@gmail.com';
 export const DEFAULT_PAYMENT_CONFIG: PaymentConfigRecord = {
   instapayNumber: '01111915613',
   vodafoneCashNumber: '01111915613',
-  accountTitle: 'الكراسة الصفرا',
+  accountTitle: 'Cash Dash',
 };
 
 const CLIENT_KEY_STORAGE = 'korassa_safra_client_key_v1';
@@ -263,7 +263,7 @@ export async function adminSavePaymentConfig(config: PaymentConfigRecord): Promi
     await setDoc(doc(db, 'appConfig', 'paymentInfo'), {
       instapayNumber: config.instapayNumber.trim().slice(0, 30),
       vodafoneCashNumber: config.vodafoneCashNumber.trim().slice(0, 30),
-      accountTitle: config.accountTitle.trim().slice(0, 100) || 'الكراسة الصفرا',
+      accountTitle: config.accountTitle.trim().slice(0, 100) || 'Cash Dash',
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -328,7 +328,7 @@ export async function submitSubscriptionRequest(params: {
   const reqId = `subreq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const path = `subscriptionRequests/${reqId}`;
 
-  const cleanName = params.tradeName.trim().slice(0, 120) || 'تاجر الكراسة الصفرا';
+  const cleanName = params.tradeName.trim().slice(0, 120) || 'تاجر Cash Dash';
   const cleanPhone = params.customerPhone.trim().slice(0, 30);
 
   const payload = {

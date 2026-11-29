@@ -39,7 +39,7 @@ export const PWAInstallButton: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-emerald-400/20 pb-3">
-              <h3 className="text-lg font-extrabold text-[#4ADE80]">تثبيت الكراسة الصفرا</h3>
+              <h3 className="text-lg font-extrabold text-[#4ADE80]">تثبيت Cash Dash</h3>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}

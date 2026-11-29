@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarChart3, CheckSquare, Home, Package, Settings, Users } from 'lucide-react';
+import { BarChart3, Home, Package, Plus, Settings, Users } from 'lucide-react';
 import type {
   AppSettings,
   Category,
@@ -24,7 +24,7 @@ import { MySalesTab } from './components/MySalesTab';
 import { subscribeMySubscription } from './db/subscriptionDb';
 import { showInstantNotification } from './utils/pushNotifications';
 
-type AppTab = 'home' | 'sale' | 'customers' | 'products' | 'sales';
+type AppTab = 'home' | 'products' | 'sale' | 'customers' | 'sales';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
@@ -80,13 +80,13 @@ export default function App() {
         const prev = lastSubStatusRef.current;
         if (prev !== null && prev !== sub.status) {
           if (sub.status === 'active') {
-            const msg = `تم تفعيل اشتراكك في الكراسة الصفرا حتى ${sub.endDate} ✅`;
+            const msg = `تم تفعيل اشتراكك في Cash Dash حتى ${sub.endDate} ✅`;
             setLiveAlert(msg);
-            showInstantNotification('تم تفعيل اشتراك الكراسة الصفرا ✅', msg);
+            showInstantNotification('تم تفعيل اشتراك Cash Dash ✅', msg);
           } else if (sub.status === 'canceled') {
             const msg = 'تم إيقاف اشتراكك من لوحة الإدارة.';
             setLiveAlert(msg);
-            showInstantNotification('تحديث اشتراك الكراسة الصفرا', msg);
+            showInstantNotification('تحديث اشتراك Cash Dash', msg);
           }
         }
         lastSubStatusRef.current = sub.status;
@@ -103,22 +103,22 @@ export default function App() {
     setActiveTab('sale');
   };
 
-  const tradeName = settings?.tradeName || 'الكراسة الصفرا';
+  const tradeName = settings?.tradeName || 'Cash Dash';
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#050D09] text-[#ECFDF5] flex flex-col items-center justify-center gap-3 p-6">
-        <div className="h-12 w-12 rounded-full border-4 border-[#FACC15]/30 border-t-[#FACC15] animate-spin" />
-        <p className="text-sm font-extrabold text-[#FACC15]">جاري فتح الكراسة الصفرا...</p>
+      <div className="min-h-[100dvh] bg-[#050D09] text-[#ECFDF5] flex flex-col items-center justify-center gap-3 p-6">
+        <div className="h-12 w-12 rounded-full border-4 border-[#4ADE80]/30 border-t-[#4ADE80] animate-spin" />
+        <p className="text-sm font-extrabold text-[#4ADE80]">جاري فتح Cash Dash...</p>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-[#050D09] text-[#ECFDF5] flex flex-col items-center justify-center gap-4 p-6 text-center">
+      <div className="min-h-[100dvh] bg-[#050D09] text-[#ECFDF5] flex flex-col items-center justify-center gap-4 p-6 text-center">
         <div className="glass-panel max-w-md w-full rounded-3xl p-6 space-y-4">
-          <h2 className="text-lg font-extrabold text-[#FACC15]">تعذر فتح الكراسة الصفرا</h2>
+          <h2 className="text-lg font-extrabold text-[#4ADE80]">تعذر فتح Cash Dash</h2>
           <p className="text-xs text-[#A7F3D0]/85 leading-relaxed">{loadError}</p>
           <button
             type="button"
@@ -148,16 +148,17 @@ export default function App() {
     );
   }
 
+  // Exact requested order: حساباتي -> منتجاتي -> عملية بيع (center) -> عملائي -> مبيعاتي
   const navItems: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
     { id: 'home', label: 'حساباتي', icon: Home },
-    { id: 'sale', label: 'عملية بيع', icon: CheckSquare },
-    { id: 'customers', label: 'عملائي', icon: Users },
     { id: 'products', label: 'منتجاتي', icon: Package },
+    { id: 'sale', label: 'عملية بيع', icon: Plus },
+    { id: 'customers', label: 'عملائي', icon: Users },
     { id: 'sales', label: 'مبيعاتي', icon: BarChart3 },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#050D09] text-[#ECFDF5] relative overflow-x-hidden">
+    <div className="h-[100dvh] flex flex-col bg-[#050D09] text-[#ECFDF5] relative overflow-hidden">
       {/* Subtle Ambient Emerald Backdrop Glow */}
       <div className="pointer-events-none fixed inset-0">
         <div className="absolute -top-28 right-1/4 h-80 w-80 rounded-full bg-[#22C55E]/14 blur-[120px]" />
@@ -179,9 +180,9 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Glass Navigation Bar (3-zone contract; no install button here) */}
-      <header className="sticky top-0 z-40 border-b border-emerald-400/20 bg-[#050D09]/80 backdrop-blur-xl">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-6">
+      {/* Compact Top App Bar */}
+      <header className="shrink-0 z-40 border-b border-emerald-400/20 bg-[#050D09]/85 backdrop-blur-xl pt-safe">
+        <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-12 sm:h-16 flex items-center justify-between gap-4 sm:gap-6">
           {/* Zone 1: Logo + Wordmark (5 silent consecutive taps open hidden Admin Panel) */}
           <div
             onClick={() => {
@@ -199,7 +200,7 @@ export default function App() {
             }}
             className="whitespace-nowrap shrink-0 text-right cursor-default select-none"
           >
-            <AppLogo size="md" tradeName={settings?.tradeName} />
+            <AppLogo size="sm" tradeName={settings?.tradeName} />
           </div>
 
           {/* Zone 2: Desktop Single-Line Nav Links */}
@@ -228,94 +229,126 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="glass-key min-h-[40px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold text-[#ECFDF5] whitespace-nowrap"
+              className="glass-key min-h-[36px] sm:min-h-[40px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-extrabold text-[#ECFDF5] whitespace-nowrap"
             >
-              <Settings className="h-4 w-4 text-[#4ADE80]" />
+              <Settings className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#4ADE80]" />
               <span>الإعدادات</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content Workspace */}
-      <main className="relative z-10 flex-1 mx-auto w-full max-w-6xl px-3.5 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8">
-        {activeTab === 'home' && (
-          <HomeHub
-            products={products}
-            customers={customers}
-            invoices={invoices}
-            payments={payments}
-            returns={returns}
-            onStartNewSale={() => setActiveTab('sale')}
-            onOpenCustomers={() => setActiveTab('customers')}
-            onOpenProducts={() => setActiveTab('products')}
-            onOpenMySales={() => setActiveTab('sales')}
-            onOpenSubscription={() => setShowSubscription(true)}
-          />
-        )}
+      {/* Main Content App Viewport (Hidden Scrollbars, Smooth Native Touch Scroll) */}
+      <main className="relative z-10 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 py-3 sm:py-6 pb-8">
+          {activeTab === 'home' && (
+            <HomeHub
+              products={products}
+              customers={customers}
+              invoices={invoices}
+              payments={payments}
+              returns={returns}
+              onStartNewSale={() => setActiveTab('sale')}
+              onOpenCustomers={() => setActiveTab('customers')}
+              onOpenProducts={() => setActiveTab('products')}
+              onOpenMySales={() => setActiveTab('sales')}
+              onOpenSubscription={() => setShowSubscription(true)}
+            />
+          )}
 
-        {activeTab === 'sale' && (
-          <NewSaleTab
-            tradeName={tradeName}
-            categories={categories}
-            products={products}
-            customers={customers}
-            invoices={invoices}
-            payments={payments}
-            returns={returns}
-            selectedCustomerId={selectedSaleCustomerId}
-            onSelectCustomerId={setSelectedSaleCustomerId}
-            onDataChanged={refreshData}
-          />
-        )}
+          {activeTab === 'sale' && (
+            <NewSaleTab
+              tradeName={tradeName}
+              categories={categories}
+              products={products}
+              customers={customers}
+              invoices={invoices}
+              payments={payments}
+              returns={returns}
+              selectedCustomerId={selectedSaleCustomerId}
+              onSelectCustomerId={setSelectedSaleCustomerId}
+              onDataChanged={refreshData}
+            />
+          )}
 
-        {activeTab === 'customers' && (
-          <CustomersTab
-            tradeName={tradeName}
-            categories={categories}
-            products={products}
-            customers={customers}
-            invoices={invoices}
-            payments={payments}
-            returns={returns}
-            openAddTrigger={0}
-            onStartInvoiceForCustomer={handleStartInvoiceForCustomer}
-            onDataChanged={refreshData}
-          />
-        )}
+          {activeTab === 'customers' && (
+            <CustomersTab
+              tradeName={tradeName}
+              categories={categories}
+              products={products}
+              customers={customers}
+              invoices={invoices}
+              payments={payments}
+              returns={returns}
+              openAddTrigger={0}
+              onStartInvoiceForCustomer={handleStartInvoiceForCustomer}
+              onDataChanged={refreshData}
+            />
+          )}
 
-        {activeTab === 'products' && (
-          <ProductsTab
-            categories={categories}
-            products={products}
-            customers={customers}
-            returns={returns}
-            openAddTrigger={0}
-            onDataChanged={refreshData}
-          />
-        )}
+          {activeTab === 'products' && (
+            <ProductsTab
+              categories={categories}
+              products={products}
+              customers={customers}
+              returns={returns}
+              openAddTrigger={0}
+              onDataChanged={refreshData}
+            />
+          )}
 
-        {activeTab === 'sales' && (
-          <MySalesTab
-            tradeName={tradeName}
-            categories={categories}
-            products={products}
-            customers={customers}
-            invoices={invoices}
-            payments={payments}
-            returns={returns}
-            onOpenSettings={() => setShowSettings(true)}
-            onDataChanged={refreshData}
-          />
-        )}
+          {activeTab === 'sales' && (
+            <MySalesTab
+              tradeName={tradeName}
+              categories={categories}
+              products={products}
+              customers={customers}
+              invoices={invoices}
+              payments={payments}
+              returns={returns}
+              onOpenSettings={() => setShowSettings(true)}
+              onDataChanged={refreshData}
+            />
+          )}
+        </div>
       </main>
 
-      {/* Mobile Bottom Glass Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-emerald-400/20 bg-[#050D09]/85 backdrop-blur-xl pb-safe">
-        <div className="grid grid-cols-5 h-14 items-center">
+      {/* Mobile Bottom Native App Navigation Bar with Raised Center Primary Sale Button */}
+      <nav className="md:hidden shrink-0 z-40 border-t border-emerald-400/20 bg-[#050D09]/95 backdrop-blur-xl pb-safe">
+        <div className="grid grid-cols-5 h-[54px] items-center px-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
+            const isCenterSale = item.id === 'sale';
+
+            if (isCenterSale) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab('sale')}
+                  className="flex flex-col items-center justify-end pb-1 min-h-[44px] relative"
+                >
+                  <span
+                    className={`-mt-6 h-12 w-12 rounded-full flex items-center justify-center border border-[#BBF7D0]/60 ring-4 ring-[#050D09] transition-transform active:scale-95 ${
+                      isActive
+                        ? 'bg-gradient-to-br from-[#86EFAC] to-[#22C55E] text-[#04130B] shadow-[0_6px_22px_rgba(74,222,128,0.65)] scale-105'
+                        : 'bg-gradient-to-br from-[#4ADE80] to-[#16A34A] text-[#04130B] shadow-[0_6px_18px_rgba(34,197,94,0.45)]'
+                    }`}
+                  >
+                    <Plus className="h-6 w-6 stroke-[2.75]" />
+                  </span>
+                  <span
+                    className={`mt-0.5 text-[10px] whitespace-nowrap leading-none ${
+                      isActive ? 'font-extrabold text-[#4ADE80]' : 'font-bold text-[#D1FAE5]'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              );
+            }
+
             return (
               <button
                 key={item.id}
@@ -327,7 +360,7 @@ export default function App() {
               >
                 <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
                 <span
-                  className={`text-[10px] whitespace-nowrap ${
+                  className={`text-[10px] whitespace-nowrap leading-none ${
                     isActive ? 'font-extrabold' : 'font-semibold'
                   }`}
                 >

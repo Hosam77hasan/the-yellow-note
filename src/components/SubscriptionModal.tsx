@@ -164,7 +164,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           <div className="flex items-center gap-2">
             <Crown className="h-5 w-5 text-[#FACC15]" />
             <div>
-              <h2 className="text-lg font-extrabold text-[#FACC15]">اشتراك الكراسة الصفرا</h2>
+              <h2 className="text-lg font-extrabold text-[#FACC15]">اشتراك Cash Dash</h2>
               <p className="text-[11px] text-[#A7F3D0]/80">خصم خاص لفترة محدودة — بدون تسجيل معقد</p>
             </div>
           </div>

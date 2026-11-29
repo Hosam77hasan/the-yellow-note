@@ -1,11 +1,35 @@
 @import "tailwindcss";
 
 @layer base {
-  html {
+  html,
+  body {
     font-family: "Cairo", system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
     background-color: #050D09;
     color: #ECFDF5;
+    overscroll-behavior: none;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
   }
 
   .font-num {
@@ -30,26 +54,30 @@
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(74, 222, 128, 0.28);
-  box-shadow: 0 6px 0 0 rgba(6, 78, 59, 0.75), 0 12px 24px -8px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 5px 0 0 rgba(6, 78, 59, 0.75), 0 10px 20px -8px rgba(0, 0, 0, 0.65);
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease;
 }
 
 .glass-key:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 0 rgba(6, 78, 59, 0.85), 0 6px 12px -4px rgba(0, 0, 0, 0.65);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 0 rgba(6, 78, 59, 0.85), 0 5px 10px -4px rgba(0, 0, 0, 0.65);
 }
 
 .emerald-key {
   background: linear-gradient(160deg, #4ADE80, #22C55E);
   color: #04130B;
   border: 1px solid rgba(187, 247, 208, 0.6);
-  box-shadow: 0 6px 0 0 #15803D, 0 14px 28px -8px rgba(34, 197, 94, 0.45);
+  box-shadow: 0 5px 0 0 #15803D, 0 12px 24px -8px rgba(34, 197, 94, 0.45);
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 140ms ease;
 }
 
 .emerald-key:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 0 #15803D, 0 6px 14px -4px rgba(34, 197, 94, 0.35);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 0 #15803D, 0 5px 12px -4px rgba(34, 197, 94, 0.35);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .pb-safe {

@@ -55,14 +55,14 @@ self.addEventListener('push', (event) => {
     payload = { body: event.data?.text() || '' };
   }
 
-  const title = payload.title || 'الكراسة الصفرا';
+  const title = payload.title || 'Cash Dash';
   const options: NotificationOptions = {
-    body: payload.body || 'لديك إشعار جديد في الكراسة الصفرا',
+    body: payload.body || 'لديك إشعار جديد في Cash Dash',
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
     dir: 'rtl',
     lang: 'ar',
-    tag: payload.tag || 'korassa-safra-alert',
+    tag: payload.tag || 'cashdash-alert',
     data: { url: payload.url || './' },
   };
 

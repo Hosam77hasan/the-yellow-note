@@ -27,7 +27,6 @@ import {
   formatMoney,
   formatWeightAr,
   normalizeNumericInput,
-  splitKgAndGrams,
 } from '../utils/formatters';
 import {
   computeCustomerBalance,
@@ -56,8 +55,6 @@ interface SelectedSaleEntry {
   unit: UnitType;
   qty: number;
   qtyText: string;
-  kgText: string;
-  gramsText: string;
   customPrice: number;
   priceText: string;
 }
@@ -146,8 +143,6 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
           unit: product.unit,
           qty: 1,
           qtyText: '1',
-          kgText: '1',
-          gramsText: '',
           customPrice: product.defaultPrice,
           priceText: String(product.defaultPrice),
         };
@@ -163,7 +158,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
       if (!cur) return prev;
       return {
         ...prev,
-        [productId]: { ...cur, qty: clean, qtyText: String(clean), kgText: String(clean), gramsText: '' },
+        [productId]: { ...cur, qty: clean, qtyText: String(clean) },
       };
     });
   };
@@ -179,32 +174,25 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
     });
   };
 
-  const updateSelectedWeight = (
-    productId: string,
-    nextKgRaw: string,
-    nextGramsRaw: string
-  ) => {
-    const kgNorm = normalizeNumericInput(nextKgRaw).replace(/[^0-9.]/g, '');
-    const gramsDigits = normalizeNumericInput(nextGramsRaw).replace(/\D/g, '').slice(0, 3);
+  const updateSelectedWeightText = (productId: string, rawText: string) => {
+    const normalized = normalizeNumericInput(rawText).replace(/[^0-9.]/g, '');
+    const dotIdx = normalized.indexOf('.');
+    const cleanText =
+      dotIdx === -1
+        ? normalized
+        : normalized.slice(0, dotIdx + 1) + normalized.slice(dotIdx + 1).replace(/\./g, '');
 
     setSelectedMap((prev) => {
       const cur = prev[productId];
       if (!cur) return prev;
-
-      const kgVal = parseFloat(kgNorm);
-      const safeKg = !Number.isNaN(kgVal) && kgVal >= 0 ? kgVal : 0;
-      const gramsVal = parseInt(gramsDigits, 10);
-      const safeGrams = !Number.isNaN(gramsVal) && gramsVal >= 0 ? gramsVal : 0;
-
-      const totalKg = Math.round((safeKg + safeGrams / 1000) * 1000) / 1000;
+      const parsed = parseFloat(cleanText);
+      const validQty = !Number.isNaN(parsed) && parsed > 0 ? Math.round(parsed * 1000) / 1000 : 0;
       return {
         ...prev,
         [productId]: {
           ...cur,
-          kgText: kgNorm,
-          gramsText: gramsDigits,
-          qty: totalKg,
-          qtyText: String(totalKg),
+          qtyText: cleanText,
+          qty: validQty,
         },
       };
     });
@@ -215,14 +203,14 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
       const cur = prev[productId];
       if (!cur) return prev;
       if (unit === 'weight') {
-        const { kg, grams } = splitKgAndGrams(cur.qty);
+        const weightVal = cur.qty > 0 ? Math.round(cur.qty * 1000) / 1000 : 1;
         return {
           ...prev,
           [productId]: {
             ...cur,
             unit,
-            kgText: kg > 0 ? String(kg) : '0',
-            gramsText: grams > 0 ? String(grams) : '',
+            qty: weightVal,
+            qtyText: String(weightVal),
           },
         };
       }
@@ -553,53 +541,28 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
                                     })}
                                   </div>
 
-                                  {/* Unit-specific Manual Input: Weight (kg + grams) vs Piece / Carton */}
+                                  {/* Unit-specific Manual Input: Single Weight Input (e.g. 13.700) vs Piece / Carton */}
                                   {entry.unit === 'weight' ? (
                                     <div className="space-y-2">
                                       <div className="grid grid-cols-12 gap-2 items-end">
-                                        <div className="col-span-4">
+                                        <div className="col-span-7">
                                           <label className="block text-[11px] font-bold text-[#86EFAC] mb-1">
-                                            كيلو (كجم)
+                                            الوزن (كيلو.جرام — مثال 13.700)
                                           </label>
                                           <input
                                             type="text"
                                             inputMode="decimal"
-                                            value={entry.kgText}
+                                            value={entry.qtyText}
                                             onChange={(e) =>
-                                              updateSelectedWeight(
-                                                prod.id,
-                                                e.target.value,
-                                                entry.gramsText
-                                              )
+                                              updateSelectedWeightText(prod.id, e.target.value)
                                             }
-                                            placeholder="0"
-                                            className="w-full h-11 rounded-xl border border-emerald-400/45 bg-black/55 px-2 text-center font-num text-base font-extrabold text-[#ECFDF5] outline-none focus:border-[#4ADE80]"
+                                            placeholder="مثال: 13.700"
+                                            className="w-full h-11 rounded-xl border border-emerald-400/45 bg-black/55 px-3 text-center font-num text-base font-extrabold text-[#ECFDF5] outline-none focus:border-[#4ADE80]"
                                           />
                                         </div>
 
-                                        <div className="col-span-4">
-                                          <label className="block text-[11px] font-bold text-[#FACC15] mb-1">
-                                            جرام (جم)
-                                          </label>
-                                          <input
-                                            type="text"
-                                            inputMode="numeric"
-                                            maxLength={3}
-                                            value={entry.gramsText}
-                                            onChange={(e) =>
-                                              updateSelectedWeight(
-                                                prod.id,
-                                                entry.kgText,
-                                                e.target.value
-                                              )
-                                            }
-                                            placeholder="مثال: 350"
-                                            className="w-full h-11 rounded-xl border border-[#FACC15]/45 bg-black/55 px-2 text-center font-num text-base font-extrabold text-[#FACC15] outline-none focus:border-[#FACC15]"
-                                          />
-                                        </div>
-
-                                        <div className="col-span-4">
-                                          <label className="block text-[11px] font-bold text-[#86EFAC] mb-1">
+                                        <div className="col-span-5">
+                                          <label className="block text-[11px] font-bold text-[#86EFAC] mb-1 text-center">
                                             سعر الكيلو
                                           </label>
                                           <input
@@ -615,18 +578,16 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
                                       </div>
 
                                       <div className="flex items-center justify-between text-[11px] text-[#A7F3D0]/85 bg-black/30 rounded-xl px-2.5 py-1.5">
-                                        <span>
-                                          {formatWeightAr(entry.qty)} (<span className="font-num">{entry.qty.toFixed(3)}</span> كجم)
-                                        </span>
+                                        <span>{formatWeightAr(entry.qty)}</span>
                                         <button
                                           type="button"
                                           onClick={() => {
-                                            const next = entry.kgText.includes('.')
-                                              ? entry.kgText
-                                              : `${entry.kgText || '0'}.`;
-                                            updateSelectedWeight(prod.id, next, entry.gramsText);
+                                            const next = entry.qtyText.includes('.')
+                                              ? entry.qtyText
+                                              : `${entry.qtyText || '0'}.`;
+                                            updateSelectedWeightText(prod.id, next);
                                           }}
-                                          className="rounded-lg border border-emerald-400/30 bg-white/5 px-2 py-0.5 text-[10px] font-bold text-[#86EFAC] hover:bg-white/10"
+                                          className="rounded-lg border border-emerald-400/30 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold text-[#86EFAC] hover:bg-white/10"
                                         >
                                           علامة (.)
                                         </button>
