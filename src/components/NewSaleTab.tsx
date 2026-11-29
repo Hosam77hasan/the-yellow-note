@@ -137,6 +137,10 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
   };
 
   const toggleProductCheck = (product: Product) => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('تحديد أصناف وإنشاء فاتورة');
+      return;
+    }
     setSelectedMap((prev) => {
       const next = { ...prev };
       if (next[product.id]) {
@@ -350,7 +354,13 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
           {selectedCustomer && (
             <button
               type="button"
-              onClick={() => onSelectCustomerId(null)}
+              onClick={() => {
+                if (isPreviewMode) {
+                  onPromptRealSetup?.('تعديل عميل الفاتورة');
+                  return;
+                }
+                onSelectCustomerId(null);
+              }}
               className="text-[11px] font-bold text-[#9BB3A4] hover:text-white underline shrink-0"
             >
               تحويل لنقدي
@@ -747,6 +757,11 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
                   key={customer.id}
                   type="button"
                   onClick={() => {
+                    if (isPreviewMode) {
+                      setShowCustomerListModal(false);
+                      onPromptRealSetup?.('اختيار عميل للفاتورة');
+                      return;
+                    }
                     onSelectCustomerId(customer.id);
                     setShowCustomerListModal(false);
                   }}

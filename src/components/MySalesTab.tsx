@@ -9,7 +9,11 @@ import type {
   Product,
   ReturnRecord,
 } from '../types/ledger';
-import { computeCustomerBalance, saveInvoiceWithStock } from '../db/ledgerDb';
+import {
+  computeCustomerBalance,
+  deleteInvoiceWithStock,
+  saveInvoiceWithStock,
+} from '../db/ledgerDb';
 import { formatDateAr, formatDateTimeAr, formatMoney } from '../utils/formatters';
 import { InvoiceEditorModal } from './InvoiceEditorModal';
 
@@ -476,7 +480,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
 
       {editingInvoice && (
         <InvoiceEditorModal
-          mode="edit"
+          mode={isPreviewMode ? 'view' : 'edit'}
           tradeName={tradeName}
           initialInvoice={editingInvoice}
           customerPreviousBalance={
@@ -488,6 +492,8 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           categories={categories}
           products={products}
           customers={customers}
+          isPreviewMode={isPreviewMode}
+          onPromptRealSetup={onPromptRealSetup}
           onSave={async (updated, prev) => {
             if (isPreviewMode) {
               setEditingInvoice(null);
@@ -495,6 +501,16 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
               return;
             }
             await saveInvoiceWithStock(updated, prev);
+            await onDataChanged();
+            setEditingInvoice(null);
+          }}
+          onDelete={async (inv) => {
+            if (isPreviewMode) {
+              setEditingInvoice(null);
+              onPromptRealSetup?.('حذف الفاتورة');
+              return;
+            }
+            await deleteInvoiceWithStock(inv);
             await onDataChanged();
             setEditingInvoice(null);
           }}

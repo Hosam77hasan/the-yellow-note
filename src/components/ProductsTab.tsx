@@ -552,8 +552,26 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
               <input
                 required
                 type="text"
+                readOnly={isPreviewMode}
                 value={newCatName}
-                onChange={(e) => setNewCatName(e.target.value)}
+                onFocus={(e) => {
+                  if (isPreviewMode) {
+                    e.currentTarget.blur();
+                    setShowCatModal(false);
+                    onPromptRealSetup?.('إضافة قسم جديد');
+                  }
+                }}
+                onClick={(e) => {
+                  if (isPreviewMode) {
+                    e.currentTarget.blur();
+                    setShowCatModal(false);
+                    onPromptRealSetup?.('إضافة قسم جديد');
+                  }
+                }}
+                onChange={(e) => {
+                  if (isPreviewMode) return;
+                  setNewCatName(e.target.value);
+                }}
                 placeholder="اسم القسم الجديد..."
                 className="flex-1 min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
               />

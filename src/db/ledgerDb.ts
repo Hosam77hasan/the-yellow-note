@@ -326,6 +326,50 @@ export async function saveAppSettings(
   }
 }
 
+export async function resetMerchantLedgerData(
+  mode: 'wipe_records_only' | 'reset_full_account'
+): Promise<void> {
+  const clientKey = await ensureMerchantInitialized();
+  const basePath = `merchants/${clientKey}`;
+  const subNames = ['invoices', 'payments', 'returns', 'customers', 'products', 'categories'] as const;
+
+  try {
+    const snaps = await Promise.all(
+      subNames.map((sub) => getDocs(merchantSubCollection(clientKey, sub)))
+    );
+
+    const allRefs = snaps.flatMap((snap) => snap.docs.map((d) => d.ref));
+    for (let i = 0; i < allRefs.length; i += 400) {
+      const chunk = allRefs.slice(i, i + 400);
+      const batch = writeBatch(db);
+      for (const ref of chunk) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
+
+    const nowIso = new Date().toISOString();
+    if (mode === 'reset_full_account') {
+      await updateDoc(merchantRef(clientKey), {
+        configured: false,
+        tradeName: '',
+        pinCode: '',
+        securityQuestions: [],
+        nextInvoiceNumber: 1001,
+        seededV2: true,
+        updatedAt: nowIso,
+      });
+    } else {
+      await updateDoc(merchantRef(clientKey), {
+        nextInvoiceNumber: 1001,
+        updatedAt: nowIso,
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, basePath);
+  }
+}
+
 export async function saveCategory(category: Category): Promise<void> {
   const clientKey = await ensureMerchantInitialized();
   const id = sanitizeId(category.id, 'cat');
@@ -426,6 +470,74 @@ export async function saveCustomer(customer: Customer): Promise<void> {
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteCustomer(customerId: string): Promise<void> {
+  const clientKey = await ensureMerchantInitialized();
+  const cleanId = sanitizeId(customerId, 'cust');
+  const path = `merchants/${clientKey}/customers/${cleanId}`;
+  try {
+    const invSnap = await getDocs(merchantSubCollection(clientKey, 'invoices'));
+    const batch = writeBatch(db);
+    batch.delete(merchantSubDoc(clientKey, 'customers', cleanId));
+    for (const d of invSnap.docs) {
+      const inv = d.data() as { customerId?: string | null };
+      if (inv.customerId === cleanId) {
+        batch.update(d.ref, { customerId: null });
+      }
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function deleteInvoiceWithStock(invoice: Invoice): Promise<void> {
+  const clientKey = await ensureMerchantInitialized();
+  const invId = sanitizeId(invoice.id, 'inv');
+  const invPath = `merchants/${clientKey}/invoices/${invId}`;
+  const nowIso = new Date().toISOString();
+
+  try {
+    const qtyByProduct = new Map<string, number>();
+    for (const item of invoice.items) {
+      qtyByProduct.set(item.productId, (qtyByProduct.get(item.productId) || 0) + item.qty);
+    }
+    const productIds = Array.from(qtyByProduct.keys());
+
+    const [paySnap, ...productSnaps] = await Promise.all([
+      invoice.customerId ? getDocs(merchantSubCollection(clientKey, 'payments')) : Promise.resolve(null),
+      ...productIds.map((pid) => getDoc(merchantSubDoc(clientKey, 'products', sanitizeId(pid, 'prod')))),
+    ]);
+
+    const batch = writeBatch(db);
+
+    productIds.forEach((pid, idx) => {
+      const snap = productSnaps[idx];
+      if (!snap || !snap.exists()) return;
+      const restoreQty = qtyByProduct.get(pid) || 0;
+      if (restoreQty <= 0) return;
+      const prodData = snap.data() as Product;
+      batch.update(snap.ref, {
+        stockQty: roundQty((prodData.stockQty || 0) + restoreQty),
+        updatedAt: nowIso,
+      });
+    });
+
+    if (paySnap) {
+      for (const pDoc of paySnap.docs) {
+        const p = pDoc.data() as { invoiceId?: string | null };
+        if (p.invoiceId === invId) {
+          batch.delete(pDoc.ref);
+        }
+      }
+    }
+
+    batch.delete(merchantSubDoc(clientKey, 'invoices', invId));
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, invPath);
   }
 }
 

@@ -25,7 +25,10 @@ interface InvoiceEditorModalProps {
   categories: Category[];
   products: Product[];
   customers: Customer[];
+  isPreviewMode?: boolean;
+  onPromptRealSetup?: (actionLabel?: string) => void;
   onSave: (updatedInvoice: Invoice, previousInvoice?: Invoice | null) => Promise<void>;
+  onDelete?: (invoice: Invoice) => Promise<void>;
   onClose: () => void;
 }
 
@@ -37,7 +40,10 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
   categories,
   products,
   customers,
+  isPreviewMode = false,
+  onPromptRealSetup,
   onSave,
+  onDelete,
   onClose,
 }) => {
   const [mode, setMode] = useState<'checkout' | 'edit' | 'view'>(initialMode);
@@ -50,6 +56,8 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
   const [paidAmountInput, setPaidAmountInput] = useState<string>(String(initialInvoice.paidAmount));
   const [notes, setNotes] = useState<string>(initialInvoice.notes || '');
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [selectedCatId, setSelectedCatId] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -176,6 +184,10 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
   };
 
   const handleSubmit = async () => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('حفظ وتعديل الفاتورة');
+      return;
+    }
     setSaving(true);
     try {
       const nowIso = new Date().toISOString();
@@ -201,7 +213,31 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
     }
   };
 
-  const isReadOnly = mode === 'view';
+  const handleConfirmDelete = async () => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('حذف الفاتورة');
+      return;
+    }
+    if (!onDelete) return;
+    setDeleting(true);
+    try {
+      await onDelete(initialInvoice);
+      onClose();
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const guardPreviewInput = (
+    e: React.FocusEvent<HTMLInputElement> | React.MouseEvent<HTMLInputElement>,
+    label: string
+  ) => {
+    if (!isPreviewMode) return;
+    e.currentTarget.blur();
+    onPromptRealSetup?.(label);
+  };
+
+  const isReadOnly = mode === 'view' || isPreviewMode;
 
   return (
     <div
@@ -225,14 +261,37 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
               {formatDateTimeAr(initialInvoice.createdAt)} · {items.length} أصناف
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {mode === 'view' && (
               <button
                 type="button"
-                onClick={() => setMode('edit')}
-                className="white-key min-h-[34px] rounded-xl px-3 py-1 text-xs font-extrabold"
+                onClick={() => {
+                  if (isPreviewMode) {
+                    onPromptRealSetup?.('تعديل أو إرجاع الفاتورة');
+                    return;
+                  }
+                  setMode('edit');
+                }}
+                className="white-key min-h-[34px] rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap"
               >
                 تعديل / إرجاع
+              </button>
+            )}
+            {onDelete && mode !== 'checkout' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isPreviewMode) {
+                    onPromptRealSetup?.('حذف الفاتورة');
+                    return;
+                  }
+                  setConfirmDelete((v) => !v);
+                }}
+                className="flex h-9 items-center gap-1 rounded-xl border border-rose-400/35 bg-rose-950/40 px-2.5 text-[11px] font-extrabold text-rose-200 hover:bg-rose-900/50 whitespace-nowrap"
+                aria-label="حذف الفاتورة"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">حذف</span>
               </button>
             )}
             <button
@@ -245,6 +304,33 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Inline Delete Confirmation Banner */}
+        {confirmDelete && onDelete && !isPreviewMode && (
+          <div className="shrink-0 border-b border-rose-400/30 bg-rose-950/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <p className="text-xs font-bold text-rose-100 leading-relaxed">
+              هل أنت متأكد من حذف الفاتورة #{initialInvoice.invoiceNumber} نهائياً؟ سيتم إرجاع كميات الأصناف للمخزن وحساب العميل.
+            </p>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+                className="min-h-[34px] rounded-xl bg-rose-500 px-3 text-xs font-extrabold text-white hover:bg-rose-600 disabled:opacity-50"
+              >
+                {deleting ? 'جاري الحذف...' : 'نعم، احذف الفاتورة'}
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(false)}
+                className="glass-key min-h-[34px] rounded-xl px-3 text-xs font-bold text-white"
+              >
+                إلغاء
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
@@ -405,9 +491,13 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                             <input
                               type="text"
                               inputMode="decimal"
+                              readOnly={isPreviewMode}
                               value={weightDrafts[item.id] ?? String(item.qty)}
                               placeholder="مثال: 13.700"
+                              onFocus={(e) => guardPreviewInput(e, 'تعديل وزن الصنف')}
+                              onClick={(e) => guardPreviewInput(e, 'تعديل وزن الصنف')}
                               onChange={(e) => {
+                                if (isPreviewMode) return;
                                 const normalized = normalizeNumericInput(e.target.value).replace(/[^0-9.]/g, '');
                                 const dotIdx = normalized.indexOf('.');
                                 const clean =
@@ -440,13 +530,17 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                               <input
                                 type="text"
                                 inputMode="numeric"
+                                readOnly={isPreviewMode}
                                 value={item.qty}
-                                onChange={(e) =>
+                                onFocus={(e) => guardPreviewInput(e, 'تعديل كمية الصنف')}
+                                onClick={(e) => guardPreviewInput(e, 'تعديل كمية الصنف')}
+                                onChange={(e) => {
+                                  if (isPreviewMode) return;
                                   updateItemQty(
                                     item.id,
                                     parseFloat(normalizeNumericInput(e.target.value)) || 0
-                                  )
-                                }
+                                  );
+                                }}
                                 className="w-full bg-transparent text-center font-num text-xs font-bold outline-none"
                               />
                               <button
@@ -468,8 +562,14 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                             type="number"
                             min="0"
                             step="0.5"
+                            readOnly={isPreviewMode}
                             value={item.finalPrice}
-                            onChange={(e) => updateItemFinalPrice(item.id, Number(e.target.value) || 0)}
+                            onFocus={(e) => guardPreviewInput(e, 'تعديل سعر الصنف')}
+                            onClick={(e) => guardPreviewInput(e, 'تعديل سعر الصنف')}
+                            onChange={(e) => {
+                              if (isPreviewMode) return;
+                              updateItemFinalPrice(item.id, Number(e.target.value) || 0);
+                            }}
                             className="w-full h-9 rounded-xl border border-white/15 bg-[#0A110D] px-2 text-center font-num text-xs font-bold text-[#6CC497]"
                           />
                         </div>
@@ -492,8 +592,14 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                   type="number"
                   min="0"
                   step="1"
+                  readOnly={isPreviewMode}
                   value={invoiceDiscountInput}
-                  onChange={(e) => setInvoiceDiscountInput(e.target.value)}
+                  onFocus={(e) => guardPreviewInput(e, 'إضافة خصم على الفاتورة')}
+                  onClick={(e) => guardPreviewInput(e, 'إضافة خصم على الفاتورة')}
+                  onChange={(e) => {
+                    if (isPreviewMode) return;
+                    setInvoiceDiscountInput(e.target.value);
+                  }}
                   className="w-24 h-8 rounded-xl bg-[#0A110D] border border-white/15 text-center font-num text-xs font-bold text-white"
                 />
               </div>
@@ -530,8 +636,14 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                   min="0"
                   max={totals.totalAmount}
                   step="1"
+                  readOnly={isPreviewMode}
                   value={paidAmountInput}
-                  onChange={(e) => setPaidAmountInput(e.target.value)}
+                  onFocus={(e) => guardPreviewInput(e, 'تعديل المبلغ المدفوع')}
+                  onClick={(e) => guardPreviewInput(e, 'تعديل المبلغ المدفوع')}
+                  onChange={(e) => {
+                    if (isPreviewMode) return;
+                    setPaidAmountInput(e.target.value);
+                  }}
                   className="w-full min-h-[42px] rounded-xl bg-[#0A110D] border border-white/20 px-3 text-center font-num text-base font-extrabold text-white"
                 />
 
@@ -558,8 +670,14 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
 
                 <input
                   type="text"
+                  readOnly={isPreviewMode}
                   value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+                  onFocus={(e) => guardPreviewInput(e, 'كتابة ملاحظات الفاتورة')}
+                  onClick={(e) => guardPreviewInput(e, 'كتابة ملاحظات الفاتورة')}
+                  onChange={(e) => {
+                    if (isPreviewMode) return;
+                    setNotes(e.target.value);
+                  }}
                   placeholder="ملاحظات على الفاتورة (اختياري)..."
                   className="w-full min-h-[38px] rounded-xl bg-[#0A110D]/75 border border-white/15 px-3 text-xs text-white placeholder:text-white/45"
                 />
@@ -580,12 +698,23 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
         </div>
 
         {!isReadOnly && (
-          <div className="shrink-0 border-t border-white/10 bg-[#121E17] p-3.5 pb-[calc(0.9rem+env(safe-area-inset-bottom,0px))]">
+          <div className="shrink-0 border-t border-white/10 bg-[#121E17] p-3.5 pb-[calc(0.9rem+env(safe-area-inset-bottom,0px))] flex items-center gap-2">
+            {onDelete && mode === 'edit' && (
+              <button
+                type="button"
+                disabled={saving || deleting}
+                onClick={() => setConfirmDelete(true)}
+                className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/35 bg-rose-950/45 px-3.5 text-xs font-extrabold text-rose-200 hover:bg-rose-900/55 shrink-0"
+              >
+                <Trash2 className="h-4 w-4" />
+                <span>حذف الفاتورة</span>
+              </button>
+            )}
             <button
               type="button"
-              disabled={saving || (mode === 'checkout' && items.length === 0)}
+              disabled={saving || deleting || (mode === 'checkout' && items.length === 0)}
               onClick={handleSubmit}
-              className="white-key w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold disabled:opacity-40"
+              className="white-key flex-1 min-h-[44px] flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold disabled:opacity-40"
             >
               <Check className="h-4 w-4" />
               <span>

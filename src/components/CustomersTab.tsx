@@ -8,6 +8,7 @@ import {
   Phone,
   Plus,
   Search,
+  Trash2,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -22,6 +23,8 @@ import type {
 import {
   addPaymentRecord,
   computeCustomerBalance,
+  deleteCustomer,
+  deleteInvoiceWithStock,
   saveCustomer,
   saveInvoiceWithStock,
 } from '../db/ledgerDb';
@@ -68,6 +71,10 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
   const [custPhone, setCustPhone] = useState('');
   const [custAddress, setCustAddress] = useState('');
   const [custNotes, setCustNotes] = useState('');
+
+  // Delete customer confirmation modal
+  const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
+  const [deletingCustBusy, setDeletingCustBusy] = useState(false);
 
   // Payment entry form inside statement
   const [payAmount, setPayAmount] = useState('');
@@ -179,6 +186,39 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
     } finally {
       setPaySaving(false);
     }
+  };
+
+  const requestDeleteCustomer = (cust: Customer) => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('حذف عميل');
+      return;
+    }
+    setDeletingCustomer(cust);
+  };
+
+  const handleConfirmDeleteCustomer = async () => {
+    if (!deletingCustomer || isPreviewMode) return;
+    setDeletingCustBusy(true);
+    try {
+      const targetId = deletingCustomer.id;
+      await deleteCustomer(targetId);
+      if (activeCustomerId === targetId) {
+        setActiveCustomerId(null);
+      }
+      setDeletingCustomer(null);
+      await onDataChanged();
+    } finally {
+      setDeletingCustBusy(false);
+    }
+  };
+
+  const guardPreviewInput = (
+    e: React.FocusEvent<HTMLInputElement> | React.MouseEvent<HTMLInputElement>,
+    label: string
+  ) => {
+    if (!isPreviewMode) return;
+    e.currentTarget.blur();
+    onPromptRealSetup?.(label);
   };
 
   return (
@@ -321,11 +361,24 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onStartInvoiceForCustomer(customer.id)}
+                    onClick={() =>
+                      isPreviewMode
+                        ? onPromptRealSetup?.('إنشاء عملية بيع للعميل')
+                        : onStartInvoiceForCustomer(customer.id)
+                    }
                     className="white-key min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl px-3 text-xs font-extrabold whitespace-nowrap shrink-0"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>عملية بيع</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => requestDeleteCustomer(customer)}
+                    className="flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-rose-400/25 bg-rose-950/35 text-rose-300 hover:bg-rose-900/50 shrink-0"
+                    aria-label={`حذف ${customer.name}`}
+                    title="حذف العميل"
+                  >
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </motion.div>
@@ -353,10 +406,14 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                   كشف الحساب، المدفوعات، وتعديل أو إرجاع الفواتير
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
+                    if (isPreviewMode) {
+                      onPromptRealSetup?.('إنشاء عملية بيع للعميل');
+                      return;
+                    }
                     const id = activeCustomerData.customer.id;
                     setActiveCustomerId(null);
                     onStartInvoiceForCustomer(id);
@@ -364,6 +421,15 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                   className="white-key min-h-[34px] rounded-xl px-3 text-[11px] font-extrabold"
                 >
                   + بيع
+                </button>
+                <button
+                  type="button"
+                  onClick={() => requestDeleteCustomer(activeCustomerData.customer)}
+                  className="flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-rose-400/30 bg-rose-950/40 text-rose-300 hover:bg-rose-900/55"
+                  aria-label="حذف العميل"
+                  title="حذف العميل"
+                >
+                  <Trash2 className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -425,7 +491,11 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                   {activeCustomerData.remainingDebt > 0 && (
                     <button
                       type="button"
-                      onClick={() => setPayAmount(String(activeCustomerData.remainingDebt))}
+                      onClick={() =>
+                        isPreviewMode
+                          ? onPromptRealSetup?.('تسجيل دفعة سداد')
+                          : setPayAmount(String(activeCustomerData.remainingDebt))
+                      }
                       className="text-[11px] font-bold underline text-[#9AC5AE]"
                     >
                       سداد الكل ({formatMoney(activeCustomerData.remainingDebt)} ج.م)
@@ -442,8 +512,14 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                       type="number"
                       min="1"
                       step="0.5"
+                      readOnly={isPreviewMode}
                       value={payAmount}
-                      onChange={(e) => setPayAmount(e.target.value)}
+                      onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                      onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                      onChange={(e) => {
+                        if (isPreviewMode) return;
+                        setPayAmount(e.target.value);
+                      }}
                       placeholder="المبلغ"
                       className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-extrabold text-white"
                     />
@@ -454,8 +530,14 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                     </label>
                     <input
                       type="date"
+                      readOnly={isPreviewMode}
                       value={payDate}
-                      onChange={(e) => setPayDate(e.target.value)}
+                      onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                      onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                      onChange={(e) => {
+                        if (isPreviewMode) return;
+                        setPayDate(e.target.value);
+                      }}
                       className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-bold text-[#E8F0EC]"
                     />
                   </div>
@@ -465,8 +547,14 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                     </label>
                     <input
                       type="text"
+                      readOnly={isPreviewMode}
                       value={payNote}
-                      onChange={(e) => setPayNote(e.target.value)}
+                      onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                      onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                      onChange={(e) => {
+                        if (isPreviewMode) return;
+                        setPayNote(e.target.value);
+                      }}
                       placeholder="دفعة نقدية..."
                       className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 text-xs text-[#E8F0EC]"
                     />
@@ -541,7 +629,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                           className="emerald-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-3 text-[11px] font-bold whitespace-nowrap shrink-0"
                         >
                           <FileText className="h-3.5 w-3.5" />
-                          <span>تعديل / إرجاع</span>
+                          <span>تعديل / حذف</span>
                         </button>
                       </div>
                     ))}
@@ -631,10 +719,55 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
         </div>
       )}
 
-      {/* Edit Invoice Modal (z-[70] above Statement Modal) */}
+      {/* Delete Customer Confirmation Modal */}
+      {deletingCustomer && (
+        <div
+          className="fixed inset-0 z-[75] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
+          onClick={() => !deletingCustBusy && setDeletingCustomer(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 text-[#E8F0EC] border border-rose-400/35"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/15 border border-rose-400/35 text-rose-300">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm sm:text-base font-extrabold text-white">
+                  حذف العميل «{deletingCustomer.name}»؟
+                </h3>
+                <p className="text-xs text-[#9AB3A4] leading-relaxed">
+                  سيتم حذف العميل من قائمة العملاء نهائياً، مع الاحتفاظ بفواتيره السابقة في سجل المبيعات كفواتير مسجلة.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={deletingCustBusy}
+                onClick={handleConfirmDeleteCustomer}
+                className="flex-1 min-h-[42px] rounded-xl bg-rose-500 hover:bg-rose-600 text-xs sm:text-sm font-extrabold text-white disabled:opacity-50"
+              >
+                {deletingCustBusy ? 'جاري الحذف...' : 'نعم، احذف العميل'}
+              </button>
+              <button
+                type="button"
+                disabled={deletingCustBusy}
+                onClick={() => setDeletingCustomer(null)}
+                className="glass-key min-h-[42px] rounded-xl px-4 text-xs sm:text-sm font-bold text-[#E8F0EC]"
+              >
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit / Delete Invoice Modal (z-[70] above Statement Modal) */}
       {editingInvoice && (
         <InvoiceEditorModal
-          mode="edit"
+          mode={isPreviewMode ? 'view' : 'edit'}
           tradeName={tradeName}
           initialInvoice={editingInvoice}
           customerPreviousBalance={
@@ -646,6 +779,8 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
           categories={categories}
           products={products}
           customers={customers}
+          isPreviewMode={isPreviewMode}
+          onPromptRealSetup={onPromptRealSetup}
           onSave={async (updated, prev) => {
             if (isPreviewMode) {
               setEditingInvoice(null);
@@ -653,6 +788,16 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
               return;
             }
             await saveInvoiceWithStock(updated, prev);
+            await onDataChanged();
+            setEditingInvoice(null);
+          }}
+          onDelete={async (inv) => {
+            if (isPreviewMode) {
+              setEditingInvoice(null);
+              onPromptRealSetup?.('حذف الفاتورة');
+              return;
+            }
+            await deleteInvoiceWithStock(inv);
             await onDataChanged();
             setEditingInvoice(null);
           }}

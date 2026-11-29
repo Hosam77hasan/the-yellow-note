@@ -5,6 +5,7 @@ import { tryEnterFullscreen } from '../utils/fullscreen';
 interface RealSetupModalProps {
   initialMode: 'prompt' | 'setup';
   actionLabel?: string;
+  onGoHome?: () => void;
   onComplete: (params: {
     tradeName: string;
     pinCode: string;
@@ -16,6 +17,7 @@ interface RealSetupModalProps {
 export const RealSetupModal: React.FC<RealSetupModalProps> = ({
   initialMode,
   actionLabel,
+  onGoHome,
   onComplete,
   onClose,
 }) => {
@@ -98,8 +100,8 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
             <div className="space-y-4 text-center">
               <div className="rounded-2xl border border-[#EAB308]/35 bg-[#EAB308]/10 p-3.5 text-xs sm:text-sm text-[#FEF08A] font-bold leading-relaxed">
                 {actionLabel
-                  ? `لـ"${actionLabel}" ببياناتك الخاصة، ابدأ حسابك الحقيقي الآن وسيتم مسح الأرقام التوضيحية بالكامل.`
-                  : 'هذه البيانات المعروضة مجرد مثال لتوضيح شكل الفواتير والحسابات. هل أنت مستعد لمسح المثال وبدء شغلك الحقيقي؟'}
+                  ? `أنت الآن في وضع المعاينة ولا يمكن "${actionLabel}" هنا — اذهب للشاشة الرئيسية واضغط على «ابدأ شغلك الحقيقي» لتصفير المثال والبدء ببياناتك.`
+                  : 'أنت الآن في وضع المعاينة ببيانات توضيحية — اذهب للشاشة الرئيسية واضغط على «ابدأ شغلك الحقيقي» لتصفير المثال وبدء عملك.'}
               </div>
 
               <div className="space-y-2">
@@ -109,12 +111,21 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                   className="white-key w-full min-h-[46px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
                 >
                   <Rocket className="h-4 w-4 text-[#1A422E]" />
-                  <span>تصفير المثال وبدء حسابي الآن</span>
+                  <span>ابدأ شغلك الحقيقي الآن</span>
                 </button>
+                {onGoHome && (
+                  <button
+                    type="button"
+                    onClick={onGoHome}
+                    className="emerald-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold"
+                  >
+                    الذهاب للشاشة الرئيسية
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onClose}
-                  className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-bold text-[#B6C9BD]"
+                  className="glass-key w-full min-h-[40px] rounded-2xl text-xs font-bold text-[#B6C9BD]"
                 >
                   كمّل تصفح المثال
                 </button>

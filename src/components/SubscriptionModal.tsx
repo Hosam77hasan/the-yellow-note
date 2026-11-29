@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowRight,
   Bell,
   CalendarCheck,
   Check,
@@ -155,32 +156,53 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   const activePlan = SUBSCRIPTION_PLANS[selectedPlan];
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-lg flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Crown className="h-5 w-5 text-[#EAB308]" />
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">اشتراك Cash Dash</h2>
-              <p className="text-[11px] text-[#8CA697]">خصم خاص لفترة محدودة — بدون تسجيل معقد</p>
+    <div className="fixed inset-0 z-[60] flex flex-col w-full h-[100dvh] bg-[#0A110D] text-[#E8F0EC] overflow-hidden">
+      {/* Subtle Muted Olive Ambient Backdrop */}
+      <div className="pointer-events-none fixed inset-0">
+        <div className="absolute -top-28 right-1/4 h-72 w-72 rounded-full bg-[#1E4D36]/18 blur-[120px]" />
+        <div className="absolute bottom-10 left-1/5 h-64 w-64 rounded-full bg-[#163828]/14 blur-[110px]" />
+      </div>
+
+      {/* Full-Screen Sticky Header (Flush to top edge, zero empty space above) */}
+      <header className="relative z-10 shrink-0 border-b border-white/10 bg-[#0A110D]/95 backdrop-blur-xl pt-safe">
+        <div className="mx-auto w-full max-w-4xl px-3.5 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="glass-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-white shrink-0"
+              aria-label="رجوع"
+            >
+              <ArrowRight className="h-4 w-4 text-[#6CC497]" />
+              <span>رجوع</span>
+            </button>
+            <div className="flex items-center gap-2 min-w-0">
+              <Crown className="h-5 w-5 text-[#EAB308] shrink-0" />
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC] truncate">
+                  اشتراك Cash Dash
+                </h2>
+                <p className="text-[11px] text-[#8CA697] truncate">
+                  خصم خاص لفترة محدودة — بدون تسجيل معقد
+                </p>
+              </div>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
+            className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+            aria-label="إغلاق"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
+      </header>
 
-        <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5">
+      {/* Full-Screen Scrollable Content */}
+      <main className="relative z-10 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-4xl px-3.5 sm:px-6 py-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] space-y-3.5">
           {feedback && (
             <div
               className={`rounded-xl border p-2.5 text-xs font-bold leading-relaxed ${
@@ -452,7 +474,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
             )}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

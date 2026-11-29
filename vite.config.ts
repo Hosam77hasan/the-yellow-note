@@ -23,6 +23,7 @@ export default defineConfig(() => {
           'cd-emblem-512.png',
           'cd-emblem-maskable-512.png',
           'cd-share-card.png',
+          'cd-share-card.jpg',
         ],
         manifest: {
           id: isGhPages ? './' : '/',
@@ -73,8 +74,8 @@ export default defineConfig(() => {
         transformIndexHtml(html: string) {
           if (!isGhPages) return html;
           return html.replace(
-            /\.\/cd-share-card\.png/g,
-            'https://hosam77hasan.github.io/the-yellow-note/cd-share-card.png'
+            /https:\/\/ais-pre-4dgxkjwinn57xker4l4ht4-227194756454\.europe-west2\.run\.app/g,
+            'https://hosam77hasan.github.io/the-yellow-note'
           );
         },
       },

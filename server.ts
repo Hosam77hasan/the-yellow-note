@@ -298,12 +298,40 @@ async function startServer() {
     }
   });
 
+  const DEFAULT_PUBLIC_ORIGIN =
+    'https://ais-pre-4dgxkjwinn57xker4l4ht4-227194756454.europe-west2.run.app';
+
+  const injectSocialMetaUrls = (html: string, req: express.Request): string => {
+    const host = (req.get('host') || '').trim();
+    if (!host || /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(host)) {
+      return html;
+    }
+    const protoHeader = (req.headers['x-forwarded-proto'] as string) || '';
+    const proto = protoHeader.split(',')[0]?.trim() || req.protocol || 'https';
+    const currentOrigin = `${proto}://${host}`;
+    return html.replace(
+      /https:\/\/ais-pre-4dgxkjwinn57xker4l4ht4-227194756454\.europe-west2\.run\.app/g,
+      currentOrigin || DEFAULT_PUBLIC_ORIGIN
+    );
+  };
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    app.get(['/', '/index.html'], async (req, res, next) => {
+      try {
+        const rawHtml = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        res.status(200).set({ 'Content-Type': 'text/html' }).end(injectSocialMetaUrls(transformed, req));
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
@@ -311,14 +339,8 @@ async function startServer() {
     app.get('*', (req, res) => {
       const indexPath = path.join(distPath, 'index.html');
       try {
-        let html = fs.readFileSync(indexPath, 'utf8');
-        const host = req.get('host');
-        if (host) {
-          const proto = (req.headers['x-forwarded-proto'] as string)?.split(',')[0]?.trim() || req.protocol || 'https';
-          const absCardUrl = `${proto}://${host}/cd-share-card.png`;
-          html = html.replace(/\.\/cd-share-card\.png/g, absCardUrl);
-        }
-        res.type('html').send(html);
+        const html = fs.readFileSync(indexPath, 'utf8');
+        res.type('html').send(injectSocialMetaUrls(html, req));
       } catch {
         res.sendFile(indexPath);
       }

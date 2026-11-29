@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import {
+  ArrowRight,
   Ban,
   Bell,
   CheckCircle2,
@@ -302,32 +303,45 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-3xl flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-white/10 bg-black/35 px-4 py-3 rounded-t-3xl">
-          <div className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-[#EAB308]" />
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">
-                لوحة إدارة الاشتراكات
-              </h2>
-              <p className="text-[11px] text-[#8CA697]">
-                فحص الإيصالات، التفعيل والإلغاء، وإدارة المشرفين
-              </p>
+    <div className="fixed inset-0 z-[60] flex flex-col w-full h-[100dvh] bg-[#0A110D] text-[#E8F0EC] overflow-hidden">
+      {/* Subtle Muted Olive Ambient Backdrop */}
+      <div className="pointer-events-none fixed inset-0">
+        <div className="absolute -top-28 right-1/4 h-72 w-72 rounded-full bg-[#1E4D36]/18 blur-[120px]" />
+        <div className="absolute bottom-10 left-1/5 h-64 w-64 rounded-full bg-[#163828]/14 blur-[110px]" />
+      </div>
+
+      {/* Full-Screen Top Header */}
+      <header className="relative z-10 shrink-0 border-b border-white/10 bg-[#0A110D]/95 backdrop-blur-xl pt-safe">
+        <div className="mx-auto w-full max-w-5xl px-3.5 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="glass-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-white shrink-0"
+              aria-label="رجوع"
+            >
+              <ArrowRight className="h-4 w-4 text-[#6CC497]" />
+              <span>رجوع</span>
+            </button>
+            <div className="flex items-center gap-2 min-w-0">
+              <Shield className="h-5 w-5 text-[#EAB308] shrink-0" />
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC] truncate">
+                  لوحة إدارة الاشتراكات
+                </h2>
+                <p className="text-[11px] text-[#8CA697] truncate">
+                  فحص الإيصالات، التفعيل والإلغاء، وإدارة المشرفين
+                </p>
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
+
+          <div className="flex items-center gap-1.5 shrink-0">
             {passcodeUnlocked && isAdmin && (
               <button
                 type="button"
                 onClick={loadExtraAdminData}
-                className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10 text-[#6CC497]"
+                className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 text-[#6CC497]"
                 aria-label="تحديث"
               >
                 <RefreshCw className="h-4 w-4" />
@@ -336,32 +350,36 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
+              aria-label="إغلاق"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
+      </header>
 
-        <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5">
+      {/* Full-Screen Viewport */}
+      <main className="relative z-10 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-5xl min-h-full px-4 sm:px-6 py-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] flex flex-col space-y-4">
           {!passcodeUnlocked ? (
             <form
               onSubmit={handlePasscodeSubmit}
-              className="mx-auto max-w-sm rounded-3xl border border-[#FACC15]/30 bg-black/45 p-6 text-center space-y-4"
+              className="my-auto mx-auto w-full max-w-md py-8 text-center space-y-5"
             >
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FACC15]/15 border border-[#FACC15]/40">
-                <KeyRound className="h-6 w-6 text-[#FACC15]" />
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FACC15]/15 border border-[#FACC15]/40 shadow-lg">
+                <KeyRound className="h-8 w-8 text-[#FACC15]" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-[#ECFDF5]">
+                <h3 className="text-lg sm:text-xl font-extrabold text-[#ECFDF5]">
                   دخول لوحة الإدارة
                 </h3>
-                <p className="text-xs text-[#A7F3D0]/75 mt-1">
+                <p className="text-xs sm:text-sm text-[#A7F3D0]/75 mt-1">
                   أدخل كلمة مرور الإدارة لفتح الطلبات والإيصالات
                 </p>
               </div>
               {passcodeError && (
-                <p className="rounded-xl border border-rose-400/40 bg-rose-950/40 px-3 py-2 text-xs font-bold text-rose-200">
+                <p className="rounded-xl border border-rose-400/40 bg-rose-950/40 px-3 py-2.5 text-xs font-bold text-rose-200">
                   {passcodeError}
                 </p>
               )}
@@ -373,26 +391,29 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                 value={passcodeInput}
                 onChange={(e) => setPasscodeInput(e.target.value)}
                 placeholder="أدخل الباسورد..."
-                className="w-full min-h-[48px] rounded-2xl border border-[#FACC15]/40 bg-black/60 px-4 text-center font-num text-xl font-extrabold tracking-widest text-[#FACC15] outline-none focus:border-[#4ADE80]"
+                className="w-full min-h-[52px] rounded-2xl border border-[#FACC15]/40 bg-black/55 px-4 text-center font-num text-2xl font-extrabold tracking-widest text-[#FACC15] outline-none focus:border-[#4ADE80]"
               />
               <button
                 type="submit"
                 disabled={verifyingPass}
-                className="emerald-key w-full min-h-[46px] rounded-2xl text-sm font-extrabold disabled:opacity-50"
+                className="emerald-key w-full min-h-[48px] rounded-2xl text-sm font-extrabold disabled:opacity-50"
               >
                 {verifyingPass ? 'جاري التحقق...' : 'فتح لوحة الإدارة'}
               </button>
             </form>
           ) : checking ? (
-            <div className="py-12 text-center text-sm font-bold text-[#FACC15]">
+            <div className="my-auto py-16 text-center text-sm font-bold text-[#FACC15]">
               جاري التحقق من جلسة قاعدة البيانات...
             </div>
           ) : !user ? (
-            <div className="rounded-2xl border border-emerald-400/25 bg-black/40 p-6 text-center space-y-3.5">
-              <p className="text-sm font-extrabold text-[#ECFDF5]">
+            <div className="my-auto mx-auto w-full max-w-md py-8 text-center space-y-4">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/35">
+                <Shield className="h-8 w-8 text-[#6CC497]" />
+              </div>
+              <p className="text-base font-extrabold text-[#ECFDF5]">
                 اربط جلسة الأدمن بحساب جوجل المعتمد (مرة واحدة على هذا الجهاز)
               </p>
-              <p className="text-xs text-[#A7F3D0]/75 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#A7F3D0]/75 leading-relaxed">
                 لضمان حماية صور إيصالات العملاء وقواعد بيانات Firebase من أي دخول غير مصرح به.
               </p>
               {statusMsg && (
@@ -419,20 +440,20 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                     }
                   }
                 }}
-                className="emerald-key w-full max-w-xs mx-auto min-h-[46px] rounded-2xl text-sm font-extrabold"
+                className="emerald-key w-full min-h-[48px] rounded-2xl text-sm font-extrabold"
               >
                 تأكيد حساب الأدمن (Google)
               </button>
             </div>
           ) : !isAdmin ? (
-            <div className="rounded-2xl border border-rose-400/35 bg-rose-950/30 p-6 text-center space-y-3">
-              <p className="text-sm font-extrabold text-rose-300">
+            <div className="my-auto mx-auto w-full max-w-md py-8 text-center space-y-4">
+              <p className="text-sm sm:text-base font-extrabold text-rose-300">
                 الحساب الحالي ({user.email}) غير مسجل كأدمن.
               </p>
               <button
                 type="button"
                 onClick={() => signOut(auth)}
-                className="glass-key min-h-[42px] rounded-xl px-4 text-xs font-bold inline-flex items-center gap-1.5"
+                className="glass-key min-h-[44px] rounded-xl px-5 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
               >
                 <LogOut className="h-4 w-4" />
                 <span>تبديل حساب Google</span>
@@ -924,7 +945,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
             </>
           )}
         </div>
-      </div>
+      </main>
 
       {/* Receipt Image Interactive Zoom Lightbox */}
       {previewReceipt && (

@@ -555,6 +555,8 @@ export default function App() {
                   payments={activePayments}
                   returns={activeReturns}
                   accessState={accessState}
+                  isPreviewMode={isPreviewMode}
+                  onStartRealWork={() => openRealSetup('setup')}
                   onStartNewSale={() => navigateToTab('sale')}
                   onOpenCustomers={() => navigateToTab('customers')}
                   onOpenProducts={() => navigateToTab('products')}
@@ -654,6 +656,10 @@ export default function App() {
           initialMode={realSetupModal.mode}
           actionLabel={realSetupModal.actionLabel}
           onComplete={handleCompleteRealSetup}
+          onGoHome={() => {
+            setRealSetupModal(null);
+            setActiveTab('home');
+          }}
           onClose={() => setRealSetupModal(null)}
         />
       )}

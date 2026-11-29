@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { AlertTriangle, ChevronLeft, Crown } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, Crown, Rocket } from 'lucide-react';
 import type { Customer, Invoice, Payment, Product, ReturnRecord } from '../types/ledger';
 import { computeCustomerBalance } from '../db/ledgerDb';
 import { formatMoney } from '../utils/formatters';
@@ -14,6 +14,8 @@ interface HomeHubProps {
   payments: Payment[];
   returns: ReturnRecord[];
   accessState: AccessState;
+  isPreviewMode?: boolean;
+  onStartRealWork?: () => void;
   onStartNewSale: () => void;
   onOpenCustomers: () => void;
   onOpenProducts: () => void;
@@ -28,6 +30,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   payments,
   returns,
   accessState,
+  isPreviewMode = false,
+  onStartRealWork,
   onStartNewSale,
   onOpenCustomers,
   onOpenProducts,
@@ -74,6 +78,33 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           <span className="shrink-0 rounded-xl bg-[#EAB308] text-[#0B1610] px-2.5 py-1 text-[11px] font-extrabold">
             {accessState.ctaText}
           </span>
+        </motion.button>
+      )}
+
+      {/* Prominent Start Real Work CTA on Home Screen in Preview Mode */}
+      {isPreviewMode && onStartRealWork && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          whileTap={{ scale: 0.985 }}
+          onClick={onStartRealWork}
+          className="white-key w-full rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-right border border-[#EAB308]/50 shadow-lg"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1A422E] text-white shrink-0">
+              <Rocket className="h-4 w-4 text-[#6CC497]" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-extrabold text-[#0B1610] truncate">
+                ابدأ شغلك الحقيقي
+              </p>
+              <p className="text-[11px] font-bold text-neutral-700 truncate">
+                اضغط لتصفير البيانات الوهمية وبدء حسابك
+              </p>
+            </div>
+          </div>
+          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#0B1610] shrink-0" />
         </motion.button>
       )}
 
