@@ -174,40 +174,40 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Top KPI (Luminous Emerald) + Filter Glass Card */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-        <div className="md:col-span-7 rounded-3xl bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-[#04130B] p-5 flex items-center justify-between gap-4 shadow-xl border border-[#86EFAC]/50">
+    <div className="space-y-3 sm:space-y-4">
+      {/* Top KPI (Calm Olive) + Filter Card */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+        <div className="md:col-span-7 emerald-key rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-extrabold text-[#064E3B]">
+            <p className="text-[11px] font-bold text-[#CBE4D6]">
               إجمالي الآجل بره (الفلوس اللي عند العملاء)
             </p>
-            <p className="font-num text-2xl sm:text-3xl font-extrabold mt-1">
+            <p className="font-num text-lg sm:text-2xl font-extrabold text-white mt-0.5">
               {formatMoney(totalOutsideCredit)} ج.م
             </p>
-            <p className="text-xs font-bold text-[#064E3B] mt-1">
+            <p className="text-[11px] font-semibold text-[#DCECE3] mt-0.5">
               {debtorsCount} عملاء عليهم آجل · {customers.length} إجمالي عملائي
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowAddCustomer(true)}
-            className="min-h-[46px] inline-flex items-center gap-1.5 rounded-2xl bg-[#04130B] px-4 py-2 text-xs font-extrabold text-[#4ADE80] hover:bg-black transition active:translate-y-1 shadow-md whitespace-nowrap shrink-0"
+            className="white-key min-h-[40px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold whitespace-nowrap shrink-0"
           >
-            <UserPlus className="h-4 w-4" />
+            <UserPlus className="h-3.5 w-3.5" />
             <span>إضافة عميل</span>
           </button>
         </div>
 
-        <div className="md:col-span-5 glass-panel rounded-3xl p-4 flex flex-col justify-between gap-3">
-          <div className="flex items-center gap-1.5 rounded-2xl bg-black/40 p-1 border border-emerald-400/20">
+        <div className="md:col-span-5 glass-panel rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 rounded-xl bg-black/35 p-1 border border-white/10">
             <button
               type="button"
               onClick={() => setSubView('all')}
-              className={`flex-1 min-h-[40px] rounded-xl text-xs font-extrabold transition ${
+              className={`flex-1 min-h-[34px] rounded-lg text-[11px] font-extrabold transition ${
                 subView === 'all'
-                  ? 'bg-[#22C55E] text-[#04130B]'
-                  : 'text-[#D1FAE5] hover:bg-white/5'
+                  ? 'bg-[#F4F6F5] text-[#0B1610]'
+                  : 'text-[#B6C9BD] hover:bg-white/5'
               }`}
             >
               كل عملائي ({customers.length})
@@ -215,23 +215,23 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
             <button
               type="button"
               onClick={() => setSubView('credit')}
-              className={`flex-1 min-h-[40px] rounded-xl text-xs font-extrabold transition ${
+              className={`flex-1 min-h-[34px] rounded-lg text-[11px] font-extrabold transition ${
                 subView === 'credit'
-                  ? 'bg-[#22C55E] text-[#04130B]'
-                  : 'text-[#D1FAE5] hover:bg-white/5'
+                  ? 'bg-[#F4F6F5] text-[#0B1610]'
+                  : 'text-[#B6C9BD] hover:bg-white/5'
               }`}
             >
               اللي عليهم آجل ({debtorsCount})
             </button>
           </div>
           <div className="relative">
-            <Search className="h-4 w-4 absolute right-3 top-3 text-[#86EFAC]" />
+            <Search className="h-3.5 w-3.5 absolute right-3 top-3 text-[#8EA698]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ابحث باسم العميل أو المحل..."
-              className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-black/40 pr-9 pl-3 text-xs font-semibold text-[#ECFDF5] placeholder:text-emerald-100/40 outline-none focus:border-[#4ADE80]"
+              className="w-full min-h-[38px] rounded-xl border border-white/15 bg-black/35 pr-8 pl-3 text-xs font-semibold text-[#E8F0EC] placeholder:text-[#748C7E] outline-none focus:border-white/40"
             />
           </div>
         </div>
@@ -239,31 +239,31 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
 
       {/* Customers List */}
       {visibleCustomers.length === 0 ? (
-        <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#A7F3D0]/80">
+        <div className="glass-panel rounded-2xl p-6 text-center text-xs text-[#8EA698]">
           {subView === 'credit'
             ? 'لا توجد مديونيات آجلة مستحقة حالياً.'
             : 'لا يوجد عملاء مطابقون للبحث.'}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
           {visibleCustomers.map(
             ({ customer, totalPurchases, totalPaid, remainingDebt, invoiceCount }, idx) => (
               <motion.div
                 key={customer.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(idx * 0.03, 0.25) }}
-                className="glass-panel rounded-3xl p-4 flex flex-col justify-between gap-3 hover:border-[#4ADE80]/60 transition"
+                transition={{ delay: Math.min(idx * 0.02, 0.2) }}
+                className="glass-panel rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 hover:border-white/25 transition"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-base font-extrabold text-[#ECFDF5] truncate">
+                    <h3 className="text-sm font-extrabold text-[#E8F0EC] truncate">
                       {customer.name}
                     </h3>
-                    <p className="text-xs text-[#A7F3D0]/80 mt-0.5 flex items-center gap-2 flex-wrap">
+                    <p className="text-[11px] text-[#8EA698] mt-0.5 flex items-center gap-2 flex-wrap">
                       {customer.phone && (
                         <span className="inline-flex items-center gap-1 font-num">
-                          <Phone className="h-3 w-3 text-[#4ADE80]" />
+                          <Phone className="h-3 w-3 text-[#6CC497]" />
                           {customer.phone}
                         </span>
                       )}
@@ -271,12 +271,12 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                     </p>
                   </div>
                   <div className="text-left shrink-0">
-                    <span className="block text-[11px] font-semibold text-[#A7F3D0]/75">
+                    <span className="block text-[10px] font-semibold text-[#8EA698]">
                       عليه حالياً
                     </span>
                     <span
-                      className={`font-num text-lg font-extrabold ${
-                        remainingDebt > 0 ? 'text-rose-400' : 'text-[#4ADE80]'
+                      className={`font-num text-sm sm:text-base font-extrabold ${
+                        remainingDebt > 0 ? 'text-rose-300' : 'text-[#6CC497]'
                       }`}
                     >
                       {formatMoney(remainingDebt)} ج.م
@@ -284,39 +284,35 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-[#A7F3D0]/80 border-t border-emerald-400/15 pt-2.5">
+                <div className="flex items-center justify-between text-[11px] text-[#8EA698] border-t border-white/10 pt-2">
                   <span>
                     المشتريات:{' '}
-                    <strong className="font-num text-[#ECFDF5]">
+                    <strong className="font-num text-[#E8F0EC]">
                       {formatMoney(totalPurchases)}
                     </strong>{' '}
-                    ج.م
-                    {' · '}
-                    دفع:{' '}
-                    <strong className="font-num text-[#4ADE80]">
+                    · دفع:{' '}
+                    <strong className="font-num text-[#6CC497]">
                       {formatMoney(totalPaid)}
                     </strong>{' '}
-                    ج.م
-                    {' · '}
-                    <span className="font-num">{invoiceCount}</span> فواتير
+                    · <span className="font-num">{invoiceCount}</span> فواتير
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2 pt-0.5">
                   <button
                     type="button"
                     onClick={() => setActiveCustomerId(customer.id)}
-                    className="glass-key flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 text-xs font-extrabold text-[#ECFDF5]"
+                    className="glass-key flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-[#DCE9E1]"
                   >
                     <span>كشف الحساب والسداد</span>
-                    <ChevronLeft className="h-4 w-4 text-[#4ADE80]" />
+                    <ChevronLeft className="h-3.5 w-3.5 text-[#8AB89E]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onStartInvoiceForCustomer(customer.id)}
-                    className="emerald-key min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-2xl px-3.5 text-xs font-extrabold whitespace-nowrap shrink-0"
+                    className="white-key min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl px-3 text-xs font-extrabold whitespace-nowrap shrink-0"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-3.5 w-3.5" />
                     <span>عملية بيع</span>
                   </button>
                 </div>
@@ -326,26 +322,26 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
         </div>
       )}
 
-      {/* Customer Account Statement Modal */}
+      {/* Customer Account Statement Modal (z-[60], full mobile viewport reachability) */}
       {activeCustomerData && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
           onClick={() => setActiveCustomerId(null)}
         >
           <div
-            className="glass-panel flex max-h-[92vh] w-full sm:max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl text-[#ECFDF5] shadow-2xl"
+            className="glass-panel flex max-h-[92dvh] w-full sm:max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-emerald-400/20 bg-black/40 px-5 py-3.5 rounded-t-3xl">
-              <div>
-                <h3 className="text-lg font-extrabold text-[#4ADE80]">
+            <div className="shrink-0 flex items-center justify-between border-b border-white/10 bg-[#121E17] px-4 py-3 rounded-t-3xl">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
                   {activeCustomerData.customer.name}
                 </h3>
-                <p className="text-xs text-[#A7F3D0]/80">
-                  كشف الحساب، سجل المدفوعات، وتعديل أو إرجاع الفواتير
+                <p className="text-[11px] text-[#8EA698]">
+                  كشف الحساب، المدفوعات، وتعديل أو إرجاع الفواتير
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -353,9 +349,9 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                     setActiveCustomerId(null);
                     onStartInvoiceForCustomer(id);
                   }}
-                  className="emerald-key min-h-[38px] rounded-xl px-3 text-xs font-extrabold"
+                  className="white-key min-h-[34px] rounded-xl px-3 text-[11px] font-extrabold"
                 >
-                  + عملية بيع
+                  + بيع
                 </button>
                 <button
                   type="button"
@@ -367,38 +363,38 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-5">
+            <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-4">
               {/* Account Totals */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="rounded-2xl border border-emerald-400/20 bg-black/35 p-3">
-                  <span className="text-[11px] font-semibold text-[#A7F3D0]/75">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
+                  <span className="text-[10px] font-semibold text-[#8EA698]">
                     إجمالي المشتريات
                   </span>
-                  <p className="font-num text-base font-extrabold mt-0.5">
+                  <p className="font-num text-sm font-extrabold mt-0.5">
                     {formatMoney(activeCustomerData.totalPurchases)} ج.م
                   </p>
                 </div>
-                <div className="rounded-2xl border border-emerald-400/20 bg-black/35 p-3">
-                  <span className="text-[11px] font-semibold text-[#A7F3D0]/75">
+                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
+                  <span className="text-[10px] font-semibold text-[#8EA698]">
                     إجمالي المدفوع
                   </span>
-                  <p className="font-num text-base font-extrabold text-[#4ADE80] mt-0.5">
+                  <p className="font-num text-sm font-extrabold text-[#6CC497] mt-0.5">
                     {formatMoney(activeCustomerData.totalPaid)} ج.م
                   </p>
                 </div>
-                <div className="rounded-2xl border border-emerald-400/20 bg-black/35 p-3">
-                  <span className="text-[11px] font-semibold text-[#A7F3D0]/75">
+                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
+                  <span className="text-[10px] font-semibold text-[#8EA698]">
                     المرتجعات
                   </span>
-                  <p className="font-num text-base font-extrabold text-amber-300 mt-0.5">
+                  <p className="font-num text-sm font-extrabold text-amber-300 mt-0.5">
                     {formatMoney(activeCustomerData.totalReturns)} ج.م
                   </p>
                 </div>
-                <div className="rounded-2xl bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-[#04130B] p-3">
-                  <span className="text-[11px] font-extrabold text-[#064E3B]">
+                <div className="rounded-xl emerald-key p-2.5">
+                  <span className="text-[10px] font-bold text-[#CBE4D6]">
                     عليه حالياً
                   </span>
-                  <p className="font-num text-base font-extrabold mt-0.5">
+                  <p className="font-num text-sm font-extrabold text-white mt-0.5">
                     {formatMoney(activeCustomerData.remainingDebt)} ج.م
                   </p>
                 </div>
@@ -407,26 +403,26 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
               {/* Record Payment Form */}
               <form
                 onSubmit={handleRecordPayment}
-                className="rounded-2xl border border-[#4ADE80]/35 bg-black/35 p-4 space-y-3"
+                className="rounded-2xl border border-white/15 bg-black/25 p-3.5 space-y-2.5"
               >
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-extrabold flex items-center gap-1.5 text-[#4ADE80]">
-                    <Banknote className="h-4 w-4" />
-                    <span>تسجيل دفعة سداد من العميل</span>
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-white">
+                    <Banknote className="h-4 w-4 text-[#6CC497]" />
+                    <span>تسجيل دفعة سداد</span>
                   </h4>
                   {activeCustomerData.remainingDebt > 0 && (
                     <button
                       type="button"
                       onClick={() => setPayAmount(String(activeCustomerData.remainingDebt))}
-                      className="text-xs font-bold underline text-[#86EFAC]"
+                      className="text-[11px] font-bold underline text-[#9AC5AE]"
                     >
                       سداد الكل ({formatMoney(activeCustomerData.remainingDebt)} ج.م)
                     </button>
                   )}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#A7F3D0]/80 mb-1">
+                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
                       المبلغ المدفوع (ج.م)
                     </label>
                     <input
@@ -437,22 +433,22 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                       value={payAmount}
                       onChange={(e) => setPayAmount(e.target.value)}
                       placeholder="المبلغ"
-                      className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 font-num text-sm font-extrabold text-[#4ADE80]"
+                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-extrabold text-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#A7F3D0]/80 mb-1">
+                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
                       التاريخ
                     </label>
                     <input
                       type="date"
                       value={payDate}
                       onChange={(e) => setPayDate(e.target.value)}
-                      className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 font-num text-xs font-bold text-[#ECFDF5]"
+                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-bold text-[#E8F0EC]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#A7F3D0]/80 mb-1">
+                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
                       ملاحظة
                     </label>
                     <input
@@ -460,14 +456,14 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                       value={payNote}
                       onChange={(e) => setPayNote(e.target.value)}
                       placeholder="دفعة نقدية..."
-                      className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 text-xs text-[#E8F0EC]"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={paySaving}
-                  className="emerald-key w-full min-h-[44px] rounded-2xl text-xs font-extrabold"
+                  className="white-key w-full min-h-[40px] rounded-xl text-xs font-extrabold"
                 >
                   {paySaving ? 'جاري التسجيل...' : 'حفظ الدفعة'}
                 </button>
@@ -475,25 +471,25 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
 
               {/* Payment History */}
               <div className="space-y-2">
-                <h4 className="text-sm font-extrabold">سجل المدفوعات بالتواريخ</h4>
+                <h4 className="text-xs sm:text-sm font-extrabold">سجل المدفوعات</h4>
                 {activeCustomerData.payments.length === 0 ? (
-                  <p className="text-xs text-[#A7F3D0]/70 rounded-2xl border border-dashed border-emerald-400/25 p-4 text-center">
+                  <p className="text-xs text-[#8EA698] rounded-xl border border-dashed border-white/15 p-3.5 text-center">
                     لا توجد مدفوعات مسجلة لهذا العميل بعد.
                   </p>
                 ) : (
-                  <div className="divide-y divide-emerald-400/10 rounded-2xl border border-emerald-400/20 bg-black/35">
+                  <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/25">
                     {activeCustomerData.payments.map((pay) => (
                       <div key={pay.id} className="p-3 flex items-center justify-between gap-2">
                         <div>
-                          <p className="text-sm font-bold">
+                          <p className="text-xs sm:text-sm font-bold">
                             دفع{' '}
-                            <span className="font-num text-[#4ADE80]">
+                            <span className="font-num text-[#6CC497]">
                               {formatMoney(pay.amount)}
                             </span>{' '}
                             ج.م
                           </p>
-                          <p className="text-xs text-[#A7F3D0]/75 flex items-center gap-1.5 mt-0.5">
-                            <Calendar className="h-3.5 w-3.5 text-[#4ADE80]" />
+                          <p className="text-[11px] text-[#8EA698] flex items-center gap-1.5 mt-0.5">
+                            <Calendar className="h-3 w-3 text-[#6CC497]" />
                             <span>{formatDateAr(pay.date)}</span>
                             <span>·</span>
                             <span>{pay.note}</span>
@@ -507,22 +503,22 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
 
               {/* Customer Invoices (Edit / Return Items) */}
               <div className="space-y-2">
-                <h4 className="text-sm font-extrabold">فواتير العميل (تعديل أو إرجاع صنف)</h4>
+                <h4 className="text-xs sm:text-sm font-extrabold">فواتير العميل (تعديل أو إرجاع صنف)</h4>
                 {activeCustomerData.invoices.length === 0 ? (
-                  <p className="text-xs text-[#A7F3D0]/70 rounded-2xl border border-dashed border-emerald-400/25 p-4 text-center">
+                  <p className="text-xs text-[#8EA698] rounded-xl border border-dashed border-white/15 p-3.5 text-center">
                     لا توجد فواتير لهذا العميل بعد.
                   </p>
                 ) : (
-                  <div className="divide-y divide-emerald-400/10 rounded-2xl border border-emerald-400/20 bg-black/35">
+                  <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/25">
                     {activeCustomerData.invoices.map((inv) => (
                       <div key={inv.id} className="p-3 flex items-center justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-extrabold">
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-extrabold">
                             فاتورة #{inv.invoiceNumber}
                           </p>
-                          <p className="text-xs text-[#A7F3D0]/75">
+                          <p className="text-[11px] text-[#8EA698] truncate">
                             {formatDateTimeAr(inv.createdAt)} · {inv.items.length} أصناف ·{' '}
-                            <strong className="font-num text-[#4ADE80]">
+                            <strong className="font-num text-white">
                               {formatMoney(inv.totalAmount)} ج.م
                             </strong>
                           </p>
@@ -530,7 +526,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                         <button
                           type="button"
                           onClick={() => setEditingInvoice(inv)}
-                          className="emerald-key min-h-[38px] inline-flex items-center gap-1 rounded-xl px-3 text-xs font-extrabold whitespace-nowrap shrink-0"
+                          className="emerald-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-3 text-[11px] font-bold whitespace-nowrap shrink-0"
                         >
                           <FileText className="h-3.5 w-3.5" />
                           <span>تعديل / إرجاع</span>
@@ -548,16 +544,16 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
       {/* Add Customer Modal */}
       {showAddCustomer && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
           onClick={() => setShowAddCustomer(false)}
         >
           <form
             onSubmit={handleAddCustomer}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 text-[#ECFDF5]"
+            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5 text-[#E8F0EC]"
           >
-            <div className="flex items-center justify-between border-b border-emerald-400/20 pb-3">
-              <h3 className="text-base font-extrabold text-[#4ADE80]">إضافة عميل جديد</h3>
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <h3 className="text-sm sm:text-base font-extrabold text-white">إضافة عميل جديد</h3>
               <button
                 type="button"
                 onClick={() => setShowAddCustomer(false)}
@@ -566,48 +562,56 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div>
-                <label className="block text-xs font-bold mb-1">اسم العميل أو المحل *</label>
+                <label className="block text-[11px] font-bold mb-1 text-[#B6C9BD]">
+                  اسم العميل أو المحل *
+                </label>
                 <input
                   required
                   type="text"
                   value={custName}
                   onChange={(e) => setCustName(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm font-semibold text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs sm:text-sm font-semibold text-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">رقم الهاتف</label>
+                <label className="block text-[11px] font-bold mb-1 text-[#B6C9BD]">
+                  رقم الهاتف
+                </label>
                 <input
                   type="tel"
                   value={custPhone}
                   onChange={(e) => setCustPhone(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 font-num text-sm text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-black/35 px-3 font-num text-xs sm:text-sm text-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">العنوان</label>
+                <label className="block text-[11px] font-bold mb-1 text-[#B6C9BD]">
+                  العنوان
+                </label>
                 <input
                   type="text"
                   value={custAddress}
                   onChange={(e) => setCustAddress(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs sm:text-sm text-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">ملاحظات</label>
+                <label className="block text-[11px] font-bold mb-1 text-[#B6C9BD]">
+                  ملاحظات
+                </label>
                 <input
                   type="text"
                   value={custNotes}
                   onChange={(e) => setCustNotes(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs sm:text-sm text-white"
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="emerald-key w-full min-h-[48px] rounded-2xl text-sm font-extrabold"
+              className="white-key w-full min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold"
             >
               حفظ العميل
             </button>
@@ -615,7 +619,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
         </div>
       )}
 
-      {/* Edit Invoice Modal */}
+      {/* Edit Invoice Modal (z-[70] above Statement Modal) */}
       {editingInvoice && (
         <InvoiceEditorModal
           mode="edit"

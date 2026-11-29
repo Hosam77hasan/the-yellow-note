@@ -107,26 +107,26 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-[#050D09] text-[#ECFDF5] flex flex-col items-center justify-center gap-3 p-6">
-        <div className="h-12 w-12 rounded-full border-4 border-[#4ADE80]/30 border-t-[#4ADE80] animate-spin" />
-        <p className="text-sm font-extrabold text-[#4ADE80]">جاري فتح Cash Dash...</p>
+      <div className="min-h-[100dvh] bg-[#0A110D] text-[#E8F0EC] flex flex-col items-center justify-center gap-3 p-6">
+        <div className="h-10 w-10 rounded-full border-3 border-[#6CC497]/30 border-t-[#6CC497] animate-spin" />
+        <p className="text-xs font-bold text-[#9AC5AE]">جاري فتح Cash Dash...</p>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="min-h-[100dvh] bg-[#050D09] text-[#ECFDF5] flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <div className="glass-panel max-w-md w-full rounded-3xl p-6 space-y-4">
-          <h2 className="text-lg font-extrabold text-[#4ADE80]">تعذر فتح Cash Dash</h2>
-          <p className="text-xs text-[#A7F3D0]/85 leading-relaxed">{loadError}</p>
+      <div className="min-h-[100dvh] bg-[#0A110D] text-[#E8F0EC] flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <div className="glass-panel max-w-md w-full rounded-2xl p-5 space-y-3">
+          <h2 className="text-base font-extrabold text-white">تعذر فتح Cash Dash</h2>
+          <p className="text-xs text-[#9AB3A4] leading-relaxed">{loadError}</p>
           <button
             type="button"
             onClick={() => {
               setLoading(true);
               refreshData();
             }}
-            className="emerald-key w-full min-h-[46px] rounded-2xl text-sm font-extrabold"
+            className="white-key w-full min-h-[42px] rounded-xl text-xs font-extrabold"
           >
             إعادة المحاولة
           </button>
@@ -158,17 +158,17 @@ export default function App() {
   ];
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-[#050D09] text-[#ECFDF5] relative overflow-hidden">
-      {/* Subtle Ambient Emerald Backdrop Glow */}
+    <div className="h-[100dvh] flex flex-col bg-[#0A110D] text-[#E8F0EC] relative overflow-hidden">
+      {/* Soft Muted Olive Ambient Backdrop */}
       <div className="pointer-events-none fixed inset-0">
-        <div className="absolute -top-28 right-1/4 h-80 w-80 rounded-full bg-[#22C55E]/14 blur-[120px]" />
-        <div className="absolute bottom-10 left-1/5 h-72 w-72 rounded-full bg-[#10B981]/10 blur-[110px]" />
+        <div className="absolute -top-28 right-1/4 h-72 w-72 rounded-full bg-[#1E4D36]/18 blur-[120px]" />
+        <div className="absolute bottom-10 left-1/5 h-64 w-64 rounded-full bg-[#163828]/14 blur-[110px]" />
       </div>
 
       <OfflineIndicator />
 
       {liveAlert && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md rounded-2xl border border-[#4ADE80]/60 bg-[#052E16]/95 px-4 py-3 text-xs font-extrabold text-[#ECFDF5] shadow-2xl flex items-center justify-between gap-2">
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md rounded-2xl border border-[#6CC497]/35 bg-[#122219]/95 px-4 py-2.5 text-xs font-bold text-[#E8F0EC] shadow-2xl flex items-center justify-between gap-2">
           <span>{liveAlert}</span>
           <button
             type="button"
@@ -181,8 +181,8 @@ export default function App() {
       )}
 
       {/* Compact Top App Bar */}
-      <header className="shrink-0 z-40 border-b border-emerald-400/20 bg-[#050D09]/85 backdrop-blur-xl pt-safe">
-        <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-12 sm:h-16 flex items-center justify-between gap-4 sm:gap-6">
+      <header className="shrink-0 z-30 border-b border-white/10 bg-[#0A110D]/90 backdrop-blur-xl pt-safe">
+        <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-4 sm:gap-6">
           {/* Zone 1: Logo + Wordmark (5 silent consecutive taps open hidden Admin Panel) */}
           <div
             onClick={() => {
@@ -212,10 +212,10 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`py-2 text-sm font-bold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                  className={`py-2 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                     isActive
-                      ? 'border-[#4ADE80] text-[#4ADE80]'
-                      : 'border-transparent text-[#A7F3D0]/70 hover:text-[#ECFDF5]'
+                      ? 'border-white text-white'
+                      : 'border-transparent text-[#8CA697] hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -224,23 +224,23 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Settings & Export */}
+          {/* Zone 3: Settings */}
           <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="glass-key min-h-[36px] sm:min-h-[40px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-extrabold text-[#ECFDF5] whitespace-nowrap"
+              className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#DCE9E1] whitespace-nowrap"
             >
-              <Settings className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#4ADE80]" />
+              <Settings className="h-3.5 w-3.5 text-[#8AB89E]" />
               <span>الإعدادات</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content App Viewport (Hidden Scrollbars, Smooth Native Touch Scroll) */}
-      <main className="relative z-10 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 py-3 sm:py-6 pb-8">
+      {/* Main Content App Viewport (NO z-index trap so child modals always sit cleanly above header/nav) */}
+      <main className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 py-3 sm:py-5 pb-8">
           {activeTab === 'home' && (
             <HomeHub
               products={products}
@@ -306,15 +306,14 @@ export default function App() {
               invoices={invoices}
               payments={payments}
               returns={returns}
-              onOpenSettings={() => setShowSettings(true)}
               onDataChanged={refreshData}
             />
           )}
         </div>
       </main>
 
-      {/* Mobile Bottom Native App Navigation Bar with Raised Center Primary Sale Button */}
-      <nav className="md:hidden shrink-0 z-40 border-t border-emerald-400/20 bg-[#050D09]/95 backdrop-blur-xl pb-safe">
+      {/* Mobile Bottom Navigation Bar — Calm Olive + Crisp White Center Action */}
+      <nav className="md:hidden shrink-0 z-30 border-t border-white/10 bg-[#0B140F]/95 backdrop-blur-xl pb-safe">
         <div className="grid grid-cols-5 h-[54px] items-center px-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -330,17 +329,17 @@ export default function App() {
                   className="flex flex-col items-center justify-end pb-1 min-h-[44px] relative"
                 >
                   <span
-                    className={`-mt-6 h-12 w-12 rounded-full flex items-center justify-center border border-[#BBF7D0]/60 ring-4 ring-[#050D09] transition-transform active:scale-95 ${
+                    className={`-mt-5 h-11 w-11 rounded-full flex items-center justify-center ring-4 ring-[#0B140F] transition-all active:scale-95 ${
                       isActive
-                        ? 'bg-gradient-to-br from-[#86EFAC] to-[#22C55E] text-[#04130B] shadow-[0_6px_22px_rgba(74,222,128,0.65)] scale-105'
-                        : 'bg-gradient-to-br from-[#4ADE80] to-[#16A34A] text-[#04130B] shadow-[0_6px_18px_rgba(34,197,94,0.45)]'
+                        ? 'bg-white text-[#0B1610] shadow-[0_4px_14px_rgba(255,255,255,0.22)] ring-[#2E6B4B]'
+                        : 'bg-[#EFF3F1] text-[#0B1610] shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
                     }`}
                   >
-                    <Plus className="h-6 w-6 stroke-[2.75]" />
+                    <Plus className="h-5 w-5 stroke-[2.6]" />
                   </span>
                   <span
-                    className={`mt-0.5 text-[10px] whitespace-nowrap leading-none ${
-                      isActive ? 'font-extrabold text-[#4ADE80]' : 'font-bold text-[#D1FAE5]'
+                    className={`mt-1 text-[10px] whitespace-nowrap leading-none ${
+                      isActive ? 'font-extrabold text-white' : 'font-semibold text-[#8EA698]'
                     }`}
                   >
                     {item.label}
@@ -354,14 +353,17 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center min-h-[44px] gap-0.5 transition-colors ${
-                  isActive ? 'text-[#4ADE80]' : 'text-[#A7F3D0]/65'
+                className={`flex flex-col items-center justify-center min-h-[44px] gap-1 relative transition-colors ${
+                  isActive ? 'text-white' : 'text-[#748C7E]'
                 }`}
               >
-                <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
+                {isActive && (
+                  <span className="absolute top-0 inset-x-4 h-[2px] rounded-full bg-white" />
+                )}
+                <Icon className={`h-[18px] w-[18px] ${isActive ? 'stroke-[2.4]' : 'stroke-[1.75]'}`} />
                 <span
                   className={`text-[10px] whitespace-nowrap leading-none ${
-                    isActive ? 'font-extrabold' : 'font-semibold'
+                    isActive ? 'font-extrabold' : 'font-medium'
                   }`}
                 >
                   {item.label}

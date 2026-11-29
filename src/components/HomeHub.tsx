@@ -51,49 +51,49 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   }, [products, customers, invoices, payments, returns]);
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="space-y-2.5 sm:space-y-3.5">
       {/* Top Card: Today's Sales ONLY */}
       <motion.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass-panel rounded-2xl sm:rounded-3xl px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3"
+        className="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-3"
       >
-        <span className="text-xs sm:text-base font-extrabold text-[#A7F3D0]">مبيعات اليوم</span>
-        <span className="font-num text-lg sm:text-2xl font-extrabold text-[#4ADE80]">
+        <span className="text-xs sm:text-sm font-bold text-[#9BB3A4]">مبيعات اليوم</span>
+        <span className="font-num text-base sm:text-xl font-extrabold text-[#6CC497]">
           {formatMoney(stats.todaySales)} ج.م
         </span>
       </motion.div>
 
-      {/* 2x2 Compact Horizontal Grid Cards (Mobile & Desktop) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-        {/* Card 1: New Sale */}
+      {/* 2x2 Compact Horizontal Grid Cards */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+        {/* Card 1: New Sale (Calm Deep Olive) */}
         <motion.button
           type="button"
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.02 }}
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.98 }}
           onClick={onStartNewSale}
-          className="emerald-key rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-right flex flex-col justify-between gap-2.5 sm:gap-3.5 min-h-[126px] sm:min-h-[172px]"
+          className="emerald-key rounded-2xl p-3 sm:p-4 text-right flex flex-col justify-between gap-2 sm:gap-3 min-h-[104px] sm:min-h-[140px]"
         >
           <div className="flex items-start justify-between gap-2">
             <img
               src="./src/assets/images/card_sale_icon_1795885076199.jpg"
               alt="عملية بيع جديدة"
               referrerPolicy="no-referrer"
-              className="h-10 w-10 sm:h-14 sm:w-14 rounded-xl sm:rounded-2xl object-cover border border-black/20 shadow-sm shrink-0"
+              className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl object-cover border border-white/15 shrink-0"
             />
-            <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6 text-[#04130B]/75 shrink-0" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-white/70 shrink-0" />
           </div>
           <div>
-            <h2 className="text-[14px] sm:text-xl font-extrabold text-[#04130B] leading-snug truncate">
+            <h2 className="text-[13px] sm:text-base font-extrabold text-white leading-snug truncate">
               عملية بيع جديدة
             </h2>
-            <p className="hidden sm:block text-xs font-bold text-[#064E3B] mt-0.5">
-              اختر العميل وحدد المنتجات وأصدر الفاتورة فوراً
+            <p className="hidden sm:block text-[11px] text-[#CBE4D6] mt-0.5">
+              اختر العميل والمنتجات وأصدر الفاتورة
             </p>
           </div>
-          <div className="flex items-center justify-between gap-1 border-t border-black/15 pt-2 text-[11px] sm:text-xs font-extrabold text-[#04130B]">
+          <div className="flex items-center justify-between gap-1 border-t border-white/15 pt-1.5 text-[10px] sm:text-xs font-bold text-[#DCECE3]">
             <span className="whitespace-nowrap">ابدأ الآن</span>
             <span className="font-num whitespace-nowrap">{stats.todayCount} اليوم</span>
           </div>
@@ -102,35 +102,35 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         {/* Card 2: Customers & Credit */}
         <motion.button
           type="button"
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.98 }}
           onClick={onOpenCustomers}
-          className="glass-key rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-right flex flex-col justify-between gap-2.5 sm:gap-3.5 hover:border-[#4ADE80]/60 min-h-[126px] sm:min-h-[172px]"
+          className="glass-key rounded-2xl p-3 sm:p-4 text-right flex flex-col justify-between gap-2 sm:gap-3 hover:border-white/25 min-h-[104px] sm:min-h-[140px]"
         >
           <div className="flex items-start justify-between gap-2">
             <img
               src="./src/assets/images/card_customers_icon_1795885077127.jpg"
               alt="عملائي والآجل"
               referrerPolicy="no-referrer"
-              className="h-10 w-10 sm:h-14 sm:w-14 rounded-xl sm:rounded-2xl object-cover border border-[#4ADE80]/30 shadow-sm shrink-0"
+              className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl object-cover border border-white/15 shrink-0"
             />
-            <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6 text-[#86EFAC] shrink-0" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#8CA697] shrink-0" />
           </div>
           <div>
-            <h2 className="text-[14px] sm:text-xl font-extrabold text-[#ECFDF5] leading-snug truncate">
+            <h2 className="text-[13px] sm:text-base font-extrabold text-[#E8F0EC] leading-snug truncate">
               عملائي والآجل
             </h2>
-            <p className="hidden sm:block text-xs text-[#A7F3D0]/80 mt-0.5">
-              متابعة الأرصدة، الدفعات، وتعديل الفواتير
+            <p className="hidden sm:block text-[11px] text-[#8CA697] mt-0.5">
+              متابعة الأرصدة والدفعات والفواتير
             </p>
           </div>
-          <div className="flex items-center justify-between gap-1 border-t border-emerald-400/15 pt-2 text-[11px] sm:text-xs font-bold">
-            <span className="text-[#D1FAE5] whitespace-nowrap">
-              <span className="font-num text-[#4ADE80]">{customers.length}</span> عميل
+          <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-1.5 text-[10px] sm:text-xs font-bold">
+            <span className="text-[#B6C9BD] whitespace-nowrap">
+              <span className="font-num text-white">{customers.length}</span> عميل
             </span>
-            <span className="font-num font-extrabold text-rose-400 truncate">
+            <span className="font-num font-bold text-rose-300 truncate">
               {formatMoney(stats.totalOutsideCredit)} ج.م
             </span>
           </div>
@@ -139,35 +139,35 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         {/* Card 3: Products */}
         <motion.button
           type="button"
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.08 }}
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.98 }}
           onClick={onOpenProducts}
-          className="glass-key rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-right flex flex-col justify-between gap-2.5 sm:gap-3.5 hover:border-[#4ADE80]/60 min-h-[126px] sm:min-h-[172px]"
+          className="glass-key rounded-2xl p-3 sm:p-4 text-right flex flex-col justify-between gap-2 sm:gap-3 hover:border-white/25 min-h-[104px] sm:min-h-[140px]"
         >
           <div className="flex items-start justify-between gap-2">
             <img
               src="./src/assets/images/card_products_icon_1795885077269.jpg"
               alt="منتجاتي"
               referrerPolicy="no-referrer"
-              className="h-10 w-10 sm:h-14 sm:w-14 rounded-xl sm:rounded-2xl object-cover border border-[#4ADE80]/30 shadow-sm shrink-0"
+              className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl object-cover border border-white/15 shrink-0"
             />
-            <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6 text-[#86EFAC] shrink-0" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#8CA697] shrink-0" />
           </div>
           <div>
-            <h2 className="text-[14px] sm:text-xl font-extrabold text-[#ECFDF5] leading-snug truncate">
+            <h2 className="text-[13px] sm:text-base font-extrabold text-[#E8F0EC] leading-snug truncate">
               منتجاتي
             </h2>
-            <p className="hidden sm:block text-xs text-[#A7F3D0]/80 mt-0.5">
-              إدارة الأقسام، المخزن، والأسعار يدوياً
+            <p className="hidden sm:block text-[11px] text-[#8CA697] mt-0.5">
+              الأقسام، المخزن، والأسعار
             </p>
           </div>
-          <div className="flex items-center justify-between gap-1 border-t border-emerald-400/15 pt-2 text-[11px] sm:text-xs font-bold">
-            <span className="text-[#D1FAE5] whitespace-nowrap">
-              <span className="font-num text-[#4ADE80]">{products.length}</span> صنف
+          <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-1.5 text-[10px] sm:text-xs font-bold">
+            <span className="text-[#B6C9BD] whitespace-nowrap">
+              <span className="font-num text-white">{products.length}</span> صنف
             </span>
-            <span className="font-num text-[#A7F3D0]/80 truncate">
+            <span className="font-num text-[#8CA697] truncate">
               {stats.totalStockUnits} وحدة
             </span>
           </div>
@@ -176,61 +176,61 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         {/* Card 4: My Sales */}
         <motion.button
           type="button"
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.11 }}
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.98 }}
           onClick={onOpenMySales}
-          className="glass-key rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-right flex flex-col justify-between gap-2.5 sm:gap-3.5 hover:border-[#4ADE80]/60 min-h-[126px] sm:min-h-[172px]"
+          className="glass-key rounded-2xl p-3 sm:p-4 text-right flex flex-col justify-between gap-2 sm:gap-3 hover:border-white/25 min-h-[104px] sm:min-h-[140px]"
         >
           <div className="flex items-start justify-between gap-2">
             <img
               src="./src/assets/images/card_sales_icon_1795885077884.jpg"
               alt="مبيعاتي"
               referrerPolicy="no-referrer"
-              className="h-10 w-10 sm:h-14 sm:w-14 rounded-xl sm:rounded-2xl object-cover border border-[#4ADE80]/30 shadow-sm shrink-0"
+              className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl object-cover border border-white/15 shrink-0"
             />
-            <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6 text-[#86EFAC] shrink-0" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#8CA697] shrink-0" />
           </div>
           <div>
-            <h2 className="text-[14px] sm:text-xl font-extrabold text-[#ECFDF5] leading-snug truncate">
+            <h2 className="text-[13px] sm:text-base font-extrabold text-[#E8F0EC] leading-snug truncate">
               مبيعاتي
             </h2>
-            <p className="hidden sm:block text-xs text-[#A7F3D0]/80 mt-0.5">
-              ملخص اليوم والأسبوع والشهر والفواتير
+            <p className="hidden sm:block text-[11px] text-[#8CA697] mt-0.5">
+              تقارير اليوم والأسبوع والشهر
             </p>
           </div>
-          <div className="flex items-center justify-between gap-1 border-t border-emerald-400/15 pt-2 text-[11px] sm:text-xs font-bold">
-            <span className="text-[#4ADE80] whitespace-nowrap">إحصائيات</span>
-            <span className="font-num text-[#D1FAE5] whitespace-nowrap">{invoices.length} فاتورة</span>
+          <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-1.5 text-[10px] sm:text-xs font-bold">
+            <span className="text-[#6CC497] whitespace-nowrap">التفاصيل</span>
+            <span className="font-num text-[#B6C9BD] whitespace-nowrap">{invoices.length} فاتورة</span>
           </div>
         </motion.button>
       </div>
 
-      {/* Sleek Full-Width Subscriptions Card */}
+      {/* Sleek Full-Width White Subscriptions Card */}
       <motion.button
         type="button"
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.14 }}
         whileTap={{ scale: 0.985 }}
         onClick={onOpenSubscription}
-        className="w-full rounded-2xl sm:rounded-3xl bg-white text-[#050D09] border-2 border-black shadow-[0_5px_0_rgba(0,0,0,0.9),0_12px_24px_rgba(0,0,0,0.4)] active:translate-y-0.5 active:shadow-[0_2px_0_rgba(0,0,0,0.9)] transition-all px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-3 text-right"
+        className="white-key w-full rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 text-right"
       >
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl sm:rounded-2xl bg-[#050D09] text-white shrink-0 shadow-sm">
-            <Crown className="h-5 w-5 sm:h-6 sm:w-6 text-[#FACC15]" />
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-[#0B1610] text-white shrink-0">
+            <Crown className="h-4 w-4 sm:h-5 sm:w-5 text-[#EAB308]" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-lg font-extrabold text-[#050D09] leading-tight">
+            <h3 className="text-[13px] sm:text-sm font-extrabold text-[#0B1610] leading-tight">
               الاشتراكات
             </h3>
-            <p className="text-[11px] sm:text-xs font-bold text-neutral-600 mt-0.5">
+            <p className="text-[11px] font-semibold text-neutral-600 mt-0.5">
               تفعيل ومتابعة حسابك
             </p>
           </div>
         </div>
-        <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 text-[#050D09] shrink-0" />
+        <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#0B1610] shrink-0" />
       </motion.button>
     </div>
   );

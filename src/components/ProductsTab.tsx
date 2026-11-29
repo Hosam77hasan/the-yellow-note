@@ -195,17 +195,17 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Sub-navigation + Actions */}
-      <div className="glass-panel rounded-3xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 rounded-2xl bg-black/40 p-1 border border-emerald-400/20">
+      <div className="glass-panel rounded-2xl p-2.5 sm:p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-1 rounded-xl bg-black/35 p-1 border border-white/10">
           <button
             type="button"
             onClick={() => setSubView('catalog')}
-            className={`min-h-[40px] flex-1 md:flex-none rounded-xl px-4 text-xs font-extrabold transition whitespace-nowrap ${
+            className={`min-h-[36px] flex-1 md:flex-none rounded-lg px-3 text-xs font-extrabold transition whitespace-nowrap ${
               subView === 'catalog'
-                ? 'bg-[#22C55E] text-[#04130B]'
-                : 'text-[#D1FAE5] hover:bg-white/5'
+                ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
+                : 'text-[#9BB3A4] hover:text-white'
             }`}
           >
             منتجاتي ({products.length})
@@ -213,10 +213,10 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
           <button
             type="button"
             onClick={() => setSubView('warehouse')}
-            className={`min-h-[40px] flex-1 md:flex-none rounded-xl px-4 text-xs font-extrabold transition whitespace-nowrap ${
+            className={`min-h-[36px] flex-1 md:flex-none rounded-lg px-3 text-xs font-extrabold transition whitespace-nowrap ${
               subView === 'warehouse'
-                ? 'bg-[#22C55E] text-[#04130B]'
-                : 'text-[#D1FAE5] hover:bg-white/5'
+                ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
+                : 'text-[#9BB3A4] hover:text-white'
             }`}
           >
             المخزن
@@ -224,31 +224,31 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
           <button
             type="button"
             onClick={() => setSubView('returns')}
-            className={`min-h-[40px] flex-1 md:flex-none rounded-xl px-4 text-xs font-extrabold transition whitespace-nowrap ${
+            className={`min-h-[36px] flex-1 md:flex-none rounded-lg px-3 text-xs font-extrabold transition whitespace-nowrap ${
               subView === 'returns'
-                ? 'bg-[#22C55E] text-[#04130B]'
-                : 'text-[#D1FAE5] hover:bg-white/5'
+                ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
+                : 'text-[#9BB3A4] hover:text-white'
             }`}
           >
             المرتجعات ({returns.length})
           </button>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setShowCatModal(true)}
-            className="glass-key min-h-[42px] inline-flex items-center gap-1.5 rounded-2xl px-3.5 text-xs font-extrabold text-[#ECFDF5]"
+            className="glass-key min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-[#E8F0EC]"
           >
-            <FolderPlus className="h-4 w-4 text-[#4ADE80]" />
+            <FolderPlus className="h-3.5 w-3.5 text-[#6CC497]" />
             <span>الأقسام ({categories.length})</span>
           </button>
           <button
             type="button"
             onClick={openNewProductModal}
-            className="emerald-key min-h-[42px] inline-flex items-center gap-1.5 rounded-2xl px-4 text-xs font-extrabold"
+            className="white-key flex-1 sm:flex-none min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold"
           >
-            <PackagePlus className="h-4 w-4" />
+            <PackagePlus className="h-3.5 w-3.5" />
             <span>إضافة منتج يدوياً</span>
           </button>
         </div>
@@ -256,15 +256,15 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 
       {/* Category Filter + Search */}
       {subView !== 'returns' && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedCatId('all')}
-              className={`min-h-[38px] rounded-xl px-3.5 text-xs font-bold whitespace-nowrap shrink-0 transition ${
+              className={`min-h-[34px] rounded-xl px-3 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition ${
                 selectedCatId === 'all'
-                  ? 'bg-[#22C55E] text-[#04130B]'
-                  : 'glass-key text-[#ECFDF5]'
+                  ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
+                  : 'glass-key text-[#B6C9BD]'
               }`}
             >
               كل الأقسام
@@ -274,24 +274,24 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCatId(cat.id)}
-                className={`min-h-[38px] rounded-xl px-3.5 text-xs font-bold whitespace-nowrap shrink-0 transition ${
+                className={`min-h-[34px] rounded-xl px-3 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition ${
                   selectedCatId === cat.id
-                    ? 'bg-[#22C55E] text-[#04130B]'
-                    : 'glass-key text-[#ECFDF5]'
+                    ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
+                    : 'glass-key text-[#B6C9BD]'
                 }`}
               >
                 {cat.name}
               </button>
             ))}
           </div>
-          <div className="relative sm:w-64">
-            <Search className="h-4 w-4 absolute right-3 top-3 text-[#86EFAC]" />
+          <div className="relative sm:w-60">
+            <Search className="h-4 w-4 absolute right-3 top-2.5 text-[#8CA697]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ابحث باسم المنتج..."
-              className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-black/40 pr-9 pl-3 text-xs font-semibold text-[#ECFDF5] placeholder:text-emerald-100/40 outline-none focus:border-[#4ADE80]"
+              className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0C1510] pr-9 pl-3 text-xs font-semibold text-[#E8F0EC] placeholder:text-[#748C7E] outline-none focus:border-[#6CC497]"
             />
           </div>
         </div>
@@ -299,29 +299,29 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 
       {/* Manual Products Catalog View */}
       {subView === 'catalog' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {filteredProducts.map((prod, idx) => (
             <motion.div
               key={prod.id}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(idx * 0.02, 0.2) }}
-              className="glass-panel rounded-3xl p-4 flex flex-col justify-between gap-3 hover:border-[#4ADE80]/55 transition"
+              className="glass-panel rounded-2xl p-3 flex flex-col justify-between gap-2.5 hover:border-white/25 transition"
             >
-              <div className="flex items-start gap-3">
-                <div className="h-12 w-12 rounded-2xl bg-[#22C55E]/15 border border-[#4ADE80]/30 flex items-center justify-center text-[#4ADE80] shrink-0">
-                  <Package className="h-6 w-6" />
+              <div className="flex items-start gap-2.5">
+                <div className="h-10 w-10 rounded-xl bg-[#255C40]/35 border border-[#6CC497]/25 flex items-center justify-center text-[#6CC497] shrink-0">
+                  <Package className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-semibold text-[#A7F3D0]/80">
+                  <p className="text-[11px] font-semibold text-[#8CA697]">
                     {categoryMap.get(prod.categoryId) || 'عام'} · {UNIT_LABELS[prod.unit]}
                   </p>
-                  <h3 className="text-base font-extrabold text-[#ECFDF5] truncate">
+                  <h3 className="text-sm font-extrabold text-[#E8F0EC] truncate">
                     {prod.name}
                   </h3>
-                  <p className="text-xs text-[#A7F3D0]/85 mt-0.5">
+                  <p className="text-xs text-[#9BB3A4] mt-0.5">
                     السعر الافتراضي:{' '}
-                    <strong className="font-num text-[#4ADE80]">
+                    <strong className="font-num text-[#6CC497]">
                       {formatMoney(prod.defaultPrice)}
                     </strong>{' '}
                     ج.م
@@ -329,12 +329,12 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-emerald-400/15 pt-2.5 text-xs">
-                <span className="font-semibold text-[#A7F3D0]/80">
+              <div className="flex items-center justify-between border-t border-white/10 pt-2 text-xs">
+                <span className="font-semibold text-[#9BB3A4]">
                   بالمخزن:{' '}
                   <strong
-                    className={`font-num text-sm ${
-                      prod.stockQty <= 5 ? 'text-rose-400' : 'text-[#4ADE80]'
+                    className={`font-num text-xs sm:text-sm ${
+                      prod.stockQty <= 5 ? 'text-rose-300' : 'text-[#6CC497]'
                     }`}
                   >
                     {prod.stockQty}
@@ -345,9 +345,9 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => openEditProductModal(prod)}
-                    className="emerald-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-3 text-xs font-extrabold"
+                    className="emerald-key min-h-[32px] inline-flex items-center gap-1 rounded-lg px-2.5 text-[11px] font-extrabold"
                   >
-                    <Edit3 className="h-3.5 w-3.5" />
+                    <Edit3 className="h-3 w-3" />
                     <span>تعديل</span>
                   </button>
                   <button
@@ -356,10 +356,10 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                       await deleteProduct(prod.id);
                       await onDataChanged();
                     }}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-rose-400 hover:bg-rose-950/50"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-rose-400 hover:bg-rose-950/50"
                     aria-label="حذف المنتج"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -370,33 +370,33 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 
       {/* Warehouse View */}
       {subView === 'warehouse' && (
-        <div className="glass-panel rounded-3xl overflow-hidden">
-          <div className="bg-gradient-to-r from-[#22C55E] to-[#16A34A] text-[#04130B] px-4 py-3 flex items-center justify-between">
-            <h3 className="text-sm font-extrabold">المخزن والكميات المتبقية</h3>
-            <span className="text-xs font-bold">يتحدث تلقائياً مع كل بيع أو مرتجع</span>
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          <div className="bg-[#1B3728] border-b border-white/10 text-[#E8F0EC] px-3.5 py-2.5 flex items-center justify-between">
+            <h3 className="text-xs sm:text-sm font-extrabold">المخزن والكميات المتبقية</h3>
+            <span className="text-[11px] font-bold text-[#9BB3A4]">يتحدث تلقائياً مع كل بيع أو مرتجع</span>
           </div>
-          <div className="divide-y divide-emerald-400/10">
+          <div className="divide-y divide-white/10">
             {filteredProducts.map((prod) => (
               <div
                 key={prod.id}
-                className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
               >
                 <div>
-                  <p className="font-extrabold text-sm text-[#ECFDF5]">{prod.name}</p>
-                  <p className="text-xs text-[#A7F3D0]/80">
+                  <p className="font-extrabold text-xs sm:text-sm text-[#E8F0EC]">{prod.name}</p>
+                  <p className="text-[11px] text-[#8CA697]">
                     {categoryMap.get(prod.categoryId) || 'عام'} · السعر:{' '}
-                    <span className="font-num font-bold text-[#4ADE80]">
+                    <span className="font-num font-bold text-[#6CC497]">
                       {formatMoney(prod.defaultPrice)}
                     </span>{' '}
                     ج.م
                   </p>
                 </div>
-                <div className="flex items-center justify-between sm:justify-end gap-3">
+                <div className="flex items-center justify-between sm:justify-end gap-2.5">
                   <div className="text-right">
-                    <span className="block text-[10px] text-[#A7F3D0]/70">المتبقي بالمخزن</span>
+                    <span className="block text-[10px] text-[#8CA697]">المتبقي بالمخزن</span>
                     <span
-                      className={`font-num text-base font-extrabold ${
-                        prod.stockQty <= 5 ? 'text-rose-400' : 'text-[#4ADE80]'
+                      className={`font-num text-sm font-extrabold ${
+                        prod.stockQty <= 5 ? 'text-rose-300' : 'text-[#6CC497]'
                       }`}
                     >
                       {prod.stockQty} {UNIT_SHORT_LABELS[prod.unit]}
@@ -406,14 +406,14 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                     <button
                       type="button"
                       onClick={() => handleQuickRestock(prod, 5)}
-                      className="glass-key min-h-[38px] rounded-xl px-3 text-xs font-num font-extrabold text-[#4ADE80]"
+                      className="glass-key min-h-[34px] rounded-lg px-2.5 text-xs font-num font-extrabold text-[#6CC497]"
                     >
                       +5
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickRestock(prod, 10)}
-                      className="glass-key min-h-[38px] rounded-xl px-3 text-xs font-num font-extrabold text-[#4ADE80]"
+                      className="glass-key min-h-[34px] rounded-lg px-2.5 text-xs font-num font-extrabold text-[#6CC497]"
                     >
                       +10
                     </button>
@@ -427,38 +427,38 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 
       {/* Returns View */}
       {subView === 'returns' && (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-extrabold text-[#ECFDF5]">المرتجعات</h3>
+            <h3 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">المرتجعات</h3>
             <button
               type="button"
               onClick={openNewReturnModal}
-              className="emerald-key min-h-[42px] inline-flex items-center gap-1.5 rounded-2xl px-4 text-xs font-extrabold"
+              className="white-key min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-3.5 w-3.5" />
               <span>تسجيل مرتجع</span>
             </button>
           </div>
 
           {returns.length === 0 ? (
-            <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#A7F3D0]/75">
+            <div className="glass-panel rounded-2xl p-6 text-center text-xs sm:text-sm text-[#8CA697]">
               لا توجد مرتجعات مسجلة حتى الآن.
             </div>
           ) : (
-            <div className="glass-panel divide-y divide-emerald-400/10 rounded-3xl overflow-hidden">
+            <div className="glass-panel divide-y divide-white/10 rounded-2xl overflow-hidden">
               {returns.map((ret) => (
-                <div key={ret.id} className="p-4 flex items-center justify-between gap-3">
+                <div key={ret.id} className="p-3 flex items-center justify-between gap-2.5">
                   <div>
-                    <p className="text-sm font-extrabold text-[#ECFDF5]">{ret.productName}</p>
-                    <p className="text-xs text-[#A7F3D0]/75">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#E8F0EC]">{ret.productName}</p>
+                    <p className="text-[11px] text-[#8CA697]">
                       {ret.customerName} · {formatDateTimeAr(ret.createdAt)} · {ret.reason}
                     </p>
                   </div>
                   <div className="text-left shrink-0">
-                    <p className="font-num text-sm font-extrabold text-rose-400">
+                    <p className="font-num text-xs sm:text-sm font-extrabold text-rose-300">
                       {formatMoney(ret.refundAmount)} ج.م
                     </p>
-                    <p className="font-num text-xs text-[#4ADE80] font-bold">
+                    <p className="font-num text-[11px] text-[#6CC497] font-bold">
                       +{ret.qty} {UNIT_SHORT_LABELS[ret.unit]} للمخزن
                     </p>
                   </div>
@@ -472,21 +472,21 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
       {/* Add Section Modal */}
       {showCatModal && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
           onClick={() => setShowCatModal(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 text-[#ECFDF5]"
+            className="glass-panel w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5 text-[#E8F0EC]"
           >
-            <div className="flex items-center justify-between border-b border-emerald-400/20 pb-3">
-              <h3 className="text-base font-extrabold text-[#4ADE80]">الأقسام</h3>
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <h3 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">الأقسام</h3>
               <button
                 type="button"
                 onClick={() => setShowCatModal(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
+                className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleAddCategory} className="flex items-center gap-2">
@@ -496,19 +496,19 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder="اسم القسم الجديد..."
-                className="flex-1 min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm font-semibold text-[#ECFDF5]"
+                className="flex-1 min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
               />
               <button
                 type="submit"
-                className="emerald-key min-h-[44px] rounded-xl px-4 text-xs font-extrabold"
+                className="white-key min-h-[40px] rounded-xl px-4 text-xs font-extrabold"
               >
                 إضافة
               </button>
             </form>
-            <div className="divide-y divide-emerald-400/10 max-h-56 overflow-y-auto">
+            <div className="divide-y divide-white/10 max-h-56 overflow-y-auto">
               {categories.map((cat) => (
-                <div key={cat.id} className="py-2.5 flex items-center justify-between">
-                  <span className="text-sm font-bold">{cat.name}</span>
+                <div key={cat.id} className="py-2 flex items-center justify-between">
+                  <span className="text-xs sm:text-sm font-bold">{cat.name}</span>
                   <button
                     type="button"
                     onClick={async () => {
@@ -529,47 +529,47 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
       {/* Manual Add / Edit Product Modal */}
       {showProductModal && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
           onClick={() => setShowProductModal(false)}
         >
           <form
             onSubmit={handleSaveProduct}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel flex max-h-[92vh] w-full sm:max-w-lg flex-col rounded-t-3xl sm:rounded-3xl text-[#ECFDF5] shadow-2xl"
+            className="glass-panel flex max-h-[92dvh] w-full sm:max-w-lg flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-emerald-400/20 bg-black/40 px-5 py-3.5 rounded-t-3xl">
-              <h3 className="text-base font-extrabold text-[#4ADE80]">
+            <div className="flex items-center justify-between border-b border-white/10 bg-black/35 px-4 py-3 rounded-t-3xl">
+              <h3 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">
                 {editingProduct ? `تعديل: ${editingProduct.name}` : 'إضافة منتج جديد يدوياً'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowProductModal(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
+                className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-3.5">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
               <div>
-                <label className="block text-xs font-bold mb-1">اسم المنتج *</label>
+                <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">اسم المنتج *</label>
                 <input
                   required
                   type="text"
                   value={prodName}
                   onChange={(e) => setProdName(e.target.value)}
                   placeholder="مثال: صفيحة جبنة بيضاء 2 كجم"
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm font-bold text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">القسم *</label>
+                  <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">القسم *</label>
                   <select
                     value={prodCatId}
                     onChange={(e) => setProdCatId(e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-[#050D09] px-3 text-sm font-bold text-[#ECFDF5]"
+                    className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -579,11 +579,11 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">وحدة البيع *</label>
+                  <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">وحدة البيع *</label>
                   <select
                     value={prodUnit}
                     onChange={(e) => setProdUnit(e.target.value as UnitType)}
-                    className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-[#050D09] px-3 text-sm font-bold text-[#ECFDF5]"
+                    className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                   >
                     <option value="piece">قطعة</option>
                     <option value="weight">كجم (وزن)</option>
@@ -591,34 +591,34 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">السعر الافتراضي (ج.م) *</label>
+                  <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">السعر الافتراضي (ج.م) *</label>
                   <input
                     required
                     type="text"
                     inputMode="decimal"
                     value={prodPrice}
                     onChange={(e) => setProdPrice(normalizeNumericInput(e.target.value).replace(/[^0-9.]/g, ''))}
-                    className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 font-num text-sm font-extrabold text-[#4ADE80]"
+                    className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 font-num text-sm font-extrabold text-[#6CC497] outline-none focus:border-[#6CC497]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">الكمية المتوفرة بالمخزن</label>
+                  <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">الكمية المتوفرة بالمخزن</label>
                   <input
                     type="text"
                     inputMode="decimal"
                     value={prodStock}
                     onChange={(e) => setProdStock(normalizeNumericInput(e.target.value).replace(/[^0-9.]/g, ''))}
-                    className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 font-num text-sm font-extrabold text-[#ECFDF5]"
+                    className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 font-num text-sm font-extrabold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-emerald-400/20 bg-black/40 p-4">
+            <div className="border-t border-white/10 bg-black/35 p-3.5 pb-[calc(0.9rem+env(safe-area-inset-bottom,0px))]">
               <button
                 type="submit"
                 disabled={savingProd}
-                className="emerald-key w-full min-h-[48px] rounded-2xl text-sm font-extrabold"
+                className="white-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold"
               >
                 {savingProd ? 'جاري الحفظ...' : 'حفظ المنتج'}
               </button>
@@ -630,27 +630,27 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
       {/* Record Return Modal */}
       {showReturnModal && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
           onClick={() => setShowReturnModal(false)}
         >
           <form
             onSubmit={handleSaveReturn}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 text-[#ECFDF5]"
+            className="glass-panel w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5 text-[#E8F0EC]"
           >
-            <div className="flex items-center justify-between border-b border-emerald-400/20 pb-3">
-              <h3 className="text-base font-extrabold text-[#4ADE80]">تسجيل مرتجع للمخزن</h3>
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <h3 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">تسجيل مرتجع للمخزن</h3>
               <button
                 type="button"
                 onClick={() => setShowReturnModal(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
+                className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div>
-                <label className="block text-xs font-bold mb-1">المنتج *</label>
+                <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">المنتج *</label>
                 <select
                   value={retProductId}
                   onChange={(e) => {
@@ -659,7 +659,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                     const p = products.find((x) => x.id === id);
                     if (p) setRetPrice(String(p.defaultPrice));
                   }}
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-[#050D09] px-3 text-sm font-bold text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -669,13 +669,13 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                   العميل (اختياري — لخصم القيمة من حسابه)
                 </label>
                 <select
                   value={retCustomerId}
                   onChange={(e) => setRetCustomerId(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-[#050D09] px-3 text-sm font-bold text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none"
                 >
                   <option value="">مرتجع مباشر للمخزن</option>
                   {customers.map((c) => (
@@ -685,9 +685,9 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                   ))}
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-bold mb-1">الكمية المرتجعة</label>
+                  <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">الكمية المرتجعة</label>
                   <input
                     required
                     type="number"
@@ -695,11 +695,11 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                     step="0.05"
                     value={retQty}
                     onChange={(e) => setRetQty(e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 font-num text-sm font-extrabold text-[#ECFDF5]"
+                    className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 font-num text-sm font-extrabold text-[#E8F0EC]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">سعر الوحدة (ج.م)</label>
+                  <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">سعر الوحدة (ج.م)</label>
                   <input
                     required
                     type="number"
@@ -707,24 +707,24 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                     step="0.5"
                     value={retPrice}
                     onChange={(e) => setRetPrice(e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 font-num text-sm font-extrabold text-[#4ADE80]"
+                    className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 font-num text-sm font-extrabold text-[#6CC497]"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">سبب المرتجع</label>
+                <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">سبب المرتجع</label>
                 <input
                   type="text"
                   value={retReason}
                   onChange={(e) => setRetReason(e.target.value)}
                   placeholder="مثال: رجع كوز لانشون أو صفيحة جبنة"
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm text-[#E8F0EC]"
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="emerald-key w-full min-h-[48px] rounded-2xl text-sm font-extrabold"
+              className="white-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold"
             >
               تأكيد المرتجع وإرجاعه للمخزن
             </button>

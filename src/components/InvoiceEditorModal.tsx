@@ -205,23 +205,23 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="glass-panel flex max-h-[94vh] w-full sm:max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl text-[#ECFDF5] shadow-2xl"
+        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Branded Trade Name Invoice Header */}
-        <div className="flex items-center justify-between border-b border-emerald-400/20 bg-black/40 px-5 py-4 rounded-t-3xl sm:rounded-t-3xl">
+        <div className="shrink-0 flex items-center justify-between border-b border-white/10 bg-[#121E17] px-4 py-3 rounded-t-3xl">
           <div>
-            <p className="text-xs font-extrabold text-[#4ADE80]">{tradeName}</p>
-            <h2 className="text-lg font-extrabold text-[#ECFDF5]">
+            <p className="text-[11px] font-bold text-[#8AB89E]">{tradeName}</p>
+            <h2 className="text-sm sm:text-base font-extrabold text-white">
               {mode === 'edit'
                 ? `تعديل أو مرتجع فاتورة #${initialInvoice.invoiceNumber}`
                 : `فاتورة رقم #${initialInvoice.invoiceNumber}`}
             </h2>
-            <p className="text-[11px] text-[#A7F3D0]/80">
+            <p className="text-[10px] text-[#8EA698]">
               {formatDateTimeAr(initialInvoice.createdAt)} · {items.length} أصناف
             </p>
           </div>
@@ -230,7 +230,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
               <button
                 type="button"
                 onClick={() => setMode('edit')}
-                className="emerald-key min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-extrabold"
+                className="white-key min-h-[34px] rounded-xl px-3 py-1 text-xs font-extrabold"
               >
                 تعديل / إرجاع
               </button>
@@ -238,7 +238,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
               aria-label="إغلاق"
             >
               <X className="h-5 w-5" />
@@ -247,17 +247,17 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-400/20 bg-black/35 p-3.5">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-black/25 p-3">
             <div className="flex-1">
-              <span className="text-[11px] font-semibold text-[#A7F3D0]/80">العميل</span>
+              <span className="text-[10px] font-semibold text-[#8EA698]">العميل</span>
               {isReadOnly ? (
-                <p className="text-base font-extrabold">{customerName}</p>
+                <p className="text-sm font-extrabold">{customerName}</p>
               ) : (
                 <select
                   value={customerId || ''}
                   onChange={(e) => handleCustomerChange(e.target.value)}
-                  className="mt-1 block w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-sm font-bold text-[#ECFDF5]"
+                  className="mt-1 block w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 text-xs sm:text-sm font-bold text-white"
                 >
                   <option value="">عميل نقدي مباشر</option>
                   {customers.map((c) => (
@@ -269,14 +269,14 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
               )}
             </div>
             <div className="text-left sm:text-end">
-              <span className="text-[11px] font-semibold text-[#A7F3D0]/80">حالة الفاتورة</span>
+              <span className="text-[10px] font-semibold text-[#8EA698]">حالة الفاتورة</span>
               <p
-                className={`text-sm font-extrabold ${
+                className={`text-xs sm:text-sm font-extrabold ${
                   totals.status === 'paid'
-                    ? 'text-[#4ADE80]'
+                    ? 'text-[#6CC497]'
                     : totals.status === 'partial'
                       ? 'text-amber-300'
-                      : 'text-rose-400'
+                      : 'text-rose-300'
                 }`}
               >
                 {totals.status === 'paid'
@@ -288,47 +288,47 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold">أصناف الفاتورة ({items.length})</h3>
+              <h3 className="text-xs sm:text-sm font-extrabold">أصناف الفاتورة ({items.length})</h3>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => setShowAddProduct((v) => !v)}
-                  className="emerald-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-3 py-1 text-xs font-extrabold"
+                  className="white-key min-h-[34px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-extrabold"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-3.5 w-3.5" />
                   <span>إضافة صنف</span>
                 </button>
               )}
             </div>
 
             {mode === 'edit' && (
-              <div className="rounded-xl border border-[#4ADE80]/30 bg-[#22C55E]/10 px-3 py-2 text-xs text-[#86EFAC] flex items-center gap-2">
-                <RotateCcw className="h-4 w-4 shrink-0" />
+              <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] text-[#B6C9BD] flex items-center gap-2">
+                <RotateCcw className="h-3.5 w-3.5 shrink-0 text-[#6CC497]" />
                 <span>
-                  يمكنك حذف أي صنف أو تقليل كميته لإرجاعه للمخزن وتعديله في حساب العميل فوراً.
+                  يمكنك حذف أي صنف أو تعديل كميته وسعره لتحديث المخزن وحساب العميل فوراً.
                 </span>
               </div>
             )}
 
             {showAddProduct && !isReadOnly && (
-              <div className="rounded-2xl border border-emerald-400/25 bg-black/40 p-3 space-y-2.5">
+              <div className="rounded-2xl border border-white/15 bg-black/30 p-3 space-y-2">
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Search className="h-4 w-4 absolute right-3 top-3 text-[#86EFAC]" />
+                    <Search className="h-3.5 w-3.5 absolute right-3 top-3 text-[#8EA698]" />
                     <input
                       type="text"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder="ابحث باسم المنتج..."
-                      className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] pr-9 pl-3 text-sm text-[#ECFDF5]"
+                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] pr-8 pl-3 text-xs text-white"
                     />
                   </div>
                   <select
                     value={selectedCatId}
                     onChange={(e) => setSelectedCatId(e.target.value)}
-                    className="min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-2.5 text-xs font-bold text-[#ECFDF5]"
+                    className="min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-2.5 text-xs font-bold text-white"
                   >
                     <option value="all">كل الأقسام</option>
                     {categories.map((c) => (
@@ -338,16 +338,16 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                     ))}
                   </select>
                 </div>
-                <div className="max-h-44 overflow-y-auto divide-y divide-emerald-400/10">
+                <div className="max-h-40 overflow-y-auto divide-y divide-white/10">
                   {filteredAddProducts.map((p) => (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => addProductToInvoice(p)}
-                      className="w-full flex items-center justify-between py-2.5 px-2 text-right hover:bg-white/5 rounded-xl"
+                      className="w-full flex items-center justify-between py-2 px-2 text-right hover:bg-white/5 rounded-xl"
                     >
-                      <span className="text-sm font-bold">{p.name}</span>
-                      <span className="font-num text-xs font-bold text-[#4ADE80]">
+                      <span className="text-xs font-bold">{p.name}</span>
+                      <span className="font-num text-[11px] font-bold text-[#6CC497]">
                         {formatMoney(p.defaultPrice)} ج.م / {UNIT_SHORT_LABELS[p.unit]}
                       </span>
                     </button>
@@ -357,17 +357,17 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
             )}
 
             {items.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-emerald-400/25 p-6 text-center text-sm text-[#A7F3D0]/70">
+              <div className="rounded-xl border border-dashed border-white/15 p-5 text-center text-xs text-[#8EA698]">
                 لا توجد أصناف في الفاتورة حالياً.
               </div>
             ) : (
-              <div className="divide-y divide-emerald-400/10 rounded-2xl border border-emerald-400/20 bg-black/35">
+              <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/25">
                 {items.map((item) => (
-                  <div key={item.id} className="p-3.5 space-y-2.5">
+                  <div key={item.id} className="p-3 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-extrabold text-sm">{item.productName}</p>
-                        <p className="text-xs text-[#A7F3D0]/75">
+                        <p className="font-bold text-xs sm:text-sm text-white">{item.productName}</p>
+                        <p className="text-[11px] text-[#8EA698]">
                           {item.unit === 'weight' ? (
                             <span>{formatWeightAr(item.qty)}</span>
                           ) : (
@@ -378,15 +378,15 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                           × <span className="font-num">{formatMoney(item.finalPrice)}</span> ج.م
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-num text-base font-extrabold text-[#4ADE80]">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-num text-xs sm:text-sm font-extrabold text-[#6CC497]">
                           {formatMoney(item.lineTotal)} ج.م
                         </span>
                         {!isReadOnly && (
                           <button
                             type="button"
                             onClick={() => removeItem(item.id)}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg text-rose-400 hover:bg-rose-950/50"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg text-rose-300 hover:bg-rose-950/50"
                             aria-label="حذف الصنف"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -396,10 +396,10 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                     </div>
 
                     {!isReadOnly && (
-                      <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <div className="grid grid-cols-2 gap-2 pt-0.5">
                         {item.unit === 'weight' ? (
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#A7F3D0]/80 mb-1">
+                            <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
                               الوزن (كيلو.جرام)
                             </label>
                             <input
@@ -421,19 +421,19 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                                   updateItemQty(item.id, parsed);
                                 }
                               }}
-                              className="w-full h-9 rounded-xl border border-emerald-400/25 bg-[#050D09] px-2 text-center font-num text-sm font-bold text-[#ECFDF5] outline-none focus:border-[#4ADE80]"
+                              className="w-full h-9 rounded-xl border border-white/15 bg-[#0A110D] px-2 text-center font-num text-xs font-bold text-white outline-none focus:border-white/40"
                             />
                           </div>
                         ) : (
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#A7F3D0]/80 mb-1">
+                            <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
                               الكمية ({UNIT_SHORT_LABELS[item.unit]})
                             </label>
-                            <div className="flex items-center rounded-xl border border-emerald-400/25 bg-[#050D09]">
+                            <div className="flex items-center rounded-xl border border-white/15 bg-[#0A110D]">
                               <button
                                 type="button"
                                 onClick={() => updateItemQty(item.id, Math.max(1, item.qty - 1))}
-                                className="h-9 w-9 flex items-center justify-center hover:bg-white/10"
+                                className="h-9 w-8 flex items-center justify-center hover:bg-white/10"
                               >
                                 <Minus className="h-3.5 w-3.5" />
                               </button>
@@ -447,12 +447,12 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                                     parseFloat(normalizeNumericInput(e.target.value)) || 0
                                   )
                                 }
-                                className="w-full bg-transparent text-center font-num text-sm font-bold outline-none"
+                                className="w-full bg-transparent text-center font-num text-xs font-bold outline-none"
                               />
                               <button
                                 type="button"
                                 onClick={() => updateItemQty(item.id, item.qty + 1)}
-                                className="h-9 w-9 flex items-center justify-center hover:bg-white/10"
+                                className="h-9 w-8 flex items-center justify-center hover:bg-white/10"
                               >
                                 <Plus className="h-3.5 w-3.5" />
                               </button>
@@ -461,7 +461,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                         )}
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#A7F3D0]/80 mb-1">
+                          <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
                             سعر الصنف (ج.م)
                           </label>
                           <input
@@ -470,7 +470,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                             step="0.5"
                             value={item.finalPrice}
                             onChange={(e) => updateItemFinalPrice(item.id, Number(e.target.value) || 0)}
-                            className="w-full h-9 rounded-xl border border-emerald-400/30 bg-[#050D09] px-2 text-center font-num text-sm font-bold text-[#4ADE80]"
+                            className="w-full h-9 rounded-xl border border-white/15 bg-[#0A110D] px-2 text-center font-num text-xs font-bold text-[#6CC497]"
                           />
                         </div>
                       </div>
@@ -481,43 +481,45 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
             )}
           </div>
 
-          {/* Totals + Invoice-Level Discount + Old/New Balance */}
-          <div className="rounded-3xl bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-[#04130B] p-4 space-y-3 shadow-xl">
+          {/* Totals + Invoice-Level Discount + Old/New Balance (Calm Matte Olive Card) */}
+          <div className="rounded-2xl emerald-key p-3.5 space-y-2.5">
             {!isReadOnly && (
               <div className="flex items-center justify-between gap-3">
-                <label className="text-xs font-extrabold">خصم إضافي على إجمالي الفاتورة (ج.م):</label>
+                <label className="text-[11px] font-bold text-[#DCECE3]">
+                  خصم إضافي على الفاتورة (ج.م):
+                </label>
                 <input
                   type="number"
                   min="0"
                   step="1"
                   value={invoiceDiscountInput}
                   onChange={(e) => setInvoiceDiscountInput(e.target.value)}
-                  className="w-28 h-9 rounded-xl bg-[#04130B] text-center font-num text-sm font-extrabold text-[#4ADE80]"
+                  className="w-24 h-8 rounded-xl bg-[#0A110D] border border-white/15 text-center font-num text-xs font-bold text-white"
                 />
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-black/15 pt-2 text-lg font-extrabold">
+            <div className="flex items-center justify-between border-t border-white/15 pt-2 text-sm sm:text-base font-extrabold">
               <span>صافي الفاتورة ({tradeName})</span>
               <span className="font-num">{formatMoney(totals.totalAmount)} ج.م</span>
             </div>
 
             {!isReadOnly ? (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-sm font-extrabold">المدفوع الآن (ج.م):</label>
+                  <label className="text-xs font-bold">المدفوع الآن (ج.م):</label>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setPaidAmountInput(String(totals.totalAmount))}
-                      className="min-h-[34px] rounded-xl bg-[#04130B] px-2.5 text-xs font-bold text-[#4ADE80]"
+                      className="min-h-[30px] rounded-lg bg-white text-[#0B1610] px-2.5 text-[11px] font-extrabold"
                     >
                       كامل المبلغ
                     </button>
                     <button
                       type="button"
                       onClick={() => setPaidAmountInput('0')}
-                      className="min-h-[34px] rounded-xl border border-[#04130B] px-2.5 text-xs font-extrabold"
+                      className="min-h-[30px] rounded-lg border border-white/30 px-2.5 text-[11px] font-bold text-white"
                     >
                       آجل بالكامل
                     </button>
@@ -530,25 +532,25 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                   step="1"
                   value={paidAmountInput}
                   onChange={(e) => setPaidAmountInput(e.target.value)}
-                  className="w-full min-h-[48px] rounded-2xl bg-[#04130B] px-3 text-center font-num text-xl font-extrabold text-[#4ADE80]"
+                  className="w-full min-h-[42px] rounded-xl bg-[#0A110D] border border-white/20 px-3 text-center font-num text-base font-extrabold text-white"
                 />
 
-                <div className="rounded-2xl bg-black/15 p-3 space-y-1.5 text-xs font-bold">
+                <div className="rounded-xl bg-black/25 p-2.5 space-y-1 text-[11px] font-semibold">
                   <div className="flex items-center justify-between">
-                    <span>المتبقي من الفاتورة الحالية (الجديد):</span>
-                    <span className="font-num text-sm font-extrabold">
+                    <span>المتبقي من الفاتورة الحالية:</span>
+                    <span className="font-num text-xs font-extrabold">
                       {formatMoney(totals.remainingAmount)} ج.م
                     </span>
                   </div>
                   {customerId && (
                     <>
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between text-[#CBE4D6]">
                         <span>الحساب القديم على العميل:</span>
                         <span className="font-num">{formatMoney(customerPreviousBalance)} ج.م</span>
                       </div>
-                      <div className="flex items-center justify-between border-t border-black/15 pt-1.5 text-sm font-extrabold">
+                      <div className="flex items-center justify-between border-t border-white/15 pt-1 text-xs font-extrabold">
                         <span>إجمالي اللي عليه بعد الفاتورة:</span>
-                        <span className="font-num text-base">{formatMoney(totalAfterInvoice)} ج.م</span>
+                        <span className="font-num text-sm">{formatMoney(totalAfterInvoice)} ج.م</span>
                       </div>
                     </>
                   )}
@@ -559,11 +561,11 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="ملاحظات على الفاتورة (اختياري)..."
-                  className="w-full min-h-[42px] rounded-xl bg-white/85 px-3 text-sm font-semibold text-[#04130B] placeholder:text-[#064E3B]/70"
+                  className="w-full min-h-[38px] rounded-xl bg-[#0A110D]/75 border border-white/15 px-3 text-xs text-white placeholder:text-white/45"
                 />
               </div>
             ) : (
-              <div className="border-t border-black/15 pt-2 space-y-1 text-sm font-bold">
+              <div className="border-t border-white/15 pt-2 space-y-1 text-xs font-bold">
                 <div className="flex items-center justify-between">
                   <span>المدفوع</span>
                   <span className="font-num">{formatMoney(totals.paidAmount)} ج.م</span>
@@ -578,14 +580,14 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
         </div>
 
         {!isReadOnly && (
-          <div className="border-t border-emerald-400/20 bg-black/40 p-4">
+          <div className="shrink-0 border-t border-white/10 bg-[#121E17] p-3.5 pb-[calc(0.9rem+env(safe-area-inset-bottom,0px))]">
             <button
               type="button"
               disabled={saving || (mode === 'checkout' && items.length === 0)}
               onClick={handleSubmit}
-              className="emerald-key w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-extrabold disabled:opacity-40"
+              className="white-key w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold disabled:opacity-40"
             >
-              <Check className="h-5 w-5" />
+              <Check className="h-4 w-4" />
               <span>
                 {saving
                   ? 'جاري الحفظ...'

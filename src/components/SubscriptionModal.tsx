@@ -153,37 +153,37 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-panel flex max-h-[93vh] w-full sm:max-w-lg flex-col rounded-t-3xl sm:rounded-3xl text-[#ECFDF5] shadow-2xl"
+        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-lg flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-emerald-400/20 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
           <div className="flex items-center gap-2">
-            <Crown className="h-5 w-5 text-[#FACC15]" />
+            <Crown className="h-5 w-5 text-[#EAB308]" />
             <div>
-              <h2 className="text-lg font-extrabold text-[#FACC15]">اشتراك Cash Dash</h2>
-              <p className="text-[11px] text-[#A7F3D0]/80">خصم خاص لفترة محدودة — بدون تسجيل معقد</p>
+              <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">اشتراك Cash Dash</h2>
+              <p className="text-[11px] text-[#8CA697]">خصم خاص لفترة محدودة — بدون تسجيل معقد</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/10"
+            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5">
           {feedback && (
             <div
-              className={`rounded-2xl border p-3 text-xs font-bold leading-relaxed ${
+              className={`rounded-xl border p-2.5 text-xs font-bold leading-relaxed ${
                 feedback.type === 'ok'
-                  ? 'border-[#4ADE80]/50 bg-[#22C55E]/15 text-[#86EFAC]'
-                  : 'border-rose-400/50 bg-rose-950/40 text-rose-200'
+                  ? 'border-[#6CC497]/40 bg-[#255C40]/25 text-[#B6C9BD]'
+                  : 'border-rose-400/40 bg-rose-950/35 text-rose-200'
               }`}
             >
               {feedback.text}
@@ -191,57 +191,57 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           )}
 
           {/* Current Subscription Live Status */}
-          <div className="rounded-2xl border border-[#FACC15]/35 bg-black/40 p-4 space-y-2">
+          <div className="rounded-2xl border border-white/15 bg-black/30 p-3 space-y-1.5">
             {sub?.status === 'active' ? (
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="h-5 w-5 text-[#4ADE80] shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <p className="text-sm font-extrabold text-[#4ADE80]">
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#6CC497] shrink-0 mt-0.5" />
+                <div className="text-xs space-y-0.5">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#6CC497]">
                     اشتراكك مفعّل ({SUBSCRIPTION_PLANS[sub.planType]?.title})
                   </p>
-                  <p className="text-[#D1FAE5]">
+                  <p className="text-[#B6C9BD]">
                     تاريخ الدفع/التفعيل: <strong className="font-num">{sub.startDate}</strong>
                   </p>
-                  <p className="text-[#D1FAE5]">
-                    تاريخ الانتهاء: <strong className="font-num text-[#FACC15]">{sub.endDate}</strong>
+                  <p className="text-[#B6C9BD]">
+                    تاريخ الانتهاء: <strong className="font-num text-[#EAB308]">{sub.endDate}</strong>
                   </p>
-                  {sub.adminNote && <p className="text-[#A7F3D0]/80">{sub.adminNote}</p>}
+                  {sub.adminNote && <p className="text-[#8CA697]">{sub.adminNote}</p>}
                 </div>
               </div>
             ) : sub?.status === 'canceled' ? (
-              <div className="flex items-start gap-2.5">
-                <XCircle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <p className="text-sm font-extrabold text-amber-300">تم إلغاء الاشتراك</p>
+              <div className="flex items-start gap-2">
+                <XCircle className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
+                <div className="text-xs space-y-0.5">
+                  <p className="text-xs sm:text-sm font-extrabold text-amber-300">تم إلغاء الاشتراك</p>
                   <p className="text-amber-100/80">{sub.adminNote || 'يمكنك الاشتراك أو التجديد في أي وقت.'}</p>
                 </div>
               </div>
             ) : sub?.status === 'rejected' ? (
-              <div className="flex items-start gap-2.5">
-                <XCircle className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <p className="text-sm font-extrabold text-rose-300">تم رفض الإيصال السابق</p>
+              <div className="flex items-start gap-2">
+                <XCircle className="h-4 w-4 text-rose-300 shrink-0 mt-0.5" />
+                <div className="text-xs space-y-0.5">
+                  <p className="text-xs sm:text-sm font-extrabold text-rose-300">تم رفض الإيصال السابق</p>
                   <p className="text-rose-200/85">{sub.adminNote}</p>
                 </div>
               </div>
             ) : pendingLocal ? (
-              <div className="flex items-start gap-2.5">
-                <Clock className="h-5 w-5 text-[#FACC15] shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <p className="text-sm font-extrabold text-[#FACC15]">طلبك قيد المراجعة الآن</p>
-                  <p className="text-[#A7F3D0]/85">
+              <div className="flex items-start gap-2">
+                <Clock className="h-4 w-4 text-[#EAB308] shrink-0 mt-0.5" />
+                <div className="text-xs space-y-0.5">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#EAB308]">طلبك قيد المراجعة الآن</p>
+                  <p className="text-[#9BB3A4]">
                     تم إرسال صورة الدفع بتاريخ <span className="font-num">{pendingLocal.submittedAt}</span> وجاري المراجعة.
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="flex items-start gap-2.5">
-                <CalendarCheck className="h-5 w-5 text-[#FACC15] shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <p className="text-sm font-extrabold text-[#ECFDF5]">
+              <div className="flex items-start gap-2">
+                <CalendarCheck className="h-4 w-4 text-[#EAB308] shrink-0 mt-0.5" />
+                <div className="text-xs space-y-0.5">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#E8F0EC]">
                     اختر الباقة وحوّل على إنستا باي أو فودافون كاش
                   </p>
-                  <p className="text-[#A7F3D0]/80">
+                  <p className="text-[11px] text-[#8CA697]">
                     بعد التحويل اكتب اسمك ورقم هاتفك وارفع صورة الإيصال ليصلك إشعار التفعيل فوراً.
                   </p>
                 </div>
@@ -249,8 +249,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
             )}
           </div>
 
-          {/* 2 Tabs: Semi-Annual (300 EGP) & Annual (600 EGP) with Limited-Time Promo */}
-          <div className="grid grid-cols-2 gap-2.5">
+          {/* 2 Plans */}
+          <div className="grid grid-cols-2 gap-2">
             {(['semi_annual', 'annual'] as SubscriptionPlanType[]).map((key) => {
               const plan = SUBSCRIPTION_PLANS[key];
               const active = selectedPlan === key;
@@ -259,18 +259,18 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   key={key}
                   type="button"
                   onClick={() => setSelectedPlan(key)}
-                  className={`relative rounded-2xl p-3.5 text-right transition border-2 ${
+                  className={`relative rounded-2xl p-3 text-right transition border ${
                     active
-                      ? 'border-[#FACC15] bg-[#FACC15]/15 shadow-[0_0_20px_rgba(250,204,21,0.18)]'
-                      : 'border-emerald-400/20 bg-black/35 hover:border-emerald-400/40'
+                      ? 'border-[#EAB308]/80 bg-[#EAB308]/10'
+                      : 'border-white/15 bg-black/30 hover:border-white/25'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-[#22C55E] px-2 py-0.5 text-[10px] font-extrabold text-[#04130B] mb-1.5">
-                    <Sparkles className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#255C40] px-1.5 py-0.5 text-[10px] font-extrabold text-white mb-1">
+                    <Sparkles className="h-2.5 w-2.5" />
                     <span>{plan.promoTag}</span>
                   </span>
-                  <p className="text-xs font-extrabold text-[#ECFDF5]">{plan.title}</p>
-                  <p className="font-num text-xl font-extrabold text-[#FACC15] mt-1">
+                  <p className="text-xs font-extrabold text-[#E8F0EC]">{plan.title}</p>
+                  <p className="font-num text-base sm:text-lg font-extrabold text-[#EAB308] mt-0.5">
                     {plan.badge}
                   </p>
                 </button>
@@ -279,57 +279,57 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           </div>
 
           {/* Payment Accounts (InstaPay + Vodafone Cash) */}
-          <div className="rounded-2xl border border-emerald-400/25 bg-black/45 p-3.5 space-y-2.5">
-            <p className="text-xs font-extrabold text-[#4ADE80]">
+          <div className="rounded-2xl border border-white/10 bg-black/30 p-3 space-y-2">
+            <p className="text-xs font-extrabold text-[#6CC497]">
               حسابات الدفع المعتمدة ({activePlan.badge}):
             </p>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-400/20 bg-black/40 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0C1510] px-3 py-2">
               <div>
-                <span className="block text-[11px] font-bold text-[#A7F3D0]">حساب إنستا باي (InstaPay)</span>
-                <span className="font-num text-base font-extrabold text-[#FACC15]" dir="ltr">
+                <span className="block text-[10px] font-bold text-[#8CA697]">حساب إنستا باي (InstaPay)</span>
+                <span className="font-num text-sm font-extrabold text-[#EAB308]" dir="ltr">
                   {paymentConfig.instapayNumber}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopyNumber('instapay', paymentConfig.instapayNumber)}
-                className="glass-key min-h-[34px] rounded-xl px-3 text-[11px] font-extrabold text-[#ECFDF5] inline-flex items-center gap-1"
+                className="glass-key min-h-[32px] rounded-lg px-2.5 text-[11px] font-extrabold text-[#E8F0EC] inline-flex items-center gap-1"
               >
                 {copiedKey === 'instapay' ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#4ADE80]" />
+                    <Check className="h-3 w-3 text-[#6CC497]" />
                     <span>تم النسخ</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-[#FACC15]" />
+                    <Copy className="h-3 w-3 text-[#EAB308]" />
                     <span>نسخ</span>
                   </>
                 )}
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-400/20 bg-black/40 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0C1510] px-3 py-2">
               <div>
-                <span className="block text-[11px] font-bold text-[#A7F3D0]">حساب فودافون كاش (Vodafone Cash)</span>
-                <span className="font-num text-base font-extrabold text-[#FACC15]" dir="ltr">
+                <span className="block text-[10px] font-bold text-[#8CA697]">حساب فودافون كاش (Vodafone Cash)</span>
+                <span className="font-num text-sm font-extrabold text-[#EAB308]" dir="ltr">
                   {paymentConfig.vodafoneCashNumber}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopyNumber('voda', paymentConfig.vodafoneCashNumber)}
-                className="glass-key min-h-[34px] rounded-xl px-3 text-[11px] font-extrabold text-[#ECFDF5] inline-flex items-center gap-1"
+                className="glass-key min-h-[32px] rounded-lg px-2.5 text-[11px] font-extrabold text-[#E8F0EC] inline-flex items-center gap-1"
               >
                 {copiedKey === 'voda' ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#4ADE80]" />
+                    <Check className="h-3 w-3 text-[#6CC497]" />
                     <span>تم النسخ</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-[#FACC15]" />
+                    <Copy className="h-3 w-3 text-[#EAB308]" />
                     <span>نسخ</span>
                   </>
                 )}
@@ -337,11 +337,11 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
             </div>
           </div>
 
-          {/* Receipt Submission Form (No Google Sign-In) */}
-          <form onSubmit={handleSubmitRequest} className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {/* Receipt Submission Form */}
+          <form onSubmit={handleSubmitRequest} className="space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-bold text-[#D1FAE5] mb-1">
+                <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                   اسمك أو اسم المحل *
                 </label>
                 <input
@@ -350,16 +350,16 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   value={merchantName}
                   onChange={(e) => setMerchantName(e.target.value)}
                   placeholder="مثال: سوبر ماركت البركة"
-                  className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm font-bold text-[#ECFDF5]"
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#D1FAE5] mb-1">
+                <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                   رقم هاتفك *
                 </label>
                 <div className="relative">
-                  <Smartphone className="h-4 w-4 absolute right-3 top-3.5 text-[#86EFAC]" />
+                  <Smartphone className="h-4 w-4 absolute right-3 top-3 text-[#8CA697]" />
                   <input
                     required
                     type="tel"
@@ -367,18 +367,18 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="01xxxxxxxxx"
-                    className="w-full min-h-[44px] rounded-xl border border-emerald-400/30 bg-black/40 pr-9 pl-3 font-num text-sm font-bold text-[#ECFDF5]"
+                    className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] pr-9 pl-3 font-num text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                   />
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#D1FAE5] mb-1.5">
+              <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                 رفع صورة إيصال الدفع (لقطة شاشة من فودافون كاش أو إنستا باي) *
               </label>
-              <label className="glass-key min-h-[52px] rounded-2xl px-4 py-3 flex items-center justify-center gap-2 cursor-pointer text-xs font-extrabold text-[#FACC15]">
-                <ImagePlus className="h-5 w-5" />
+              <label className="glass-key min-h-[46px] rounded-xl px-4 py-2.5 flex items-center justify-center gap-2 cursor-pointer text-xs font-extrabold text-[#EAB308]">
+                <ImagePlus className="h-4 w-4" />
                 <span>{receiptDataUrl ? 'تغيير صورة الإيصال' : 'اختيار صورة الإيصال من الهاتف'}</span>
                 <input
                   type="file"
@@ -389,19 +389,19 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
               </label>
 
               {receiptDataUrl && (
-                <div className="relative mt-2.5 rounded-2xl overflow-hidden border border-[#FACC15]/40 bg-black/50 p-2">
+                <div className="relative mt-2 rounded-xl overflow-hidden border border-[#EAB308]/35 bg-black/50 p-2">
                   <button
                     type="button"
                     onClick={() => setReceiptDataUrl('')}
-                    className="absolute top-3 left-3 rounded-full bg-black/80 text-white p-1.5 hover:bg-rose-600"
+                    className="absolute top-2.5 left-2.5 rounded-full bg-black/80 text-white p-1 hover:bg-rose-600"
                     aria-label="إزالة الصورة"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                   <img
                     src={receiptDataUrl}
                     alt="صورة إيصال الدفع"
-                    className="max-h-48 w-full object-contain rounded-xl"
+                    className="max-h-44 w-full object-contain rounded-lg"
                   />
                 </div>
               )}
@@ -410,7 +410,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="emerald-key w-full min-h-[48px] rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-50"
+              className="white-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
               <span>
@@ -422,17 +422,17 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           </form>
 
           {/* Notification Permission Button */}
-          <div className="pt-1 space-y-2">
+          <div className="pt-0.5 space-y-1.5">
             <button
               type="button"
               onClick={handleEnablePush}
-              className="glass-key w-full min-h-[42px] rounded-2xl px-4 text-xs font-extrabold text-[#86EFAC] flex items-center justify-center gap-2"
+              className="glass-key w-full min-h-[38px] rounded-xl px-4 text-xs font-extrabold text-[#B6C9BD] flex items-center justify-center gap-2"
             >
-              <Bell className="h-4 w-4 text-[#FACC15]" />
+              <Bell className="h-3.5 w-3.5 text-[#EAB308]" />
               <span>تفعيل إشعارات الموبايل ليصلك تنبيه التفعيل فوراً</span>
             </button>
             {pushStatusMsg && (
-              <p className="text-[11px] text-center text-[#A7F3D0]/85">{pushStatusMsg}</p>
+              <p className="text-[11px] text-center text-[#8CA697]">{pushStatusMsg}</p>
             )}
           </div>
         </div>

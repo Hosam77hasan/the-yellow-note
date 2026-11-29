@@ -291,31 +291,31 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-panel flex max-h-[94vh] w-full sm:max-w-3xl flex-col rounded-t-3xl sm:rounded-3xl text-[#ECFDF5] shadow-2xl"
+        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-3xl flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-emerald-400/20 bg-black/45 px-5 py-4 rounded-t-3xl">
+        <div className="flex items-center justify-between border-b border-white/10 bg-black/35 px-4 py-3 rounded-t-3xl">
           <div className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-[#FACC15]" />
+            <Shield className="h-5 w-5 text-[#EAB308]" />
             <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[#FACC15]">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">
                 لوحة إدارة الاشتراكات
               </h2>
-              <p className="text-[11px] text-[#A7F3D0]/80">
+              <p className="text-[11px] text-[#8CA697]">
                 فحص الإيصالات، التفعيل والإلغاء، وإدارة المشرفين
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {passcodeUnlocked && isAdmin && (
               <button
                 type="button"
                 onClick={loadExtraAdminData}
-                className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 text-[#4ADE80]"
+                className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10 text-[#6CC497]"
                 aria-label="تحديث"
               >
                 <RefreshCw className="h-4 w-4" />
@@ -324,14 +324,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
+              className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5">
           {!passcodeUnlocked ? (
             <form
               onSubmit={handlePasscodeSubmit}
@@ -521,8 +521,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                         onClick={() => setStatusFilter(key)}
                         className={`min-h-[34px] rounded-xl px-3 text-xs font-bold whitespace-nowrap ${
                           statusFilter === key
-                            ? 'bg-[#22C55E] text-[#04130B]'
-                            : 'glass-key text-[#ECFDF5]'
+                            ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
+                            : 'glass-key text-[#E8F0EC]'
                         }`}
                       >
                         {label}
@@ -914,7 +914,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
       {/* Receipt Image Interactive Zoom Lightbox */}
       {previewReceipt && (
         <div
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/95 p-4"
+          className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-black/95 p-4"
           onClick={() => setPreviewReceipt(null)}
         >
           <div
@@ -924,18 +924,18 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
             <button
               type="button"
               onClick={() => setZoomScale((z) => Math.min(3.5, Math.round((z + 0.4) * 10) / 10))}
-              className="flex items-center gap-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[#4ADE80] hover:bg-white/20"
+              className="flex items-center gap-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[#6CC497] hover:bg-white/20"
             >
               <ZoomIn className="h-4 w-4" />
               <span>تكبير</span>
             </button>
-            <span className="font-num text-xs font-extrabold text-[#FACC15] px-2">
+            <span className="font-num text-xs font-extrabold text-[#EAB308] px-2">
               {Math.round(zoomScale * 100)}%
             </span>
             <button
               type="button"
               onClick={() => setZoomScale((z) => Math.max(0.5, Math.round((z - 0.4) * 10) / 10))}
-              className="flex items-center gap-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[#ECFDF5] hover:bg-white/20"
+              className="flex items-center gap-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[#E8F0EC] hover:bg-white/20"
             >
               <ZoomOut className="h-4 w-4" />
               <span>تصغير</span>
@@ -958,7 +958,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
           </div>
 
           <div
-            className="w-full max-w-3xl max-h-[80vh] overflow-auto rounded-2xl border border-[#FACC15]/40 bg-black flex items-center justify-center p-2"
+            className="w-full max-w-3xl max-h-[80vh] overflow-auto rounded-2xl border border-white/20 bg-black flex items-center justify-center p-2"
             onClick={(e) => e.stopPropagation()}
           >
             <img
@@ -975,7 +975,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
       {/* Reject Reason Modal */}
       {rejectTarget && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4"
           onClick={() => setRejectTarget(null)}
         >
           <form

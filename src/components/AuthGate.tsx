@@ -153,19 +153,19 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
     <motion.div
       animate={shakeError ? { x: [0, -10, 10, -8, 8, 0] } : { x: 0 }}
       transition={{ duration: 0.4 }}
-      className="flex items-center justify-center gap-4 py-2"
+      className="flex items-center justify-center gap-3.5 py-1.5"
     >
       {[0, 1, 2, 3].map((idx) => {
         const filled = idx < value.length;
         return (
           <motion.div
             key={idx}
-            animate={{ scale: filled ? 1.15 : 1 }}
+            animate={{ scale: filled ? 1.12 : 1 }}
             transition={{ type: 'spring', stiffness: 450, damping: 22 }}
-            className={`h-5 w-5 rounded-full border-2 transition-colors ${
+            className={`h-4 w-4 rounded-full border-2 transition-colors ${
               filled
-                ? 'border-[#4ADE80] bg-[#4ADE80] shadow-[0_0_14px_rgba(74,222,128,0.75)]'
-                : 'border-[#4ADE80]/35 bg-white/5'
+                ? 'border-[#6CC497] bg-[#6CC497]'
+                : 'border-white/25 bg-white/5'
             }`}
           />
         );
@@ -176,13 +176,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
   const renderKeypad = (target: 'onboarding' | 'login' | 'reset') => {
     const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
     return (
-      <div className="grid grid-cols-3 gap-3 max-w-[280px] mx-auto" dir="ltr">
+      <div className="grid grid-cols-3 gap-2.5 max-w-[256px] mx-auto" dir="ltr">
         {digits.map((d) => (
           <button
             key={d}
             type="button"
             onClick={() => handleTapDigit(d, target)}
-            className="glass-key h-14 rounded-2xl font-num text-xl font-extrabold text-[#ECFDF5] hover:border-[#4ADE80]/60 flex items-center justify-center"
+            className="glass-key h-12 rounded-2xl font-num text-lg font-extrabold text-[#E8F0EC] hover:border-white/30 flex items-center justify-center"
           >
             {d}
           </button>
@@ -191,14 +191,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
         <button
           type="button"
           onClick={() => handleTapDigit('0', target)}
-          className="glass-key h-14 rounded-2xl font-num text-xl font-extrabold text-[#ECFDF5] hover:border-[#4ADE80]/60 flex items-center justify-center"
+          className="glass-key h-12 rounded-2xl font-num text-lg font-extrabold text-[#E8F0EC] hover:border-white/30 flex items-center justify-center"
         >
           0
         </button>
         <button
           type="button"
           onClick={() => handleBackspace(target)}
-          className="glass-key h-14 rounded-2xl text-[#86EFAC] hover:border-[#4ADE80]/60 flex items-center justify-center"
+          className="glass-key h-12 rounded-2xl text-[#8CA697] hover:text-white flex items-center justify-center"
           aria-label="مسح"
         >
           <Delete className="h-5 w-5" />
@@ -208,38 +208,38 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
   };
 
   return (
-    <div className="min-h-[100dvh] relative overflow-x-hidden bg-[#050D09] text-[#ECFDF5] flex items-center justify-center p-4 pt-safe pb-safe">
-      {/* Ambient Emerald Glass Glow */}
+    <div className="min-h-[100dvh] relative overflow-x-hidden bg-[#0A110D] text-[#E8F0EC] flex items-center justify-center p-4 pt-safe pb-safe">
+      {/* Subtle Matte Olive Ambient Backdrop */}
       <div className="pointer-events-none fixed inset-0">
-        <div className="absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-[#22C55E]/20 blur-[110px]" />
-        <div className="absolute bottom-0 left-1/4 h-72 w-72 rounded-full bg-[#10B981]/15 blur-[100px]" />
+        <div className="absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-[#255C40]/20 blur-[110px]" />
+        <div className="absolute bottom-0 left-1/4 h-64 w-64 rounded-full bg-[#1A422E]/20 blur-[100px]" />
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        initial={{ opacity: 0, y: 14, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-md space-y-3"
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-md space-y-2.5"
       >
         {/* Brand Header: Cash Dash Emblem */}
-        <div className="flex flex-col items-center text-center gap-2">
+        <div className="flex flex-col items-center text-center gap-1.5">
           <motion.div
-            initial={{ scale: 0.85, opacity: 0 }}
+            initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           >
             <img
-              src="./cash-dash-icon.png"
+              src="./cd-icon-192.png"
               alt="Cash Dash"
               referrerPolicy="no-referrer"
-              className="h-20 w-20 sm:h-24 sm:w-24 rounded-3xl object-cover border border-[#4ADE80]/35 shadow-[0_12px_32px_rgba(34,197,94,0.3)]"
+              className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border border-white/15 shadow-xl"
             />
           </motion.div>
-          <span dir="ltr" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#4ADE80] leading-tight">
+          <span dir="ltr" className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#E8F0EC] leading-tight">
             Cash Dash
           </span>
           {settings?.tradeName && (
-            <span className="text-xs font-bold text-[#A7F3D0]/80">
+            <span className="text-xs font-bold text-[#8CA697]">
               {settings.tradeName}
             </span>
           )}
@@ -249,8 +249,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
         <div
           className={
             !isFirstTime && forgotMode === 'none' && !unlocking
-              ? 'w-full py-2'
-              : 'glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl'
+              ? 'w-full py-1.5'
+              : 'glass-panel rounded-3xl p-4 sm:p-5 shadow-2xl'
           }
         >
           <AnimatePresence mode="wait">
@@ -259,16 +259,16 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                 key="unlocking"
                 initial={{ opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="py-10 flex flex-col items-center gap-4 text-center"
+                className="py-8 flex flex-col items-center gap-3 text-center"
               >
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                  className="h-14 w-14 rounded-full border-4 border-[#4ADE80]/25 border-t-[#4ADE80]"
+                  className="h-12 w-12 rounded-full border-4 border-white/15 border-t-[#6CC497]"
                 />
                 <div className="space-y-1">
-                  <p className="text-base font-extrabold text-[#4ADE80]">جاري فتح Cash Dash...</p>
-                  <p className="text-xs text-[#A7F3D0]/80">تحميل بيانات حسابك السحابي</p>
+                  <p className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">جاري فتح Cash Dash...</p>
+                  <p className="text-xs text-[#8CA697]">تحميل بيانات حسابك السحابي</p>
                 </div>
               </motion.div>
             ) : isFirstTime ? (
@@ -277,20 +277,20 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                 initial={{ opacity: 0, x: 14 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -14 }}
-                transition={{ duration: 0.22 }}
-                className="space-y-4"
+                transition={{ duration: 0.2 }}
+                className="space-y-3.5"
               >
                 {step === 'info' && (
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2 text-[#4ADE80]">
-                      <Store className="h-5 w-5" />
-                      <h2 className="text-base font-extrabold">أهلاً بك — إعداد حسابك لأول مرة</h2>
+                  <div className="space-y-3.5">
+                    <div className="flex items-center gap-2 text-[#6CC497]">
+                      <Store className="h-4 w-4" />
+                      <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">أهلاً بك — إعداد حسابك لأول مرة</h2>
                     </div>
-                    <p className="text-xs text-[#A7F3D0]/85 leading-relaxed">
+                    <p className="text-xs text-[#8CA697] leading-relaxed">
                       اكتب اسمك أو اسم تجارتك ليظهر على الفواتير وحسابك السحابي المحفوظ.
                     </p>
                     <div>
-                      <label className="block text-xs font-bold mb-1.5 text-[#D1FAE5]">
+                      <label className="block text-[11px] font-bold mb-1 text-[#B6C9BD]">
                         اسم التجارة أو التاجر *
                       </label>
                       <input
@@ -298,14 +298,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                         value={tradeName}
                         onChange={(e) => setTradeName(e.target.value)}
                         placeholder="مثال: تجارة البركة — الحاج أحمد"
-                        className="w-full min-h-[48px] rounded-2xl border border-emerald-400/30 bg-black/40 px-4 text-sm font-bold text-[#ECFDF5] placeholder:text-emerald-100/40 focus:border-[#4ADE80] outline-none"
+                        className="w-full min-h-[42px] rounded-xl border border-white/15 bg-[#0C1510] px-3.5 text-sm font-bold text-[#E8F0EC] placeholder:text-[#748C7E] focus:border-[#6CC497] outline-none"
                       />
                     </div>
                     <button
                       type="button"
                       disabled={!tradeName.trim()}
                       onClick={() => setStep('pin')}
-                      className="emerald-key w-full min-h-[48px] rounded-2xl text-sm font-extrabold disabled:opacity-40"
+                      className="white-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold disabled:opacity-40"
                     >
                       التالي: تعيين رقم سري (4 أرقام)
                     </button>
@@ -313,18 +313,18 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                 )}
 
                 {step === 'pin' && (
-                  <div className="space-y-4 text-center">
-                    <div className="flex items-center justify-center gap-2 text-[#4ADE80]">
-                      <Lock className="h-5 w-5" />
-                      <h2 className="text-base font-extrabold">اختر باسوورد من 4 أرقام</h2>
+                  <div className="space-y-3.5 text-center">
+                    <div className="flex items-center justify-center gap-2 text-[#6CC497]">
+                      <Lock className="h-4 w-4" />
+                      <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">اختر باسوورد من 4 أرقام</h2>
                     </div>
                     {renderPinDots(pinInput)}
                     {renderKeypad('onboarding')}
-                    <div className="flex items-center gap-2 pt-2">
+                    <div className="flex items-center gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setStep('info')}
-                        className="glass-key min-h-[46px] rounded-2xl px-4 text-xs font-bold text-[#A7F3D0]"
+                        className="glass-key min-h-[42px] rounded-xl px-4 text-xs font-bold text-[#B6C9BD]"
                       >
                         رجوع
                       </button>
@@ -332,7 +332,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                         type="button"
                         disabled={pinInput.length !== 4}
                         onClick={() => setStep('questions')}
-                        className="emerald-key flex-1 min-h-[46px] rounded-2xl text-sm font-extrabold disabled:opacity-40"
+                        className="white-key flex-1 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold disabled:opacity-40"
                       >
                         التالي: 3 أسئلة أمان
                       </button>
@@ -341,16 +341,16 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                 )}
 
                 {step === 'questions' && (
-                  <form onSubmit={handleCompleteOnboarding} className="space-y-3.5">
-                    <div className="flex items-center gap-2 text-[#4ADE80]">
-                      <ShieldCheck className="h-5 w-5 shrink-0" />
-                      <h2 className="text-sm font-extrabold">
+                  <form onSubmit={handleCompleteOnboarding} className="space-y-3">
+                    <div className="flex items-center gap-2 text-[#6CC497]">
+                      <ShieldCheck className="h-4 w-4 shrink-0" />
+                      <h2 className="text-xs sm:text-sm font-extrabold text-[#E8F0EC]">
                         3 أسئلة إجبارية (تُستخدم لو نسيت الباسوورد)
                       </h2>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#D1FAE5] mb-1">
+                      <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                         ١. {DEFAULT_SECURITY_QUESTIONS[0]}
                       </label>
                       <input
@@ -359,11 +359,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                         value={q1}
                         onChange={(e) => setQ1(e.target.value)}
                         placeholder="إجابتك..."
-                        className="w-full min-h-[42px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm text-[#ECFDF5] outline-none focus:border-[#4ADE80]"
+                        className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#D1FAE5] mb-1">
+                      <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                         ٢. {DEFAULT_SECURITY_QUESTIONS[1]}
                       </label>
                       <input
@@ -372,11 +372,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                         value={q2}
                         onChange={(e) => setQ2(e.target.value)}
                         placeholder="إجابتك..."
-                        className="w-full min-h-[42px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm text-[#ECFDF5] outline-none focus:border-[#4ADE80]"
+                        className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#D1FAE5] mb-1">
+                      <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                         ٣. {DEFAULT_SECURITY_QUESTIONS[2]}
                       </label>
                       <input
@@ -385,25 +385,25 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                         value={q3}
                         onChange={(e) => setQ3(e.target.value)}
                         placeholder="إجابتك..."
-                        className="w-full min-h-[42px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm text-[#ECFDF5] outline-none focus:border-[#4ADE80]"
+                        className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                       />
                     </div>
 
                     {errorText && (
-                      <p className="text-xs font-bold text-red-400">{errorText}</p>
+                      <p className="text-xs font-bold text-rose-300">{errorText}</p>
                     )}
 
                     <div className="flex items-center gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setStep('pin')}
-                        className="glass-key min-h-[46px] rounded-2xl px-4 text-xs font-bold text-[#A7F3D0]"
+                        className="glass-key min-h-[42px] rounded-xl px-4 text-xs font-bold text-[#B6C9BD]"
                       >
                         رجوع
                       </button>
                       <button
                         type="submit"
-                        className="emerald-key flex-1 min-h-[46px] rounded-2xl text-sm font-extrabold flex items-center justify-center gap-1.5"
+                        className="white-key flex-1 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5"
                       >
                         <Check className="h-4 w-4" />
                         <span>حفظ وبدء العمل</span>
@@ -418,19 +418,19 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 onSubmit={handleVerifySecurityQuestions}
-                className="space-y-3.5"
+                className="space-y-3"
               >
-                <div className="flex items-center gap-2 text-[#4ADE80]">
-                  <KeyRound className="h-5 w-5" />
-                  <h2 className="text-base font-extrabold">استرجاع الباسوورد</h2>
+                <div className="flex items-center gap-2 text-[#6CC497]">
+                  <KeyRound className="h-4 w-4" />
+                  <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">استرجاع الباسوورد</h2>
                 </div>
-                <p className="text-xs text-[#A7F3D0]/80">
+                <p className="text-xs text-[#8CA697]">
                   أجب عن الأسئلة الثلاثة كما سجلتها لإنشاء باسوورد جديد:
                 </p>
 
                 {settings.securityQuestions.map((sq, idx) => (
                   <div key={sq.question}>
-                    <label className="block text-xs font-bold text-[#D1FAE5] mb-1">
+                    <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                       {idx + 1}. {sq.question}
                     </label>
                     <input
@@ -442,12 +442,12 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                         else if (idx === 1) setRecA2(e.target.value);
                         else setRecA3(e.target.value);
                       }}
-                      className="w-full min-h-[42px] rounded-xl border border-emerald-400/30 bg-black/40 px-3 text-sm text-[#ECFDF5] outline-none focus:border-[#4ADE80]"
+                      className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                     />
                   </div>
                 ))}
 
-                {errorText && <p className="text-xs font-bold text-red-400">{errorText}</p>}
+                {errorText && <p className="text-xs font-bold text-rose-300">{errorText}</p>}
 
                 <div className="flex items-center gap-2 pt-1">
                   <button
@@ -456,13 +456,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                       setForgotMode('none');
                       setErrorText(null);
                     }}
-                    className="glass-key min-h-[44px] rounded-2xl px-4 text-xs font-bold"
+                    className="glass-key min-h-[42px] rounded-xl px-4 text-xs font-bold"
                   >
                     إلغاء
                   </button>
                   <button
                     type="submit"
-                    className="emerald-key flex-1 min-h-[44px] rounded-2xl text-sm font-extrabold"
+                    className="white-key flex-1 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold"
                   >
                     تحقق من الإجابات
                   </button>
@@ -473,16 +473,16 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                 key="forgot-new-pin"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="space-y-4 text-center"
+                className="space-y-3.5 text-center"
               >
-                <h2 className="text-base font-extrabold text-[#4ADE80]">إنشاء باسوورد جديد (4 أرقام)</h2>
+                <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">إنشاء باسوورد جديد (4 أرقام)</h2>
                 {renderPinDots(newPin)}
                 {renderKeypad('reset')}
                 <button
                   type="button"
                   disabled={newPin.length !== 4}
                   onClick={handleSaveNewPin}
-                  className="emerald-key w-full min-h-[46px] rounded-2xl text-sm font-extrabold disabled:opacity-40"
+                  className="white-key w-full min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold disabled:opacity-40"
                 >
                   حفظ الباسوورد الجديد والدخول
                 </button>
@@ -492,17 +492,17 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                 key="login-pin"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="space-y-4 text-center"
+                className="space-y-3 text-center"
               >
                 <div>
-                  <h2 className="text-base font-extrabold text-[#ECFDF5]">أدخل الباسوورد للدخول</h2>
-                  <p className="text-xs text-[#86EFAC]/75 mt-0.5">4 أرقام</p>
+                  <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC]">أدخل الباسوورد للدخول</h2>
+                  <p className="text-[11px] text-[#8CA697] mt-0.5">4 أرقام</p>
                 </div>
 
                 {renderPinDots(loginPin)}
 
                 {errorText && (
-                  <p className="text-xs font-bold text-red-400">{errorText}</p>
+                  <p className="text-xs font-bold text-rose-300">{errorText}</p>
                 )}
 
                 {renderKeypad('login')}
@@ -516,7 +516,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
                     setRecA3('');
                     setForgotMode('questions');
                   }}
-                  className="text-xs font-bold text-[#86EFAC] hover:text-[#4ADE80] underline pt-1"
+                  className="text-xs font-bold text-[#8CA697] hover:text-[#E8F0EC] underline pt-1"
                 >
                   نسيت الباسوورد؟
                 </button>
