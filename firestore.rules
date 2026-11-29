@@ -72,10 +72,19 @@ service cloud.firestore {
 
     function isValidPaymentConfig(data) {
       return data.keys().hasAll(['instapayNumber', 'vodafoneCashNumber', 'accountTitle', 'updatedAt'])
-        && data.keys().hasOnly(['instapayNumber', 'vodafoneCashNumber', 'accountTitle', 'updatedAt'])
+        && data.keys().hasOnly([
+          'instapayNumber', 'vodafoneCashNumber', 'accountTitle',
+          'adminWhatsappNumber', 'whatsappUrl', 'tiktokUrl', 'facebookUrl', 'websiteUrl',
+          'updatedAt'
+        ])
         && data.instapayNumber is string && data.instapayNumber.size() >= 4 && data.instapayNumber.size() <= 30
         && data.vodafoneCashNumber is string && data.vodafoneCashNumber.size() >= 4 && data.vodafoneCashNumber.size() <= 30
         && data.accountTitle is string && data.accountTitle.size() >= 1 && data.accountTitle.size() <= 100
+        && (!('adminWhatsappNumber' in data) || (data.adminWhatsappNumber is string && data.adminWhatsappNumber.size() <= 30))
+        && (!('whatsappUrl' in data) || (data.whatsappUrl is string && data.whatsappUrl.size() <= 300))
+        && (!('tiktokUrl' in data) || (data.tiktokUrl is string && data.tiktokUrl.size() <= 300))
+        && (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 300))
+        && (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300))
         && data.updatedAt is timestamp;
     }
 
@@ -137,7 +146,8 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'clientKey', 'configured', 'tradeName', 'pinCode',
-          'securityQuestions', 'nextInvoiceNumber', 'seededV2', 'createdAt', 'updatedAt'
+          'securityQuestions', 'nextInvoiceNumber', 'seededV2', 'workStarted',
+          'createdAt', 'updatedAt'
         ])
         && isValidClientKey(data.clientKey)
         && data.configured is bool
@@ -147,6 +157,7 @@ service cloud.firestore {
         && (data.securityQuestions.size() == 0 || data.securityQuestions[0] is map)
         && data.nextInvoiceNumber is number && data.nextInvoiceNumber >= 1
         && data.seededV2 is bool
+        && (!('workStarted' in data) || data.workStarted is bool)
         && data.createdAt is string && data.createdAt.size() <= 40
         && data.updatedAt is string && data.updatedAt.size() <= 40;
     }
@@ -353,7 +364,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'configured', 'tradeName', 'pinCode', 'securityQuestions',
-          'nextInvoiceNumber', 'seededV2', 'updatedAt'
+          'nextInvoiceNumber', 'seededV2', 'workStarted', 'updatedAt'
         ]);
       allow delete: if isValidClientKey(clientKey) && isAdmin();
 

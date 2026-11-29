@@ -81,7 +81,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </motion.button>
       )}
 
-      {/* Prominent Start Real Work CTA on Home Screen in Preview Mode */}
+      {/* Shimmering 24K Metallic Gold Start Card in Preview / Unstarted Mode */}
       {isPreviewMode && onStartRealWork && (
         <motion.button
           type="button"
@@ -89,22 +89,22 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           animate={{ opacity: 1, y: 0 }}
           whileTap={{ scale: 0.985 }}
           onClick={onStartRealWork}
-          className="white-key w-full rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-right border border-[#EAB308]/50 shadow-lg"
+          className="gold-metallic-card w-full rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-right"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1A422E] text-white shrink-0">
-              <Rocket className="h-4 w-4 text-[#6CC497]" />
+          <div className="relative z-10 flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#1A1103] border border-[#FFF3B0]/40 shadow-md shrink-0">
+              <Rocket className="h-5 w-5 text-[#F6DE86]" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-extrabold text-[#0B1610] truncate">
-                ابدأ شغلك الحقيقي
+              <p className="text-sm sm:text-base font-extrabold text-[#1A1103] leading-snug truncate">
+                ابدأ العمل الآن مع كاش داش
               </p>
-              <p className="text-[11px] font-bold text-neutral-700 truncate">
-                اضغط لتصفير البيانات الوهمية وبدء حسابك
+              <p className="text-[11px] sm:text-xs font-extrabold text-[#473007] truncate mt-0.5">
+                أدر عملك باحترافية وبسهولة
               </p>
             </div>
           </div>
-          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#0B1610] shrink-0" />
+          <ChevronLeft className="relative z-10 h-5 w-5 text-[#1A1103] shrink-0" />
         </motion.button>
       )}
 

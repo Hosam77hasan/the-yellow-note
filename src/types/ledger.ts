@@ -28,6 +28,7 @@ export interface AppSettings {
   tradeName: string;
   pinCode: string;
   securityQuestions: SecurityQuestionAnswer[];
+  workStarted?: boolean;
   createdAt: string;
   updatedAt: string;
 }

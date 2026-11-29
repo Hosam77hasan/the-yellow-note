@@ -176,7 +176,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       registerDevicePush({ role: 'admin', adminToken })
         .then((res) => {
-          if (res.ok) setPushMsg('إشعارات الخلفية مفعّلة — يصلك تنبيه فوري حتى عند إغلاق التطبيق ✅');
+          setPushMsg(res.message);
         })
         .catch(() => {});
     }
@@ -810,15 +810,15 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
 
               {tab === 'settings' && (
                 <div className="space-y-4">
-                  {/* Edit InstaPay & Vodafone Cash Numbers */}
+                  {/* Edit Payment Numbers, Admin WhatsApp & Company Social Links */}
                   <form
                     onSubmit={handleSavePaymentConfig}
                     className="rounded-2xl border border-[#FACC15]/30 bg-black/40 p-4 space-y-3"
                   >
                     <h3 className="text-sm font-extrabold text-[#FACC15]">
-                      تعديل أرقام الاستلام (إنستا باي & فودافون كاش)
+                      أرقام الاستلام وروابط شركة Emperor Software Development
                     </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div>
                         <label className="block text-[11px] font-bold text-[#A7F3D0] mb-1">
                           رقم حساب إنستا باي (InstaPay)
@@ -850,13 +850,100 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                           className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 font-num text-xs text-[#FACC15]"
                         />
                       </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#A7F3D0] mb-1">
+                          رقم واتساب استلام طلبات الاشتراك
+                        </label>
+                        <input
+                          required
+                          type="tel"
+                          value={paymentConfig.adminWhatsappNumber}
+                          onChange={(e) =>
+                            setPaymentConfig((p) => ({
+                              ...p,
+                              adminWhatsappNumber: e.target.value,
+                            }))
+                          }
+                          placeholder="01xxxxxxxxx"
+                          className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 font-num text-xs text-[#4ADE80]"
+                        />
+                      </div>
                     </div>
+
+                    <div className="pt-2 border-t border-white/10 space-y-2.5">
+                      <p className="text-[11px] font-extrabold text-[#6CC497]">
+                        روابط صفحة «من نحن» (Emperor Software Development):
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                            رابط صفحة فيسبوك (Facebook)
+                          </label>
+                          <input
+                            type="text"
+                            dir="ltr"
+                            value={paymentConfig.facebookUrl}
+                            onChange={(e) =>
+                              setPaymentConfig((p) => ({ ...p, facebookUrl: e.target.value }))
+                            }
+                            placeholder="https://facebook.com/..."
+                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                            رابط حساب تيك توك (TikTok)
+                          </label>
+                          <input
+                            type="text"
+                            dir="ltr"
+                            value={paymentConfig.tiktokUrl}
+                            onChange={(e) =>
+                              setPaymentConfig((p) => ({ ...p, tiktokUrl: e.target.value }))
+                            }
+                            placeholder="https://tiktok.com/@..."
+                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                            رابط واتساب الشركة (اختياري)
+                          </label>
+                          <input
+                            type="text"
+                            dir="ltr"
+                            value={paymentConfig.whatsappUrl}
+                            onChange={(e) =>
+                              setPaymentConfig((p) => ({ ...p, whatsappUrl: e.target.value }))
+                            }
+                            placeholder="https://wa.me/201..."
+                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                            رابط الموقع الإلكتروني (Website)
+                          </label>
+                          <input
+                            type="text"
+                            dir="ltr"
+                            value={paymentConfig.websiteUrl}
+                            onChange={(e) =>
+                              setPaymentConfig((p) => ({ ...p, websiteUrl: e.target.value }))
+                            }
+                            placeholder="https://..."
+                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
                     <button
                       type="submit"
                       className="emerald-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
                     >
                       <Save className="h-4 w-4" />
-                      <span>حفظ أرقام الدفع</span>
+                      <span>حفظ الأرقام والروابط</span>
                     </button>
                   </form>
 

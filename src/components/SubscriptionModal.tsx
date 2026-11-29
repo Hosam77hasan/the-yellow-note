@@ -9,6 +9,7 @@ import {
   Copy,
   Crown,
   ImagePlus,
+  MessageCircle,
   Send,
   Smartphone,
   Sparkles,
@@ -29,7 +30,7 @@ import {
   type UserSubscriptionRecord,
 } from '../db/subscriptionDb';
 import { normalizeNumericInput } from '../utils/formatters';
-import { registerDevicePush } from '../utils/pushNotifications';
+import { buildWhatsAppSendUrl, registerDevicePush } from '../utils/pushNotifications';
 import type { AccessState } from '../utils/deviceTrial';
 
 interface SubscriptionModalProps {
@@ -154,6 +155,33 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   };
 
   const activePlan = SUBSCRIPTION_PLANS[selectedPlan];
+  const whatsappDisplayName = (
+    merchantName.trim() ||
+    pendingLocal?.tradeName ||
+    tradeName ||
+    'عميل Cash Dash'
+  ).trim();
+  const whatsappPhoneDisplay = (
+    normalizeNumericInput(customerPhone).trim() ||
+    pendingLocal?.customerPhone ||
+    ''
+  ).trim();
+  const whatsappPlan = pendingLocal
+    ? SUBSCRIPTION_PLANS[pendingLocal.planType] || activePlan
+    : activePlan;
+  const whatsappMessage = [
+    `طلب اشتراك جديد في Cash Dash`,
+    `الاسم: ${whatsappDisplayName}`,
+    whatsappPhoneDisplay ? `رقم الهاتف: ${whatsappPhoneDisplay}` : '',
+    `الباقة: ${whatsappPlan.label} (${whatsappPlan.badge})`,
+    `مرفق صورة إيصال الدفع لتفعيل الاشتراك.`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const whatsappSendUrl = buildWhatsAppSendUrl(
+    paymentConfig.adminWhatsappNumber || paymentConfig.vodafoneCashNumber,
+    whatsappMessage
+  );
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col w-full h-[100dvh] bg-[#0A110D] text-[#E8F0EC] overflow-hidden">
@@ -205,13 +233,24 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
         <div className="mx-auto w-full max-w-4xl px-3.5 sm:px-6 py-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] space-y-3.5">
           {feedback && (
             <div
-              className={`rounded-xl border p-2.5 text-xs font-bold leading-relaxed ${
+              className={`rounded-xl border p-3 text-xs font-bold leading-relaxed space-y-2.5 ${
                 feedback.type === 'ok'
                   ? 'border-[#6CC497]/40 bg-[#255C40]/25 text-[#B6C9BD]'
                   : 'border-rose-400/40 bg-rose-950/35 text-rose-200'
               }`}
             >
-              {feedback.text}
+              <p>{feedback.text}</p>
+              {feedback.type === 'ok' && whatsappSendUrl && (
+                <a
+                  href={whatsappSendUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[42px] rounded-xl bg-[#25D366] text-[#052311] px-3.5 text-xs font-extrabold flex items-center justify-center gap-2 shadow-md"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>إرسال صورة الدفع وطلب التفعيل عبر واتساب الآن</span>
+                </a>
+              )}
             </div>
           )}
 
@@ -263,14 +302,27 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                 </div>
               </div>
             ) : pendingLocal ? (
-              <div className="flex items-start gap-2">
-                <Clock className="h-4 w-4 text-[#EAB308] shrink-0 mt-0.5" />
-                <div className="text-xs space-y-0.5">
-                  <p className="text-xs sm:text-sm font-extrabold text-[#EAB308]">طلبك قيد المراجعة الآن</p>
-                  <p className="text-[#9BB3A4]">
-                    تم إرسال صورة الدفع بتاريخ <span className="font-num">{pendingLocal.submittedAt}</span> وجاري المراجعة.
-                  </p>
+              <div className="space-y-2.5">
+                <div className="flex items-start gap-2">
+                  <Clock className="h-4 w-4 text-[#EAB308] shrink-0 mt-0.5" />
+                  <div className="text-xs space-y-0.5">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#EAB308]">طلبك قيد المراجعة الآن</p>
+                    <p className="text-[#9BB3A4]">
+                      تم إرسال صورة الدفع بتاريخ <span className="font-num">{pendingLocal.submittedAt}</span> وجاري المراجعة.
+                    </p>
+                  </div>
                 </div>
+                {whatsappSendUrl && (
+                  <a
+                    href={whatsappSendUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full min-h-[40px] rounded-xl bg-[#25D366] text-[#052311] px-3 text-xs font-extrabold flex items-center justify-center gap-2 shadow-md"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>تأكيد الطلب وإرفاق صورة الدفع عبر واتساب</span>
+                  </a>
+                )}
               </div>
             ) : (
               <div className="flex items-start gap-2">
@@ -458,6 +510,19 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
               </span>
             </button>
           </form>
+
+          {/* Direct WhatsApp Receipt Submission Option */}
+          {whatsappSendUrl && (
+            <a
+              href={whatsappSendUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-[44px] rounded-2xl bg-[#25D366]/18 border border-[#25D366]/55 text-[#86EFAC] px-4 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 hover:bg-[#25D366]/25 transition"
+            >
+              <MessageCircle className="h-4 w-4 text-[#25D366]" />
+              <span>إرسال طلب الاشتراك وصورة الدفع عبر واتساب مباشرة</span>
+            </a>
+          )}
 
           {/* Notification Permission Button */}
           <div className="pt-0.5 space-y-1.5">

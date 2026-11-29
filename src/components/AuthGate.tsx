@@ -109,6 +109,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
         { question: DEFAULT_SECURITY_QUESTIONS[1], answer: q2.trim() },
         { question: DEFAULT_SECURITY_QUESTIONS[2], answer: q3.trim() },
       ],
+      workStarted: true,
       createdAt: nowIso,
       updatedAt: nowIso,
     };

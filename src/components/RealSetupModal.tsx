@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Check, Delete, Lock, Rocket, Sparkles, Store, X } from 'lucide-react';
+import type { AppSettings } from '../types/ledger';
 import { tryEnterFullscreen } from '../utils/fullscreen';
 
 interface RealSetupModalProps {
   initialMode: 'prompt' | 'setup';
   actionLabel?: string;
+  existingSettings?: AppSettings | null;
   onGoHome?: () => void;
   onComplete: (params: {
     tradeName: string;
@@ -17,13 +19,14 @@ interface RealSetupModalProps {
 export const RealSetupModal: React.FC<RealSetupModalProps> = ({
   initialMode,
   actionLabel,
+  existingSettings,
   onGoHome,
   onComplete,
   onClose,
 }) => {
   const [mode, setMode] = useState<'prompt' | 'setup'>(initialMode);
-  const [tradeName, setTradeName] = useState('');
-  const [pinCode, setPinCode] = useState('');
+  const [tradeName, setTradeName] = useState(existingSettings?.tradeName || '');
+  const [pinCode, setPinCode] = useState(existingSettings?.pinCode || '');
   const [keepStarterCategories, setKeepStarterCategories] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
@@ -82,7 +85,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
               <Rocket className="h-5 w-5 text-[#6CC497]" />
             )}
             <h2 className="text-sm sm:text-base font-extrabold text-white">
-              {mode === 'prompt' ? 'أنت في وضع المعاينة' : 'بدء حسابك الحقيقي'}
+              {mode === 'prompt' ? 'وضع المعاينة والبدء' : 'ابدأ العمل الآن مع كاش داش'}
             </h2>
           </div>
           <button
@@ -100,39 +103,44 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
             <div className="space-y-4 text-center">
               <div className="rounded-2xl border border-[#EAB308]/35 bg-[#EAB308]/10 p-3.5 text-xs sm:text-sm text-[#FEF08A] font-bold leading-relaxed">
                 {actionLabel
-                  ? `أنت الآن في وضع المعاينة ولا يمكن "${actionLabel}" هنا — اذهب للشاشة الرئيسية واضغط على «ابدأ شغلك الحقيقي» لتصفير المثال والبدء ببياناتك.`
-                  : 'أنت الآن في وضع المعاينة ببيانات توضيحية — اذهب للشاشة الرئيسية واضغط على «ابدأ شغلك الحقيقي» لتصفير المثال وبدء عملك.'}
+                  ? `لا يمكن "${actionLabel}" في وضع المعاينة — اذهب للشاشة الرئيسية واضغط على «ابدأ العمل الآن مع كاش داش» لتصفير الشاشات والبدء بعملك.`
+                  : 'اذهب للشاشة الرئيسية واضغط على «ابدأ العمل الآن مع كاش داش» لتصفير الشاشات والبدء بعملك الحقيقي.'}
               </div>
 
               <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setMode('setup')}
-                  className="white-key w-full min-h-[46px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
-                >
-                  <Rocket className="h-4 w-4 text-[#1A422E]" />
-                  <span>ابدأ شغلك الحقيقي الآن</span>
-                </button>
                 {onGoHome && (
                   <button
                     type="button"
                     onClick={onGoHome}
-                    className="emerald-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold"
+                    className="gold-metallic-card w-full min-h-[46px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
                   >
-                    الذهاب للشاشة الرئيسية
+                    <Rocket className="h-4 w-4 text-[#1A1103]" />
+                    <span>الذهاب للشاشة الرئيسية</span>
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setMode('setup')}
+                  className="white-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
+                >
+                  <Check className="h-4 w-4 text-[#1A422E]" />
+                  <span>ابدأ العمل الآن وتصفير الشاشات</span>
+                </button>
                 <button
                   type="button"
                   onClick={onClose}
                   className="glass-key w-full min-h-[40px] rounded-2xl text-xs font-bold text-[#B6C9BD]"
                 >
-                  كمّل تصفح المثال
+                  إغلاق
                 </button>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div className="rounded-xl border border-[#EAB308]/35 bg-[#EAB308]/10 px-3 py-2 text-[11px] font-bold text-[#FEF08A] text-center leading-relaxed">
+                سيتم تصفير جميع الفواتير والعملاء والأصناف السابقة نهائياً لتبدأ عملك من الصفر باحترافية.
+              </div>
+
               <div>
                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#B6C9BD] mb-1">
                   <Store className="h-3.5 w-3.5 text-[#6CC497]" />
@@ -210,10 +218,6 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                 </span>
               </label>
 
-              <p className="text-[11px] text-center text-[#8CA697]">
-                يمكنك إضافة أسئلة أمان لاسترجاع الباسوورد لاحقاً من الإعدادات.
-              </p>
-
               {errorText && (
                 <p className="rounded-xl border border-rose-400/40 bg-rose-950/40 p-2 text-xs font-bold text-rose-200 text-center">
                   {errorText}
@@ -223,10 +227,10 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
               <button
                 type="submit"
                 disabled={saving || !tradeName.trim() || pinCode.length !== 4}
-                className="white-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-45"
+                className="gold-metallic-card w-full min-h-[46px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-45"
               >
-                <Check className="h-4 w-4" />
-                <span>{saving ? 'جاري تجهيز حسابك...' : 'حفظ وبدء شغلي الحقيقي'}</span>
+                <Check className="h-4 w-4 text-[#1A1103]" />
+                <span>{saving ? 'جاري تصفير الشاشات والبدء...' : 'تصفير الشاشات وبدء العمل الآن'}</span>
               </button>
             </form>
           )}

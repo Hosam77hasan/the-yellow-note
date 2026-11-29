@@ -86,8 +86,8 @@ export default function App() {
       setInvoices(data.invoices);
       setPayments(data.payments);
       setReturns(data.returns);
-      // First-open experience: when no real account is configured yet, enter live Preview Mode directly
-      if (!data.settings) {
+      // Preview mode when account is unconfigured or workStarted is false
+      if (!data.settings || !data.settings.workStarted) {
         setUnlocked(true);
       }
     } catch (err) {
@@ -289,7 +289,7 @@ export default function App() {
     navigateToTab('sale');
   };
 
-  const isPreviewMode = !settings;
+  const isPreviewMode = !settings || !settings.workStarted;
   const demoData = useMemo(() => getDemoPreviewData(), []);
 
   const activeCategories = isPreviewMode ? demoData.categories : categories;
@@ -313,8 +313,9 @@ export default function App() {
       id: 'app_settings',
       tradeName: params.tradeName,
       pinCode: params.pinCode,
-      securityQuestions: [],
-      createdAt: nowIso,
+      securityQuestions: settings?.securityQuestions || [],
+      workStarted: true,
+      createdAt: settings?.createdAt || nowIso,
       updatedAt: nowIso,
     };
     await saveAppSettings(newSettings, { isFirstOnboarding: true });
@@ -332,7 +333,7 @@ export default function App() {
     setSelectedSaleCustomerId(null);
     await refreshData();
     setUnlocked(true);
-    setLiveAlert('تم تفعيل حسابك الحقيقي بنجاح — ابدأ بإضافة شغلك الآن ✅');
+    setLiveAlert('تم تصفير الشاشات وتفعيل حسابك الحقيقي بنجاح — ابدأ عملك الآن ✅');
     setTimeout(() => setLiveAlert(null), 4500);
   };
 
@@ -440,7 +441,7 @@ export default function App() {
 
           {/* Zone 2: Current Screen Title on Sub-screens */}
           {activeTab !== 'home' && !accessState.isLocked && (
-            <span className="hidden sm:inline-block text-xs sm:text-sm font-extrabold text-[#DCE9E1] truncate">
+            <span className="inline-block text-xs sm:text-sm font-extrabold text-[#DCE9E1] truncate">
               {TAB_TITLES[activeTab]}
             </span>
           )}
@@ -459,11 +460,7 @@ export default function App() {
             ) : (
               <button
                 type="button"
-                onClick={() =>
-                  isPreviewMode
-                    ? openRealSetup('prompt', 'تخصيص اسم التجارة والباسوورد')
-                    : openModalWithHistory('settings')
-                }
+                onClick={() => openModalWithHistory('settings')}
                 className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#DCE9E1] whitespace-nowrap"
               >
                 <Settings className="h-3.5 w-3.5 text-[#8AB89E]" />
@@ -522,28 +519,11 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openRealSetup('setup')}
-                    className="white-key min-h-[32px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0"
+                    className="gold-metallic-card min-h-[32px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0"
                   >
-                    <Rocket className="h-3.5 w-3.5 text-[#1A422E]" />
-                    <span>ابدأ شغلك الحقيقي</span>
+                    <Rocket className="h-3.5 w-3.5 text-[#1A1103]" />
+                    <span>ابدأ العمل الآن</span>
                   </button>
-                </div>
-              )}
-
-              {/* Mobile/Desktop Sub-Screen Sticky Header Bar with Clear Back Button */}
-              {activeTab !== 'home' && (
-                <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/30 px-3 py-2">
-                  <button
-                    type="button"
-                    onClick={handleBackToHome}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#6CC497] hover:text-white"
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                    <span>العودة للرئيسية</span>
-                  </button>
-                  <span className="text-xs sm:text-sm font-extrabold text-white">
-                    {TAB_TITLES[activeTab]}
-                  </span>
                 </div>
               )}
 
@@ -631,10 +611,12 @@ export default function App() {
         </div>
       </main>
 
-      {/* Settings Modal */}
-      {showSettings && settings && !accessState.isLocked && (
+      {/* Settings Modal (Full-Screen) */}
+      {showSettings && !accessState.isLocked && (
         <SettingsModal
           settings={settings}
+          isPreviewMode={isPreviewMode}
+          onRequestStartRealWork={() => openRealSetup('setup')}
           onSaved={refreshData}
           onOpenSubscription={() => openModalWithHistory('subscription')}
           onClose={() => setShowSettings(false)}
@@ -655,6 +637,7 @@ export default function App() {
         <RealSetupModal
           initialMode={realSetupModal.mode}
           actionLabel={realSetupModal.actionLabel}
+          existingSettings={settings}
           onComplete={handleCompleteRealSetup}
           onGoHome={() => {
             setRealSetupModal(null);

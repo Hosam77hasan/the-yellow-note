@@ -32,6 +32,7 @@ interface MerchantAccountDoc {
   securityQuestions: SecurityQuestionAnswer[];
   nextInvoiceNumber: number;
   seededV2: boolean;
+  workStarted?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -96,6 +97,7 @@ async function ensureMerchantInitialized(): Promise<string> {
       securityQuestions: [],
       nextInvoiceNumber: 1001,
       seededV2: true,
+      workStarted: false,
       createdAt: nowIso,
       updatedAt: nowIso,
     };
@@ -115,80 +117,19 @@ async function ensureMerchantInitialized(): Promise<string> {
   return clientKey;
 }
 
-const KNOWN_STARTER_IDS = {
-  categories: ['cat-cheese', 'cat-meat', 'cat-dairy', 'cat-grocery'],
-  products: [
-    'prod-rumi',
-    'prod-feta-tin',
-    'prod-luncheon',
-    'prod-pastrami',
-    'prod-milk',
-    'prod-butter',
-    'prod-oil',
-  ],
-  customers: ['cust-baraka', 'cust-noor', 'cust-amal'],
-  invoices: ['inv-1001', 'inv-1002'],
-  payments: ['pay-1', 'pay-2', 'pay-3'],
-};
-
-async function purgeStarterDemoDataIfPresent(clientKey: string): Promise<void> {
-  try {
-    const [invSnap, custSnap, prodSnap, catSnap, paySnap] = await Promise.all([
-      getDocs(merchantSubCollection(clientKey, 'invoices')),
-      getDocs(merchantSubCollection(clientKey, 'customers')),
-      getDocs(merchantSubCollection(clientKey, 'products')),
-      getDocs(merchantSubCollection(clientKey, 'categories')),
-      getDocs(merchantSubCollection(clientKey, 'payments')),
-    ]);
-
-    const hasRealInvoice = invSnap.docs.some(
-      (d) => !KNOWN_STARTER_IDS.invoices.includes(d.id)
-    );
-    if (hasRealInvoice) return;
-
+async function wipeAllMerchantSubcollections(clientKey: string): Promise<void> {
+  const subNames = ['invoices', 'payments', 'returns', 'customers', 'products', 'categories'] as const;
+  const snaps = await Promise.all(
+    subNames.map((sub) => getDocs(merchantSubCollection(clientKey, sub)))
+  );
+  const allRefs = snaps.flatMap((snap) => snap.docs.map((d) => d.ref));
+  for (let i = 0; i < allRefs.length; i += 400) {
+    const chunk = allRefs.slice(i, i + 400);
     const batch = writeBatch(db);
-    let deletes = 0;
-
-    for (const d of invSnap.docs) {
-      if (KNOWN_STARTER_IDS.invoices.includes(d.id)) {
-        batch.delete(d.ref);
-        deletes += 1;
-      }
+    for (const ref of chunk) {
+      batch.delete(ref);
     }
-    for (const d of paySnap.docs) {
-      if (KNOWN_STARTER_IDS.payments.includes(d.id)) {
-        batch.delete(d.ref);
-        deletes += 1;
-      }
-    }
-    for (const d of custSnap.docs) {
-      if (KNOWN_STARTER_IDS.customers.includes(d.id)) {
-        batch.delete(d.ref);
-        deletes += 1;
-      }
-    }
-    for (const d of prodSnap.docs) {
-      if (KNOWN_STARTER_IDS.products.includes(d.id)) {
-        batch.delete(d.ref);
-        deletes += 1;
-      }
-    }
-    for (const d of catSnap.docs) {
-      if (KNOWN_STARTER_IDS.categories.includes(d.id)) {
-        batch.delete(d.ref);
-        deletes += 1;
-      }
-    }
-
-    if (deletes > 0) {
-      batch.update(merchantRef(clientKey), {
-        nextInvoiceNumber: 1001,
-        updatedAt: new Date().toISOString(),
-      });
-      await batch.commit();
-    }
-  } catch {
-    // Non-fatal cleanup
+    await batch.commit();
   }
 }
 
@@ -225,6 +166,7 @@ export async function loadAllLedgerData(): Promise<AllLedgerData> {
             tradeName: accountData.tradeName,
             pinCode: accountData.pinCode,
             securityQuestions: accountData.securityQuestions || [],
+            workStarted: Boolean(accountData.workStarted),
             createdAt: accountData.createdAt,
             updatedAt: accountData.updatedAt,
           }
@@ -311,15 +253,26 @@ export async function saveAppSettings(
   const clientKey = await ensureMerchantInitialized();
   const path = `merchants/${clientKey}`;
   try {
-    await updateDoc(merchantRef(clientKey), {
-      configured: true,
-      tradeName: settings.tradeName.trim().slice(0, 120),
-      pinCode: settings.pinCode.trim().slice(0, 12),
-      securityQuestions: settings.securityQuestions.slice(0, 3),
-      updatedAt: settings.updatedAt.slice(0, 40),
-    });
     if (options?.isFirstOnboarding) {
-      await purgeStarterDemoDataIfPresent(clientKey);
+      await wipeAllMerchantSubcollections(clientKey);
+      await updateDoc(merchantRef(clientKey), {
+        configured: true,
+        tradeName: settings.tradeName.trim().slice(0, 120),
+        pinCode: settings.pinCode.trim().slice(0, 12),
+        securityQuestions: settings.securityQuestions.slice(0, 3),
+        nextInvoiceNumber: 1001,
+        workStarted: true,
+        updatedAt: settings.updatedAt.slice(0, 40),
+      });
+    } else {
+      await updateDoc(merchantRef(clientKey), {
+        configured: true,
+        tradeName: settings.tradeName.trim().slice(0, 120),
+        pinCode: settings.pinCode.trim().slice(0, 12),
+        securityQuestions: settings.securityQuestions.slice(0, 3),
+        workStarted: Boolean(settings.workStarted),
+        updatedAt: settings.updatedAt.slice(0, 40),
+      });
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
@@ -331,22 +284,9 @@ export async function resetMerchantLedgerData(
 ): Promise<void> {
   const clientKey = await ensureMerchantInitialized();
   const basePath = `merchants/${clientKey}`;
-  const subNames = ['invoices', 'payments', 'returns', 'customers', 'products', 'categories'] as const;
 
   try {
-    const snaps = await Promise.all(
-      subNames.map((sub) => getDocs(merchantSubCollection(clientKey, sub)))
-    );
-
-    const allRefs = snaps.flatMap((snap) => snap.docs.map((d) => d.ref));
-    for (let i = 0; i < allRefs.length; i += 400) {
-      const chunk = allRefs.slice(i, i + 400);
-      const batch = writeBatch(db);
-      for (const ref of chunk) {
-        batch.delete(ref);
-      }
-      await batch.commit();
-    }
+    await wipeAllMerchantSubcollections(clientKey);
 
     const nowIso = new Date().toISOString();
     if (mode === 'reset_full_account') {
@@ -357,6 +297,7 @@ export async function resetMerchantLedgerData(
         securityQuestions: [],
         nextInvoiceNumber: 1001,
         seededV2: true,
+        workStarted: false,
         updatedAt: nowIso,
       });
     } else {

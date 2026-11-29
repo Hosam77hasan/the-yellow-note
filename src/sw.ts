@@ -55,18 +55,20 @@ self.addEventListener('push', (event) => {
     payload = { body: event.data?.text() || '' };
   }
 
+  const iconUrl = new URL('cd-emblem-192.png', self.registration.scope).href;
+  const targetUrl = new URL(payload.url || './', self.registration.scope).href;
   const title = payload.title || 'Cash Dash';
   const options: NotificationOptions & { renotify?: boolean; vibrate?: number[] } = {
     body: payload.body || 'لديك إشعار جديد في Cash Dash',
-    icon: './cd-emblem-192.png',
-    badge: './cd-emblem-192.png',
+    icon: iconUrl,
+    badge: iconUrl,
     dir: 'rtl',
     lang: 'ar',
-    tag: payload.tag || 'cashdash-alert',
+    tag: payload.tag || `cashdash-alert-${Date.now()}`,
     renotify: true,
     requireInteraction: true,
     vibrate: [200, 100, 200],
-    data: { url: payload.url || './' },
+    data: { url: targetUrl },
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
@@ -74,8 +76,9 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl =
-    (event.notification.data as { url?: string } | undefined)?.url || './';
+  const rawUrl =
+    (event.notification.data as { url?: string } | undefined)?.url || self.registration.scope;
+  const targetUrl = new URL(rawUrl, self.registration.scope).href;
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {

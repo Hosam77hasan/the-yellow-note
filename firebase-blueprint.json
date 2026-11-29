@@ -22,6 +22,11 @@
         "instapayNumber": { "type": "string", "minLength": 4, "maxLength": 30 },
         "vodafoneCashNumber": { "type": "string", "minLength": 4, "maxLength": 30 },
         "accountTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "adminWhatsappNumber": { "type": "string", "maxLength": 30 },
+        "whatsappUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["instapayNumber", "vodafoneCashNumber", "accountTitle", "updatedAt"]
@@ -84,6 +89,7 @@
         "securityQuestions": { "type": "array" },
         "nextInvoiceNumber": { "type": "number" },
         "seededV2": { "type": "boolean" },
+        "workStarted": { "type": "boolean" },
         "createdAt": { "type": "string", "maxLength": 40 },
         "updatedAt": { "type": "string", "maxLength": 40 }
       },

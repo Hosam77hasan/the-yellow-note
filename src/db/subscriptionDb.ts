@@ -49,6 +49,11 @@ export const DEFAULT_PAYMENT_CONFIG: PaymentConfigRecord = {
   instapayNumber: '01111915613',
   vodafoneCashNumber: '01111915613',
   accountTitle: 'Cash Dash',
+  adminWhatsappNumber: '01111915613',
+  whatsappUrl: '',
+  tiktokUrl: '',
+  facebookUrl: '',
+  websiteUrl: '',
 };
 
 const CLIENT_KEY_STORAGE = 'korassa_safra_client_key_v1';
@@ -62,6 +67,11 @@ export interface PaymentConfigRecord {
   instapayNumber: string;
   vodafoneCashNumber: string;
   accountTitle: string;
+  adminWhatsappNumber: string;
+  whatsappUrl: string;
+  tiktokUrl: string;
+  facebookUrl: string;
+  websiteUrl: string;
 }
 
 export interface AdminRecord {
@@ -255,6 +265,11 @@ export async function fetchPaymentConfig(): Promise<PaymentConfigRecord> {
       instapayNumber: data.instapayNumber || DEFAULT_PAYMENT_CONFIG.instapayNumber,
       vodafoneCashNumber: data.vodafoneCashNumber || DEFAULT_PAYMENT_CONFIG.vodafoneCashNumber,
       accountTitle: data.accountTitle || DEFAULT_PAYMENT_CONFIG.accountTitle,
+      adminWhatsappNumber: data.adminWhatsappNumber || data.vodafoneCashNumber || DEFAULT_PAYMENT_CONFIG.adminWhatsappNumber,
+      whatsappUrl: data.whatsappUrl || '',
+      tiktokUrl: data.tiktokUrl || '',
+      facebookUrl: data.facebookUrl || '',
+      websiteUrl: data.websiteUrl || '',
     };
   } catch {
     return DEFAULT_PAYMENT_CONFIG;
@@ -268,6 +283,11 @@ export async function adminSavePaymentConfig(config: PaymentConfigRecord): Promi
       instapayNumber: config.instapayNumber.trim().slice(0, 30),
       vodafoneCashNumber: config.vodafoneCashNumber.trim().slice(0, 30),
       accountTitle: config.accountTitle.trim().slice(0, 100) || 'Cash Dash',
+      adminWhatsappNumber: (config.adminWhatsappNumber || config.vodafoneCashNumber).trim().slice(0, 30),
+      whatsappUrl: (config.whatsappUrl || '').trim().slice(0, 300),
+      tiktokUrl: (config.tiktokUrl || '').trim().slice(0, 300),
+      facebookUrl: (config.facebookUrl || '').trim().slice(0, 300),
+      websiteUrl: (config.websiteUrl || '').trim().slice(0, 300),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
