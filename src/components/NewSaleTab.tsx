@@ -51,6 +51,8 @@ interface NewSaleTabProps {
   onDataChanged: () => Promise<void>;
   isPreviewMode?: boolean;
   onPromptRealSetup?: (actionLabel?: string) => void;
+  repMode?: boolean;
+  activeRep?: { id: string; name: string } | null;
 }
 
 interface SelectedSaleEntry {
@@ -80,6 +82,8 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
   onDataChanged,
   isPreviewMode = false,
   onPromptRealSetup,
+  repMode = false,
+  activeRep = null,
 }) => {
   // Opened category sections
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>(() => {
@@ -309,6 +313,8 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
       invoiceNumber,
       customerId: custId,
       customerName: custName,
+      repId: activeRep?.id || null,
+      repName: activeRep?.name || null,
       items,
       subtotal: Math.round(subtotal * 100) / 100,
       totalDiscount,
@@ -322,7 +328,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
       updatedAt: nowIso,
     };
 
-    setCheckoutState({ draft, previousBalance });
+    setCheckoutState({ draft, previousBalance: repMode ? 0 : previousBalance });
   };
 
   const openCustomerModal = (mode: 'pick' | 'checkout_assign') => {
@@ -409,7 +415,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
         <div className="px-4 sm:px-6 pt-4 pb-3 flex items-start justify-between gap-3 border-b-2 border-dashed border-neutral-300">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src="./cd-emblem-192.png"
+              src={repMode ? './rep-emblem-192.png' : './cd-emblem-192.png'}
               alt="Cash Dash"
               referrerPolicy="no-referrer"
               className="h-10 w-10 rounded-xl object-contain shrink-0"
@@ -421,6 +427,11 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
               <p className="text-xs font-bold text-neutral-600 truncate mt-1">
                 {tradeName}
               </p>
+              {activeRep && (
+                <p className="text-[11px] font-extrabold text-[#1E4D36] truncate mt-0.5">
+                  المندوب: {activeRep.name}
+                </p>
+              )}
             </div>
           </div>
 
@@ -457,7 +468,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
                     : 'اضغط لاختيار العميل (من عملائي / عميل جديد)'}
                 </span>
               </div>
-              {selectedCustomer && (
+              {selectedCustomer && !repMode && (
                 <p className="text-[11px] font-bold text-neutral-600 mt-0.5">
                   الحساب القديم:{' '}
                   <span
@@ -666,7 +677,9 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
             <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-5 text-center space-y-1">
               <p className="text-xs font-extrabold text-neutral-800">لا توجد أقسام أو منتجات بعد</p>
               <p className="text-[11px] text-neutral-500">
-                أضف الأقسام والمنتجات من شاشة «منتجاتي» لتظهر هنا أثناء إنشاء الفاتورة.
+                {repMode
+                  ? 'لم يقم صاحب العمل بإضافة أقسام أو منتجات بعد.'
+                  : 'أضف الأقسام والمنتجات من شاشة «منتجاتي» لتظهر هنا أثناء إنشاء الفاتورة.'}
               </p>
             </div>
           ) : (
@@ -926,16 +939,18 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
                               {customer.phone || customer.address || 'عميل مسجل'}
                             </p>
                           </div>
-                          <div className="text-left shrink-0">
-                            <span className="block text-[10px] text-[#8CA697]">الحساب القديم</span>
-                            <span
-                              className={`font-num text-xs font-extrabold ${
-                                balance > 0 ? 'text-rose-300' : 'text-[#6CC497]'
-                              }`}
-                            >
-                              {formatMoney(balance)} ج.م
-                            </span>
-                          </div>
+                          {!repMode && (
+                            <div className="text-left shrink-0">
+                              <span className="block text-[10px] text-[#8CA697]">الحساب القديم</span>
+                              <span
+                                className={`font-num text-xs font-extrabold ${
+                                  balance > 0 ? 'text-rose-300' : 'text-[#6CC497]'
+                                }`}
+                              >
+                                {formatMoney(balance)} ج.م
+                              </span>
+                            </div>
+                          )}
                         </button>
                       ))
                     )}
@@ -1052,6 +1067,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
           products={products}
           customers={customers}
           isPreviewMode={isPreviewMode}
+          repMode={repMode}
           onPromptRealSetup={onPromptRealSetup}
           onSave={async (finalInv) => {
             if (isPreviewMode) {

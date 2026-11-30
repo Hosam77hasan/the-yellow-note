@@ -28,6 +28,7 @@ interface InvoiceEditorModalProps {
   products: Product[];
   customers: Customer[];
   isPreviewMode?: boolean;
+  repMode?: boolean;
   onPromptRealSetup?: (actionLabel?: string) => void;
   onSave: (updatedInvoice: Invoice, previousInvoice?: Invoice | null) => Promise<void>;
   onDelete?: (invoice: Invoice) => Promise<void>;
@@ -43,6 +44,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
   products,
   customers,
   isPreviewMode = false,
+  repMode = false,
   onPromptRealSetup,
   onSave,
   onDelete,
@@ -262,6 +264,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
             </h2>
             <p className="text-[10px] text-[#8EA698]">
               {formatDateTimeAr(initialInvoice.createdAt)} · {items.length} أصناف
+              {initialInvoice.repName ? ` · المندوب: ${initialInvoice.repName}` : ''}
             </p>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -274,7 +277,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
               <Share2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">مشاركة</span>
             </button>
-            {mode === 'view' && (
+            {mode === 'view' && !repMode && (
               <button
                 type="button"
                 onClick={() => {
@@ -666,7 +669,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                       {formatMoney(totals.remainingAmount)} ج.م
                     </span>
                   </div>
-                  {customerId && (
+                  {customerId && !repMode && (
                     <>
                       <div className="flex items-center justify-between text-[#CBE4D6]">
                         <span>الحساب القديم على العميل:</span>

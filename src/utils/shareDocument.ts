@@ -358,6 +358,7 @@ export async function shareInvoiceDocument(params: {
   const textSummary = [
     `📄 فاتورة مبيعات #${invoice.invoiceNumber} — ${tradeName}`,
     `👤 باسم: ${invoice.customerName}`,
+    invoice.repName ? `🏷️ المندوب: ${invoice.repName}` : '',
     `📅 التاريخ: ${dateText}`,
     `----------------`,
     linesText,
@@ -389,6 +390,7 @@ export async function shareInvoiceDocument(params: {
     docTitle: `فاتورة مبيعات #${invoice.invoiceNumber}`,
     metaLines: [
       `باسم: ${invoice.customerName}`,
+      ...(invoice.repName ? [`المندوب: ${invoice.repName}`] : []),
       `التاريخ: ${dateText}`,
     ],
     rows: invoice.items.map((it) => ({

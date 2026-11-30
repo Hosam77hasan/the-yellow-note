@@ -24,6 +24,11 @@ export default defineConfig(() => {
           'cd-emblem-maskable-512.png',
           'cd-share-card.png',
           'cd-share-card.jpg',
+          'rep-emblem-apple.png',
+          'rep-emblem-192.png',
+          'rep-emblem-512.png',
+          'rep-emblem-maskable-512.png',
+          'rep-share-card.jpg',
         ],
         manifest: {
           id: isGhPages ? './' : '/',

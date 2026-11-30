@@ -677,9 +677,14 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                                       : 'مديونية'}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-[#8EA698] flex items-center gap-1 mt-0.5">
+                              <p className="text-[11px] text-[#8EA698] flex items-center gap-1.5 flex-wrap mt-0.5">
                                 <Calendar className="h-3 w-3 text-[#6CC497]" />
                                 <span>{formatDateTimeAr(inv.createdAt)}</span>
+                                {inv.repName && (
+                                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-[#9AC5AE]">
+                                    المندوب: {inv.repName}
+                                  </span>
+                                )}
                               </p>
                             </div>
 

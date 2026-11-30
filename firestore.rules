@@ -115,6 +115,15 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSubscriptionStatus(data) {
+      return data.keys().hasAll(['id', 'clientKey', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'clientKey', 'status', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidClientKey(data.clientKey)
+        && data.status in ['pending', 'active', 'rejected', 'canceled']
+        && data.updatedAt is timestamp;
+    }
+
     function isValidUserSubscription(data) {
       return data.keys().hasAll([
           'clientKey', 'tradeName', 'planType', 'amount',
@@ -206,7 +215,7 @@ service cloud.firestore {
           'paidAmount', 'remainingAmount', 'status', 'notes', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'invoiceNumber', 'customerId', 'customerName', 'items',
+          'id', 'invoiceNumber', 'customerId', 'customerName', 'repId', 'repName', 'items',
           'subtotal', 'totalDiscount', 'invoiceDiscount', 'totalAmount',
           'paidAmount', 'remainingAmount', 'status', 'notes', 'createdAt', 'updatedAt'
         ])
@@ -214,6 +223,8 @@ service cloud.firestore {
         && data.invoiceNumber is number
         && (data.customerId == null || (data.customerId is string && data.customerId.size() <= 128))
         && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 160
+        && (!('repId' in data) || data.repId == null || (data.repId is string && data.repId.size() <= 128))
+        && (!('repName' in data) || data.repName == null || (data.repName is string && data.repName.size() <= 120))
         && data.items is list && data.items.size() <= 200
         && (data.items.size() == 0 || data.items[0] is map)
         && data.subtotal is number
@@ -226,6 +237,17 @@ service cloud.firestore {
         && data.notes is string && data.notes.size() <= 500
         && data.createdAt is string && data.createdAt.size() <= 40
         && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidMerchantSalesRep(data) {
+      return data.keys().hasAll(['id', 'name', 'phone', 'notes', 'active', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'phone', 'notes', 'active', 'createdAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.phone is string && data.phone.size() <= 40
+        && data.notes is string && data.notes.size() <= 300
+        && data.active is bool
+        && data.createdAt is string && data.createdAt.size() <= 40;
     }
 
     function isValidMerchantPayment(data) {
@@ -316,7 +338,8 @@ service cloud.firestore {
         && incoming().endDate == ''
         && incoming().adminNote == ''
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/subscriptionStatuses/$(requestId));
       allow update: if isValidId(requestId) && isAdmin()
         && isValidSubscriptionRequest(incoming())
         && incoming().id == existing().id
@@ -329,6 +352,25 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'startDate', 'endDate', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // 3b. Non-PII Request Status Mirror (lets customer detect card deletion or resolution immediately)
+    match /subscriptionStatuses/{requestId} {
+      allow get: if isValidId(requestId);
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId)
+        && isValidSubscriptionStatus(incoming())
+        && incoming().id == requestId
+        && incoming().status == 'pending'
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/subscriptionRequests/$(requestId));
+      allow update: if isValidId(requestId) && isAdmin()
+        && isValidSubscriptionStatus(incoming())
+        && incoming().id == existing().id
+        && incoming().clientKey == existing().clientKey
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
       allow delete: if isValidId(requestId) && isAdmin();
     }
 
@@ -416,7 +458,7 @@ service cloud.firestore {
           && incoming().invoiceNumber == existing().invoiceNumber
           && incoming().createdAt == existing().createdAt
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'customerId', 'customerName', 'items', 'subtotal', 'totalDiscount',
+            'customerId', 'customerName', 'repId', 'repName', 'items', 'subtotal', 'totalDiscount',
             'invoiceDiscount', 'totalAmount', 'paidAmount', 'remainingAmount',
             'status', 'notes', 'updatedAt'
           ]);
@@ -450,6 +492,20 @@ service cloud.firestore {
             'productName', 'unit', 'qty', 'unitPrice', 'refundAmount', 'reason'
           ]);
         allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(returnId);
+      }
+
+      match /salesReps/{repId} {
+        allow get: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(repId);
+        allow list: if isValidClientKey(clientKey) || isAdmin();
+        allow create: if isValidClientKey(clientKey) && isValidId(repId)
+          && isValidMerchantSalesRep(incoming()) && incoming().id == repId;
+        allow update: if isValidClientKey(clientKey) && isValidId(repId)
+          && isValidMerchantSalesRep(incoming()) && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'notes', 'active'
+          ]);
+        allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(repId);
       }
     }
 

@@ -298,21 +298,163 @@ async function startServer() {
     }
   });
 
+  const escapeHtml = (val: string): string =>
+    val
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const safeQueryStr = (v: unknown, maxLen = 120): string =>
+    typeof v === 'string' ? v.trim().slice(0, maxLen) : '';
+
+  app.get('/api/rep-manifest.json', (req, res) => {
+    const mk = safeQueryStr(req.query.mk, 64);
+    const rid = safeQueryStr(req.query.rid, 128);
+    const rn = safeQueryStr(req.query.rn, 80);
+    const tn = safeQueryStr(req.query.tn, 80);
+
+    const repTitle = rn ? `مندوب ${rn} · Cash Dash` : 'مندوب مبيعات · Cash Dash';
+    const shortName = rn ? `مندوب ${rn}`.slice(0, 22) : 'مندوب Cash Dash';
+    const qs = new URLSearchParams({ rep: '1' });
+    if (mk) qs.set('mk', mk);
+    if (rid) qs.set('rid', rid);
+    if (rn) qs.set('rn', rn);
+    if (tn) qs.set('tn', tn);
+
+    const startUrl = `/?${qs.toString()}`;
+    const manifestId = `/?rep=1&rid=${encodeURIComponent(rid || 'rep')}`;
+
+    res
+      .status(200)
+      .set({
+        'Content-Type': 'application/manifest+json; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+      })
+      .json({
+        id: manifestId,
+        name: repTitle,
+        short_name: shortName,
+        description: tn
+          ? `تطبيق مناديب مبيعات ${tn} — إصدار الفواتير عبر Cash Dash`
+          : 'تطبيق مناديب المبيعات لإصدار الفواتير — Cash Dash',
+        theme_color: '#FFFFFF',
+        background_color: '#FFFFFF',
+        display: 'fullscreen',
+        display_override: ['fullscreen', 'standalone'],
+        orientation: 'portrait',
+        start_url: startUrl,
+        scope: '/',
+        dir: 'rtl',
+        lang: 'ar',
+        icons: [
+          {
+            src: '/rep-emblem-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/rep-emblem-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/rep-emblem-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      });
+  });
+
   const DEFAULT_PUBLIC_ORIGIN =
     'https://ais-pre-4dgxkjwinn57xker4l4ht4-227194756454.europe-west2.run.app';
 
   const injectSocialMetaUrls = (html: string, req: express.Request): string => {
     const host = (req.get('host') || '').trim();
-    if (!host || /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(host)) {
-      return html;
-    }
+    const isLocal = !host || /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(host);
     const protoHeader = (req.headers['x-forwarded-proto'] as string) || '';
     const proto = protoHeader.split(',')[0]?.trim() || req.protocol || 'https';
-    const currentOrigin = `${proto}://${host}`;
-    return html.replace(
-      /https:\/\/ais-pre-4dgxkjwinn57xker4l4ht4-227194756454\.europe-west2\.run\.app/g,
-      currentOrigin || DEFAULT_PUBLIC_ORIGIN
-    );
+    const currentOrigin = isLocal ? '' : `${proto}://${host}`;
+
+    let out = isLocal
+      ? html
+      : html.replace(
+          /https:\/\/ais-pre-4dgxkjwinn57xker4l4ht4-227194756454\.europe-west2\.run\.app/g,
+          currentOrigin || DEFAULT_PUBLIC_ORIGIN
+        );
+
+    if (req.query.rep === '1') {
+      const mk = safeQueryStr(req.query.mk, 64);
+      const rid = safeQueryStr(req.query.rid, 128);
+      const rn = safeQueryStr(req.query.rn, 80);
+      const tn = safeQueryStr(req.query.tn, 80);
+
+      const repTitle = escapeHtml(rn ? `مندوب ${rn} · Cash Dash` : 'مندوب مبيعات · Cash Dash');
+      const repDesc = escapeHtml(
+        tn
+          ? `بوابة المندوب ${rn || ''} لمبيعات ${tn} — إصدار الفواتير الفوري عبر Cash Dash.`
+          : `بوابة مندوب المبيعات ${rn || ''} — إصدار الفواتير الفوري عبر Cash Dash.`
+      );
+      const qs = new URLSearchParams();
+      if (mk) qs.set('mk', mk);
+      if (rid) qs.set('rid', rid);
+      if (rn) qs.set('rn', rn);
+      if (tn) qs.set('tn', tn);
+      const repManifestHref = `/api/rep-manifest.json?${qs.toString()}`;
+
+      out = out
+        .replace(/<title>[\s\S]*?<\/title>/i, `<title>${repTitle}</title>`)
+        .replace(
+          /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="description" content="${repDesc}" />`
+        )
+        .replace(
+          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+          `<meta property="og:title" content="${repTitle}" />`
+        )
+        .replace(
+          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+          `<meta property="og:description" content="${repDesc}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="twitter:title" content="${repTitle}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="twitter:description" content="${repDesc}" />`
+        )
+        .replace(
+          /<meta\s+name="apple-mobile-web-app-title"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="apple-mobile-web-app-title" content="${repTitle}" />`
+        )
+        .replace(
+          /<meta\s+name="theme-color"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="theme-color" content="#FFFFFF" />`
+        )
+        .replace(/cd-share-card\.jpg/g, 'rep-share-card.jpg')
+        .replace(/\.\/cd-emblem-apple\.png/g, './rep-emblem-apple.png')
+        .replace(/\.\/cd-emblem-192\.png/g, './rep-emblem-192.png');
+
+      if (/<link[^>]+rel=["']manifest["'][^>]*>/i.test(out)) {
+        out = out.replace(
+          /<link[^>]+rel=["']manifest["'][^>]*>/i,
+          `<link rel="manifest" href="${escapeHtml(repManifestHref)}" />`
+        );
+      } else {
+        out = out.replace(
+          /<\/head>/i,
+          `  <link rel="manifest" href="${escapeHtml(repManifestHref)}" />\n  </head>`
+        );
+      }
+    }
+
+    return out;
   };
 
   if (process.env.NODE_ENV !== 'production') {

@@ -11,7 +11,6 @@ import {
   MessageCircle,
   Smartphone,
   X,
-  XCircle,
 } from 'lucide-react';
 import {
   compressReceiptImage,
@@ -22,6 +21,7 @@ import {
   SUBSCRIPTION_PLANS,
   submitSubscriptionRequest,
   subscribeMySubscription,
+  subscribePendingRequestStatus,
   type PaymentConfigRecord,
   type SubscriptionPlanType,
   type UserSubscriptionRecord,
@@ -87,6 +87,14 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
     );
     return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (!pendingLocal?.requestId) return;
+    const unsub = subscribePendingRequestStatus(pendingLocal.requestId, () => {
+      setPendingLocal(null);
+    });
+    return () => unsub();
+  }, [pendingLocal?.requestId]);
 
   const isPendingCurrent = Boolean(
     pendingLocal && (!sub || sub.lastRequestId !== pendingLocal.requestId)
@@ -273,11 +281,23 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           <div className="rounded-2xl border border-white/15 bg-black/30 p-3 space-y-2">
             {isPendingCurrent ? (
               <>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[#EAB308] shrink-0" />
-                  <p className="text-xs sm:text-sm font-extrabold text-[#EAB308]">
-                    طلبك قيد المراجعة الآن
-                  </p>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-[#EAB308] shrink-0" />
+                    <p className="text-xs sm:text-sm font-extrabold text-[#EAB308]">
+                      طلبك قيد المراجعة الآن
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      saveLocalPendingInfo(null);
+                      setPendingLocal(null);
+                    }}
+                    className="text-[11px] font-bold text-[#9AB3A4] hover:text-white underline shrink-0"
+                  >
+                    إلغاء وإرسال طلب جديد
+                  </button>
                 </div>
                 {whatsappSendUrl && (
                   <a
@@ -301,30 +321,6 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   <p className="text-[#B6C9BD]">
                     من <strong className="font-num">{sub.startDate}</strong> حتى{' '}
                     <strong className="font-num text-[#EAB308]">{sub.endDate}</strong>
-                  </p>
-                </div>
-              </div>
-            ) : sub?.status === 'canceled' ? (
-              <div className="flex items-start gap-2">
-                <XCircle className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-0.5">
-                  <p className="text-xs sm:text-sm font-extrabold text-amber-300">
-                    تم إلغاء الاشتراك
-                  </p>
-                  <p className="text-amber-100/80">
-                    {sub.adminNote || 'يمكنك الاشتراك أو التجديد الآن.'}
-                  </p>
-                </div>
-              </div>
-            ) : sub?.status === 'rejected' ? (
-              <div className="flex items-start gap-2">
-                <XCircle className="h-4 w-4 text-rose-300 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-0.5">
-                  <p className="text-xs sm:text-sm font-extrabold text-rose-300">
-                    تم رفض الطلب السابق
-                  </p>
-                  <p className="text-rose-200/85">
-                    {sub.adminNote || 'يرجى التأكد من صورة التحويل وإعادة الإرسال.'}
                   </p>
                 </div>
               </div>

@@ -54,6 +54,43 @@
         window.__cdDeferredPrompt = null;
         window.dispatchEvent(new CustomEvent('cd-app-installed'));
       });
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('rep') === '1' && params.get('mk') && params.get('rid')) {
+            var rn = (params.get('rn') || '').trim();
+            var tn = (params.get('tn') || '').trim();
+            var repTitle = rn ? ('مندوب ' + rn + ' · Cash Dash') : 'مندوب مبيعات · Cash Dash';
+            document.title = repTitle;
+            var iconEl = document.querySelector('link[rel="icon"]');
+            if (iconEl) iconEl.setAttribute('href', './rep-emblem-192.png');
+            var appleEl = document.querySelector('link[rel="apple-touch-icon"]');
+            if (appleEl) appleEl.setAttribute('href', './rep-emblem-apple.png');
+            var appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+            if (appleTitle) appleTitle.setAttribute('content', repTitle);
+            var themeEl = document.querySelector('meta[name="theme-color"]');
+            if (themeEl) themeEl.setAttribute('content', '#FFFFFF');
+
+            var mqs = new URLSearchParams();
+            mqs.set('mk', params.get('mk') || '');
+            mqs.set('rid', params.get('rid') || '');
+            if (rn) mqs.set('rn', rn);
+            if (tn) mqs.set('tn', tn);
+            var manifestHref = '/api/rep-manifest.json?' + mqs.toString();
+            var manifestEl = document.querySelector('link[rel="manifest"]');
+            if (manifestEl) {
+              manifestEl.setAttribute('href', manifestHref);
+            } else {
+              var newManifest = document.createElement('link');
+              newManifest.rel = 'manifest';
+              newManifest.href = manifestHref;
+              document.head.appendChild(newManifest);
+            }
+          }
+        } catch (err) {
+          // Ignore head bootstrap errors
+        }
+      })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

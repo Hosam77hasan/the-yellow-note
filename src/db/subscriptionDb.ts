@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   onSnapshot,
   serverTimestamp,
@@ -338,6 +339,60 @@ export function subscribeMySubscription(
   );
 }
 
+export function subscribePendingRequestStatus(
+  requestId: string,
+  onMissingOrResolved: (status: string | null) => void
+): Unsubscribe {
+  const statusRef = doc(db, 'subscriptionStatuses', requestId);
+  let active = true;
+
+  // Verify against server immediately so deleted/legacy missing requests clear right away
+  getDocFromServer(statusRef)
+    .then((snap) => {
+      if (!active) return;
+      if (!snap.exists()) {
+        saveLocalPendingInfo(null);
+        onMissingOrResolved(null);
+      } else {
+        const st = (snap.data()?.status as string | undefined) || null;
+        if (st && st !== 'pending') {
+          saveLocalPendingInfo(null);
+          onMissingOrResolved(st);
+        }
+      }
+    })
+    .catch(() => {
+      // Offline safe — do not clear while network is unreachable
+    });
+
+  const unsub = onSnapshot(
+    statusRef,
+    (snap) => {
+      if (!active) return;
+      if (!snap.metadata.fromCache && !snap.exists()) {
+        saveLocalPendingInfo(null);
+        onMissingOrResolved(null);
+        return;
+      }
+      if (snap.exists()) {
+        const st = (snap.data()?.status as string | undefined) || null;
+        if (st && st !== 'pending') {
+          saveLocalPendingInfo(null);
+          onMissingOrResolved(st);
+        }
+      }
+    },
+    () => {
+      // Offline / network error safe
+    }
+  );
+
+  return () => {
+    active = false;
+    unsub();
+  };
+}
+
 /**
  * Customer submits payment receipt with name + phone WITHOUT Google Sign-In.
  */
@@ -371,8 +426,17 @@ export async function submitSubscriptionRequest(params: {
     updatedAt: serverTimestamp(),
   };
 
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'subscriptionRequests', reqId), payload);
+  batch.set(doc(db, 'subscriptionStatuses', reqId), {
+    id: reqId,
+    clientKey,
+    status: 'pending' as const,
+    updatedAt: serverTimestamp(),
+  });
+
   try {
-    await setDoc(doc(db, 'subscriptionRequests', reqId), payload);
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -534,6 +598,9 @@ async function commitActivation(
   adminNote: string,
   adminToken?: string | null
 ): Promise<void> {
+  const statusRef = doc(db, 'subscriptionStatuses', request.id);
+  const statusSnap = await getDoc(statusRef).catch(() => null);
+
   const batch = writeBatch(db);
   const reqRef = doc(db, 'subscriptionRequests', request.id);
   const subRef = doc(db, 'subscriptions', request.clientKey);
@@ -545,6 +612,13 @@ async function commitActivation(
     endDate,
     updatedAt: serverTimestamp(),
   });
+
+  if (statusSnap?.exists()) {
+    batch.update(statusRef, {
+      status: 'active',
+      updatedAt: serverTimestamp(),
+    });
+  }
 
   batch.set(subRef, {
     clientKey: request.clientKey,
@@ -582,6 +656,9 @@ export async function adminCancelSubscriptionFromRequest(params: {
 }): Promise<void> {
   const { request, reason, adminToken } = params;
   const cleanNote = (reason || 'تم إلغاء الاشتراك من لوحة الإدارة').trim().slice(0, 300);
+  const statusRef = doc(db, 'subscriptionStatuses', request.id);
+  const statusSnap = await getDoc(statusRef).catch(() => null);
+
   const batch = writeBatch(db);
   const reqRef = doc(db, 'subscriptionRequests', request.id);
   const subRef = doc(db, 'subscriptions', request.clientKey);
@@ -592,6 +669,13 @@ export async function adminCancelSubscriptionFromRequest(params: {
     adminNote: cleanNote,
     updatedAt: serverTimestamp(),
   });
+
+  if (statusSnap?.exists()) {
+    batch.update(statusRef, {
+      status: 'canceled',
+      updatedAt: serverTimestamp(),
+    });
+  }
 
   batch.set(subRef, {
     clientKey: request.clientKey,
@@ -683,9 +767,13 @@ export async function adminRejectSubscription(
   adminToken?: string | null
 ): Promise<void> {
   const cleanNote = (reason || 'صورة التحويل غير مطابقة — يرجى إعادة الإرسال').trim().slice(0, 300);
+  const statusRef = doc(db, 'subscriptionStatuses', request.id);
+  const statusSnap = await getDoc(statusRef).catch(() => null);
+  const subRef = doc(db, 'subscriptions', request.clientKey);
+  const existingSubSnap = await getDoc(subRef).catch(() => null);
+
   const batch = writeBatch(db);
   const reqRef = doc(db, 'subscriptionRequests', request.id);
-  const subRef = doc(db, 'subscriptions', request.clientKey);
   const today = todayDateStr();
 
   batch.update(reqRef, {
@@ -694,18 +782,31 @@ export async function adminRejectSubscription(
     updatedAt: serverTimestamp(),
   });
 
-  batch.set(subRef, {
-    clientKey: request.clientKey,
-    tradeName: request.tradeName,
-    planType: request.planType,
-    amount: request.amount,
-    status: 'rejected',
-    startDate: request.startDate || today,
-    endDate: request.endDate || today,
-    lastRequestId: request.id,
-    adminNote: cleanNote,
-    updatedAt: serverTimestamp(),
-  });
+  if (statusSnap?.exists()) {
+    batch.update(statusRef, {
+      status: 'rejected',
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  // Only update subscriptions/{clientKey} if there is no active subscription
+  const existingSub = existingSubSnap?.exists()
+    ? (existingSubSnap.data() as UserSubscriptionRecord)
+    : null;
+  if (!existingSub || existingSub.status !== 'active') {
+    batch.set(subRef, {
+      clientKey: request.clientKey,
+      tradeName: request.tradeName,
+      planType: request.planType,
+      amount: request.amount,
+      status: 'rejected',
+      startDate: request.startDate || today,
+      endDate: request.endDate || today,
+      lastRequestId: request.id,
+      adminNote: cleanNote,
+      updatedAt: serverTimestamp(),
+    });
+  }
 
   try {
     await batch.commit();
@@ -729,33 +830,27 @@ export async function adminDeleteRequestCard(
   const requestId = typeof request === 'string' ? request : request.id;
   const path = `subscriptionRequests/${requestId}`;
 
-  if (typeof request !== 'string' && request.status === 'pending') {
-    const today = todayDateStr();
-    const note = 'تم رفض الطلب وإغلاقه من لوحة الإدارة';
-    const batch = writeBatch(db);
-    batch.delete(doc(db, 'subscriptionRequests', requestId));
-    batch.set(doc(db, 'subscriptions', request.clientKey), {
-      clientKey: request.clientKey,
-      tradeName: request.tradeName,
-      planType: request.planType,
-      amount: request.amount,
-      status: 'rejected',
-      startDate: request.startDate || today,
-      endDate: request.endDate || today,
-      lastRequestId: request.id,
-      adminNote: note,
-      updatedAt: serverTimestamp(),
-    });
-    try {
-      await batch.commit();
-      return;
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, path);
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'subscriptionRequests', requestId));
+  batch.delete(doc(db, 'subscriptionStatuses', requestId));
+
+  if (typeof request !== 'string') {
+    const subRef = doc(db, 'subscriptions', request.clientKey);
+    const subSnap = await getDoc(subRef).catch(() => null);
+    if (subSnap?.exists()) {
+      const subData = subSnap.data() as UserSubscriptionRecord;
+      // If the user doesn't have an active subscription and this card caused a rejected/canceled state, clear it cleanly
+      if (
+        subData.status !== 'active' &&
+        (subData.lastRequestId === requestId || request.status !== 'active')
+      ) {
+        batch.delete(subRef);
+      }
     }
   }
 
   try {
-    await deleteDoc(doc(db, 'subscriptionRequests', requestId));
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }

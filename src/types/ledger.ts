@@ -79,6 +79,8 @@ export interface Invoice {
   invoiceNumber: number;
   customerId: string | null;
   customerName: string;
+  repId?: string | null;
+  repName?: string | null;
   items: InvoiceItem[];
   subtotal: number;
   totalDiscount: number;
@@ -90,6 +92,15 @@ export interface Invoice {
   notes: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SalesRep {
+  id: string;
+  name: string;
+  phone: string;
+  notes: string;
+  active: boolean;
+  createdAt: string;
 }
 
 export interface Payment {

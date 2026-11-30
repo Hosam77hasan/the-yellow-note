@@ -4,10 +4,12 @@ import {
   doc,
   getDoc,
   getDocs,
+  onSnapshot,
   runTransaction,
   setDoc,
   updateDoc,
   writeBatch,
+  type Unsubscribe,
 } from 'firebase/firestore';
 import type {
   AppSettings,
@@ -18,6 +20,7 @@ import type {
   Payment,
   Product,
   ReturnRecord,
+  SalesRep,
   SecurityQuestionAnswer,
   UnitType,
 } from '../types/ledger';
@@ -38,6 +41,19 @@ interface MerchantAccountDoc {
 }
 
 const initPromises = new Map<string, Promise<void>>();
+let merchantClientKeyOverride: string | null = null;
+
+export function setMerchantClientKeyOverride(mk: string | null): void {
+  if (mk && /^[a-zA-Z0-9_-]{24,64}$/.test(mk)) {
+    merchantClientKeyOverride = mk;
+  } else {
+    merchantClientKeyOverride = null;
+  }
+}
+
+export function getEffectiveMerchantClientKey(): string {
+  return merchantClientKeyOverride || getOrCreateClientKey();
+}
 
 function merchantRef(clientKey: string) {
   return doc(db, 'merchants', clientKey);
@@ -66,6 +82,9 @@ function sanitizeId(rawId: string, prefix: string): string {
 }
 
 async function ensureMerchantInitialized(): Promise<string> {
+  if (merchantClientKeyOverride) {
+    return merchantClientKeyOverride;
+  }
   const clientKey = getOrCreateClientKey();
   const existingPromise = initPromises.get(clientKey);
   if (existingPromise) {
@@ -117,8 +136,13 @@ async function ensureMerchantInitialized(): Promise<string> {
   return clientKey;
 }
 
-async function wipeAllMerchantSubcollections(clientKey: string): Promise<void> {
-  const subNames = ['invoices', 'payments', 'returns', 'customers', 'products', 'categories'] as const;
+async function wipeAllMerchantSubcollections(
+  clientKey: string,
+  includeSalesReps = true
+): Promise<void> {
+  const subNames = includeSalesReps
+    ? (['invoices', 'payments', 'returns', 'customers', 'products', 'categories', 'salesReps'] as const)
+    : (['invoices', 'payments', 'returns', 'customers', 'products', 'categories'] as const);
   const snaps = await Promise.all(
     subNames.map((sub) => getDocs(merchantSubCollection(clientKey, sub)))
   );
@@ -141,6 +165,7 @@ export interface AllLedgerData {
   invoices: Invoice[];
   payments: Payment[];
   returns: ReturnRecord[];
+  salesReps: SalesRep[];
 }
 
 export async function loadAllLedgerData(): Promise<AllLedgerData> {
@@ -148,15 +173,17 @@ export async function loadAllLedgerData(): Promise<AllLedgerData> {
   const basePath = `merchants/${clientKey}`;
 
   try {
-    const [accountSnap, catSnap, prodSnap, custSnap, invSnap, paySnap, retSnap] = await Promise.all([
-      getDoc(merchantRef(clientKey)),
-      getDocs(merchantSubCollection(clientKey, 'categories')),
-      getDocs(merchantSubCollection(clientKey, 'products')),
-      getDocs(merchantSubCollection(clientKey, 'customers')),
-      getDocs(merchantSubCollection(clientKey, 'invoices')),
-      getDocs(merchantSubCollection(clientKey, 'payments')),
-      getDocs(merchantSubCollection(clientKey, 'returns')),
-    ]);
+    const [accountSnap, catSnap, prodSnap, custSnap, invSnap, paySnap, retSnap, repSnap] =
+      await Promise.all([
+        getDoc(merchantRef(clientKey)),
+        getDocs(merchantSubCollection(clientKey, 'categories')),
+        getDocs(merchantSubCollection(clientKey, 'products')),
+        getDocs(merchantSubCollection(clientKey, 'customers')),
+        getDocs(merchantSubCollection(clientKey, 'invoices')),
+        getDocs(merchantSubCollection(clientKey, 'payments')),
+        getDocs(merchantSubCollection(clientKey, 'returns')),
+        getDocs(merchantSubCollection(clientKey, 'salesReps')),
+      ]);
 
     const accountData = accountSnap.exists() ? (accountSnap.data() as MerchantAccountDoc) : null;
     const settings: AppSettings | null =
@@ -240,7 +267,11 @@ export async function loadAllLedgerData(): Promise<AllLedgerData> {
       })
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-    return { settings, categories, products, customers, invoices, payments, returns };
+    const salesReps: SalesRep[] = repSnap.docs
+      .map((d) => d.data() as SalesRep)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    return { settings, categories, products, customers, invoices, payments, returns, salesReps };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, basePath);
   }
@@ -254,7 +285,7 @@ export async function saveAppSettings(
   const path = `merchants/${clientKey}`;
   try {
     if (options?.isFirstOnboarding) {
-      await wipeAllMerchantSubcollections(clientKey);
+      await wipeAllMerchantSubcollections(clientKey, true);
       await updateDoc(merchantRef(clientKey), {
         configured: true,
         tradeName: settings.tradeName.trim().slice(0, 120),
@@ -286,7 +317,7 @@ export async function resetMerchantLedgerData(
   const basePath = `merchants/${clientKey}`;
 
   try {
-    await wipeAllMerchantSubcollections(clientKey);
+    await wipeAllMerchantSubcollections(clientKey, mode === 'reset_full_account');
 
     const nowIso = new Date().toISOString();
     if (mode === 'reset_full_account') {
@@ -555,6 +586,8 @@ export async function saveInvoiceWithStock(
     const invMutableFields = {
       customerId: invoice.customerId ? invoice.customerId.slice(0, 128) : null,
       customerName: invoice.customerName.trim().slice(0, 160),
+      repId: invoice.repId ? sanitizeId(invoice.repId, 'rep').slice(0, 128) : null,
+      repName: invoice.repName ? invoice.repName.trim().slice(0, 120) : null,
       items: invoice.items.slice(0, 200),
       subtotal: invoice.subtotal,
       totalDiscount: invoice.totalDiscount,
@@ -698,6 +731,151 @@ export async function addReturnAndRestock(ret: ReturnRecord): Promise<void> {
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+export async function saveSalesRep(rep: SalesRep): Promise<void> {
+  const clientKey = await ensureMerchantInitialized();
+  const id = sanitizeId(rep.id, 'rep');
+  const path = `merchants/${clientKey}/salesReps/${id}`;
+  const ref = merchantSubDoc(clientKey, 'salesReps', id);
+  const payload = {
+    name: rep.name.trim().slice(0, 120),
+    phone: rep.phone.trim().slice(0, 40),
+    notes: rep.notes.trim().slice(0, 300),
+    active: Boolean(rep.active),
+  };
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      await updateDoc(ref, payload);
+    } else {
+      await setDoc(ref, {
+        id,
+        ...payload,
+        createdAt: rep.createdAt.slice(0, 40),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteSalesRep(repId: string): Promise<void> {
+  const clientKey = await ensureMerchantInitialized();
+  const cleanId = sanitizeId(repId, 'rep');
+  const path = `merchants/${clientKey}/salesReps/${cleanId}`;
+  try {
+    await deleteDoc(merchantSubDoc(clientKey, 'salesReps', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export function subscribeRepAccess(
+  merchantKey: string,
+  repId: string,
+  onStatus: (status: {
+    loaded: boolean;
+    exists: boolean;
+    active: boolean;
+    rep: SalesRep | null;
+    tradeName: string;
+    workStarted: boolean;
+  }) => void,
+  onError?: (err: unknown) => void
+): Unsubscribe {
+  const cleanRepId = sanitizeId(repId, 'rep');
+  let merchantLoaded = false;
+  let repLoaded = false;
+  let tradeName = 'Cash Dash';
+  let workStarted = false;
+  let repData: SalesRep | null = null;
+  let repExists = false;
+
+  const emit = () => {
+    if (!merchantLoaded || !repLoaded) return;
+    onStatus({
+      loaded: true,
+      exists: repExists,
+      active: Boolean(repExists && repData?.active && workStarted),
+      rep: repData,
+      tradeName,
+      workStarted,
+    });
+  };
+
+  const unsubMerchant = onSnapshot(
+    merchantRef(merchantKey),
+    (snap) => {
+      merchantLoaded = true;
+      if (snap.exists()) {
+        const d = snap.data() as MerchantAccountDoc;
+        tradeName = d.tradeName || 'Cash Dash';
+        workStarted = Boolean(d.workStarted);
+      } else {
+        tradeName = 'Cash Dash';
+        workStarted = false;
+      }
+      emit();
+    },
+    (err) => onError?.(err)
+  );
+
+  const unsubRep = onSnapshot(
+    merchantSubDoc(merchantKey, 'salesReps', cleanRepId),
+    (snap) => {
+      repLoaded = true;
+      if (snap.exists()) {
+        repExists = true;
+        repData = snap.data() as SalesRep;
+      } else {
+        repExists = false;
+        repData = null;
+      }
+      emit();
+    },
+    (err) => onError?.(err)
+  );
+
+  return () => {
+    unsubMerchant();
+    unsubRep();
+  };
+}
+
+export function subscribeMerchantLiveSync(onSyncNeeded: () => void): Unsubscribe {
+  const clientKey = getEffectiveMerchantClientKey();
+  const subNames = ['categories', 'products', 'customers', 'invoices', 'salesReps'] as const;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const initialSeen = new Set<string>();
+
+  const scheduleSync = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      onSyncNeeded();
+    }, 180);
+  };
+
+  const unsubs = subNames.map((sub) =>
+    onSnapshot(
+      merchantSubCollection(clientKey, sub),
+      () => {
+        if (!initialSeen.has(sub)) {
+          initialSeen.add(sub);
+          return;
+        }
+        scheduleSync();
+      },
+      () => {
+        // Ignore transient offline snapshot listeners
+      }
+    )
+  );
+
+  return () => {
+    if (timer) clearTimeout(timer);
+    unsubs.forEach((u) => u());
+  };
 }
 
 export function computeCustomerBalance(

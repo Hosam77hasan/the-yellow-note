@@ -56,6 +56,18 @@
         "endDate", "createdAt", "updatedAt"
       ]
     },
+    "SubscriptionStatus": {
+      "title": "SubscriptionStatus",
+      "description": "Lightweight non-PII status tracker per subscription request ID so clients detect deletion or resolution immediately.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientKey": { "type": "string", "minLength": 24, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "active", "rejected", "canceled"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientKey", "status", "updatedAt"]
+    },
     "UserSubscription": {
       "title": "UserSubscription",
       "description": "Authoritative subscription status per device clientKey managed strictly by admins.",
@@ -149,6 +161,8 @@
         "invoiceNumber": { "type": "number" },
         "customerId": { "type": "string", "maxLength": 128 },
         "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "repId": { "type": "string", "maxLength": 128 },
+        "repName": { "type": "string", "maxLength": 120 },
         "items": { "type": "array" },
         "subtotal": { "type": "number" },
         "totalDiscount": { "type": "number" },
@@ -166,6 +180,20 @@
         "subtotal", "totalDiscount", "invoiceDiscount", "totalAmount",
         "paidAmount", "remainingAmount", "status", "notes", "createdAt", "updatedAt"
       ]
+    },
+    "MerchantSalesRep": {
+      "title": "MerchantSalesRep",
+      "description": "Sales representative assigned by merchant with restricted invoice-only PWA access.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "phone", "notes", "active", "createdAt"]
     },
     "MerchantPayment": {
       "title": "MerchantPayment",
@@ -232,6 +260,10 @@
       "schema": { "$ref": "#/entities/SubscriptionRequest" },
       "description": "Subscription payment requests created by users with receipt screenshots; readable, updatable, and deletable strictly by admins."
     },
+    "/subscriptionStatuses/{requestId}": {
+      "schema": { "$ref": "#/entities/SubscriptionStatus" },
+      "description": "Non-PII request status mirror readable by requestId; created atomically with subscriptionRequests and updated/deleted by admins."
+    },
     "/subscriptions/{clientKey}": {
       "schema": { "$ref": "#/entities/UserSubscription" },
       "description": "Authoritative subscription status keyed by private high-entropy clientKey; writable only by admins."
@@ -263,6 +295,10 @@
     "/merchants/{clientKey}/returns/{returnId}": {
       "schema": { "$ref": "#/entities/MerchantReturn" },
       "description": "Merchant product return records."
+    },
+    "/merchants/{clientKey}/salesReps/{repId}": {
+      "schema": { "$ref": "#/entities/MerchantSalesRep" },
+      "description": "Merchant sales representatives."
     },
     "/deviceTrials/{deviceHash}": {
       "schema": { "$ref": "#/entities/DeviceTrial" },

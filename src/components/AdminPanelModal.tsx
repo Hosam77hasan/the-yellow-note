@@ -224,11 +224,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
     setStatusMsg(null);
     try {
       await adminDeleteRequestCard(req);
-      setStatusMsg(
-        req.status === 'pending'
-          ? `تم رفض وإزالة طلب "${req.tradeName}" — سيظهر للعميل تم رفض الطلب.`
-          : `تم مسح كارت "${req.tradeName}".`
-      );
+      setStatusMsg(`تم إغلاق ومسح كارت "${req.tradeName}" بنجاح.`);
       await loadExtraAdminData();
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : 'تعذر مسح الكارت.');
@@ -548,8 +544,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleDeleteRequestCard(req)}
-                            title={req.status === 'pending' ? 'رفض وإغلاق الطلب' : 'مسح الكارت'}
-                            aria-label={req.status === 'pending' ? 'رفض وإغلاق الطلب' : 'مسح الكارت'}
+                            title="مسح وإغلاق الكارت"
+                            aria-label="مسح وإغلاق الكارت"
                             className="absolute top-3 left-3 flex h-8 w-8 items-center justify-center rounded-full border border-rose-400/35 bg-rose-950/50 text-rose-300 hover:bg-rose-600 hover:text-white transition disabled:opacity-40"
                           >
                             <X className="h-4 w-4" />

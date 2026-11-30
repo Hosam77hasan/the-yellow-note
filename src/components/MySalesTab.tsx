@@ -8,6 +8,7 @@ import type {
   Payment,
   Product,
   ReturnRecord,
+  SalesRep,
 } from '../types/ledger';
 import {
   computeCustomerBalance,
@@ -25,6 +26,7 @@ interface MySalesTabProps {
   invoices: Invoice[];
   payments: Payment[];
   returns: ReturnRecord[];
+  salesReps?: SalesRep[];
   onDataChanged: () => Promise<void>;
   isPreviewMode?: boolean;
   onPromptRealSetup?: (actionLabel?: string) => void;
@@ -40,12 +42,14 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
   invoices,
   payments,
   returns,
+  salesReps = [],
   onDataChanged,
   isPreviewMode = false,
   onPromptRealSetup,
 }) => {
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [activeFilter, setActiveFilter] = useState<SalesViewFilter>('all');
+  const [selectedRepFilter, setSelectedRepFilter] = useState<string>('all');
   const detailsRef = useRef<HTMLDivElement | null>(null);
 
   const summary = useMemo(() => {
@@ -120,22 +124,44 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
   };
 
   const filteredInvoices = useMemo(() => {
+    let base: Invoice[];
     switch (activeFilter) {
       case 'today':
-        return summary.todayInvoices;
+        base = summary.todayInvoices;
+        break;
       case 'week':
-        return summary.weekInvoices;
+        base = summary.weekInvoices;
+        break;
       case 'month':
-        return summary.monthInvoices;
+        base = summary.monthInvoices;
+        break;
       case 'year':
-        return summary.yearInvoices;
+        base = summary.yearInvoices;
+        break;
       case 'credit':
-        return summary.creditInvoices;
+        base = summary.creditInvoices;
+        break;
       case 'all':
       default:
-        return invoices;
+        base = invoices;
+        break;
     }
-  }, [activeFilter, invoices, summary]);
+    if (selectedRepFilter !== 'all') {
+      base = base.filter((inv) => (inv.repId || '') === selectedRepFilter);
+    }
+    return base;
+  }, [activeFilter, invoices, summary, selectedRepFilter]);
+
+  const repOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const r of salesReps) map.set(r.id, r.name);
+    for (const inv of invoices) {
+      if (inv.repId && inv.repName && !map.has(inv.repId)) {
+        map.set(inv.repId, inv.repName);
+      }
+    }
+    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
+  }, [salesReps, invoices]);
 
   const filterTitleMap: Record<SalesViewFilter, string> = {
     all: `كل عمليات البيع (${invoices.length})`,
@@ -385,19 +411,35 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
 
       {/* Dynamic Details Panel */}
       <div ref={detailsRef} className="glass-panel rounded-2xl overflow-hidden">
-        <div className="border-b border-white/10 bg-[#15241C] px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div className="border-b border-white/10 bg-[#15241C] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xs sm:text-sm font-extrabold text-white">
             {filterTitleMap[activeFilter]}
           </h3>
-          {activeFilter !== 'all' && (
-            <button
-              type="button"
-              onClick={() => setActiveFilter('all')}
-              className="rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-[#DCE9E1]"
-            >
-              عرض كل العمليات
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {activeFilter !== 'new_customers' && repOptions.length > 0 && (
+              <select
+                value={selectedRepFilter}
+                onChange={(e) => setSelectedRepFilter(e.target.value)}
+                className="min-h-[30px] rounded-lg border border-white/15 bg-[#0A110D] px-2 text-[11px] font-bold text-[#DCE9E1]"
+              >
+                <option value="all">كل المبيعات والمناديب</option>
+                {repOptions.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    مندوب: {r.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            {activeFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setActiveFilter('all')}
+                className="rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-[#DCE9E1]"
+              >
+                عرض كل العمليات
+              </button>
+            )}
+          </div>
         </div>
 
         {activeFilter === 'new_customers' ? (
@@ -467,9 +509,16 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
                     className="px-3.5 py-2.5 flex items-center justify-between gap-2.5 hover:bg-white/5 cursor-pointer transition"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-[#E8F0EC] truncate">
-                        #{inv.invoiceNumber} — {inv.customerName}
-                      </p>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="text-xs sm:text-sm font-bold text-[#E8F0EC] truncate">
+                          #{inv.invoiceNumber} — {inv.customerName}
+                        </p>
+                        {inv.repName && (
+                          <span className="rounded-md bg-white/10 border border-white/15 px-1.5 py-0.5 text-[10px] font-bold text-[#9AC5AE]">
+                            المندوب: {inv.repName}
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[11px] text-[#8EA698]">
                         {formatDateTimeAr(inv.createdAt)} · {inv.items.length} أصناف ·{' '}
                         <span

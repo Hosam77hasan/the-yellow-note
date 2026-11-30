@@ -294,6 +294,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                     {formatDateTimeAr(inv.createdAt)} · الإجمالي{' '}
                     <span className="font-num">{formatMoney(inv.totalAmount)}</span> ج.م · دفع{' '}
                     <span className="font-num text-[#6CC497]">{formatMoney(inv.paidAmount)}</span>
+                    {inv.repName ? ` · المندوب: ${inv.repName}` : ''}
                   </p>
                 </div>
                 <span className="font-num text-xs font-extrabold text-rose-300 shrink-0">
@@ -638,9 +639,14 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                                         : 'مديونية'}
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-[#8EA698] flex items-center gap-1 mt-0.5">
+                                <p className="text-[11px] text-[#8EA698] flex items-center gap-1.5 flex-wrap mt-0.5">
                                   <Calendar className="h-3 w-3 text-[#6CC497]" />
                                   <span>{formatDateTimeAr(inv.createdAt)}</span>
+                                  {inv.repName && (
+                                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-[#9AC5AE]">
+                                      المندوب: {inv.repName}
+                                    </span>
+                                  )}
                                 </p>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">

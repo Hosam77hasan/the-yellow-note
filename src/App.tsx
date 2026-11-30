@@ -8,8 +8,14 @@ import type {
   Payment,
   Product,
   ReturnRecord,
+  SalesRep,
 } from './types/ledger';
-import { loadAllLedgerData, saveAppSettings, saveCategory } from './db/ledgerDb';
+import {
+  loadAllLedgerData,
+  saveAppSettings,
+  saveCategory,
+  subscribeMerchantLiveSync,
+} from './db/ledgerDb';
 import { getDemoPreviewData, PREVIEW_CATEGORIES_META } from './db/demoPreviewData';
 import { AppLogo } from './components/AppLogo';
 import { AuthGate } from './components/AuthGate';
@@ -24,10 +30,13 @@ import { CustomersTab } from './components/CustomersTab';
 import { DebtTab } from './components/DebtTab';
 import { ProductsTab } from './components/ProductsTab';
 import { MySalesTab } from './components/MySalesTab';
+import { SalesRepsTab } from './components/SalesRepsTab';
+import { RepWorkspace } from './components/RepWorkspace';
 import {
   loadLocalPendingInfo,
   saveLocalPendingInfo,
   subscribeMySubscription,
+  subscribePendingRequestStatus,
   type UserSubscriptionRecord,
 } from './db/subscriptionDb';
 import { showInstantNotification } from './utils/pushNotifications';
@@ -37,7 +46,7 @@ import {
 } from './utils/deviceTrial';
 import { tryEnterFullscreen } from './utils/fullscreen';
 
-type AppTab = 'home' | 'products' | 'sale' | 'customers' | 'debt' | 'sales';
+type AppTab = 'home' | 'products' | 'sale' | 'customers' | 'debt' | 'sales' | 'reps';
 
 const TAB_TITLES: Record<AppTab, string> = {
   home: 'حساباتي',
@@ -46,9 +55,52 @@ const TAB_TITLES: Record<AppTab, string> = {
   debt: 'المديونية',
   products: 'منتجاتي والمخزن',
   sales: 'مبيعاتي والتقارير',
+  reps: 'مناديب البيع',
 };
 
+interface RepLaunchParams {
+  mk: string;
+  rid: string;
+  rn: string;
+  tn: string;
+}
+
+function readRepLaunchParams(): RepLaunchParams | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('rep') !== '1') return null;
+    const mk = (params.get('mk') || '').trim();
+    const rid = (params.get('rid') || '').trim();
+    if (!/^[a-zA-Z0-9_-]{24,64}$/.test(mk) || !/^[a-zA-Z0-9_-]{1,128}$/.test(rid)) {
+      return null;
+    }
+    return {
+      mk,
+      rid,
+      rn: (params.get('rn') || '').trim(),
+      tn: (params.get('tn') || '').trim(),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
+  const repLaunch = useMemo(() => readRepLaunchParams(), []);
+  if (repLaunch) {
+    return (
+      <RepWorkspace
+        merchantKey={repLaunch.mk}
+        repId={repLaunch.rid}
+        initialRepName={repLaunch.rn}
+        initialTradeName={repLaunch.tn}
+      />
+    );
+  }
+  return <MerchantOwnerApp />;
+}
+
+function MerchantOwnerApp() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -69,6 +121,7 @@ export default function App() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [returns, setReturns] = useState<ReturnRecord[]>([]);
+  const [salesReps, setSalesReps] = useState<SalesRep[]>([]);
   const [selectedSaleCustomerId, setSelectedSaleCustomerId] = useState<string | null>(null);
 
   // Device 7-day trial & live subscription state
@@ -90,6 +143,7 @@ export default function App() {
       setInvoices(data.invoices);
       setPayments(data.payments);
       setReturns(data.returns);
+      setSalesReps(data.salesReps);
       // Preview mode when account is unconfigured or workStarted is false
       if (!data.settings || !data.settings.workStarted) {
         setUnlocked(true);
@@ -110,6 +164,15 @@ export default function App() {
       .then((anchor) => setTrialFirstSeenMs(anchor.firstSeenMs))
       .catch(() => {});
   }, [refreshData]);
+
+  // Live Firestore sync so invoices from sales reps appear instantly on owner's device
+  useEffect(() => {
+    if (!unlocked || !settings?.workStarted) return;
+    const unsub = subscribeMerchantLiveSync(() => {
+      refreshData();
+    });
+    return () => unsub();
+  }, [unlocked, settings?.workStarted, refreshData]);
 
   // Periodically re-evaluate time-based expiry & countdown when returning to app
   useEffect(() => {
@@ -161,6 +224,21 @@ export default function App() {
     );
     return () => unsub();
   }, []);
+
+  // Automatically clear stale/deleted pending request status in background on app start
+  useEffect(() => {
+    const pendingLocal = loadLocalPendingInfo();
+    if (!pendingLocal?.requestId) return;
+    const unsub = subscribePendingRequestStatus(pendingLocal.requestId, () => {});
+    return () => unsub();
+  }, []);
+
+  // Auto-dismiss transient top alert after 6 seconds
+  useEffect(() => {
+    if (!liveAlert) return;
+    const id = setTimeout(() => setLiveAlert(null), 6000);
+    return () => clearTimeout(id);
+  }, [liveAlert]);
 
   const accessState = useMemo(() => {
     void timeTick;
@@ -530,6 +608,7 @@ export default function App() {
                   invoices={activeInvoices}
                   payments={activePayments}
                   returns={activeReturns}
+                  salesReps={isPreviewMode ? [] : salesReps}
                   accessState={accessState}
                   isPreviewMode={isPreviewMode}
                   onStartRealWork={() => openRealSetup('setup')}
@@ -538,6 +617,7 @@ export default function App() {
                   onOpenDebt={() => navigateToTab('debt')}
                   onOpenProducts={() => navigateToTab('products')}
                   onOpenMySales={() => navigateToTab('sales')}
+                  onOpenReps={() => navigateToTab('reps')}
                   onOpenSubscription={() => openModalWithHistory('subscription')}
                 />
               )}
@@ -614,6 +694,18 @@ export default function App() {
                   invoices={activeInvoices}
                   payments={activePayments}
                   returns={activeReturns}
+                  salesReps={isPreviewMode ? [] : salesReps}
+                  onDataChanged={refreshData}
+                  isPreviewMode={isPreviewMode}
+                  onPromptRealSetup={(label) => openRealSetup('prompt', label)}
+                />
+              )}
+
+              {activeTab === 'reps' && (
+                <SalesRepsTab
+                  tradeName={tradeName}
+                  salesReps={isPreviewMode ? [] : salesReps}
+                  invoices={activeInvoices}
                   onDataChanged={refreshData}
                   isPreviewMode={isPreviewMode}
                   onPromptRealSetup={(label) => openRealSetup('prompt', label)}

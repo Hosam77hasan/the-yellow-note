@@ -11,6 +11,29 @@ declare let self: ServiceWorkerGlobalScope & {
 
 self.skipWaiting();
 
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.mode === 'navigate') {
+    const url = new URL(req.url);
+    if (url.searchParams.get('rep') === '1') {
+      event.respondWith(
+        fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open('rep-shell-cache').then((cache) => cache.put(req, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(async () => {
+            const cache = await caches.open('rep-shell-cache');
+            return (await cache.match(req)) || (await caches.match('./index.html')) || Response.error();
+          })
+      );
+    }
+  }
+});
+
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 

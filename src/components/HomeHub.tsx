@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertTriangle, ChevronLeft, Crown, Rocket, Wallet } from 'lucide-react';
-import type { Customer, Invoice, Payment, Product, ReturnRecord } from '../types/ledger';
+import type { Customer, Invoice, Payment, Product, ReturnRecord, SalesRep } from '../types/ledger';
 import { computeCustomerBalance } from '../db/ledgerDb';
 import { formatMoney } from '../utils/formatters';
 import type { AccessState } from '../utils/deviceTrial';
@@ -13,6 +13,7 @@ interface HomeHubProps {
   invoices: Invoice[];
   payments: Payment[];
   returns: ReturnRecord[];
+  salesReps: SalesRep[];
   accessState: AccessState;
   isPreviewMode?: boolean;
   onStartRealWork?: () => void;
@@ -21,6 +22,7 @@ interface HomeHubProps {
   onOpenDebt: () => void;
   onOpenProducts: () => void;
   onOpenMySales: () => void;
+  onOpenReps: () => void;
   onOpenSubscription: () => void;
 }
 
@@ -42,6 +44,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   invoices,
   payments,
   returns,
+  salesReps,
   accessState,
   isPreviewMode = false,
   onStartRealWork,
@@ -50,6 +53,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   onOpenDebt,
   onOpenProducts,
   onOpenMySales,
+  onOpenReps,
   onOpenSubscription,
 }) => {
   const [chartMode, setChartMode] = useState<ChartViewMode>('products');
@@ -500,189 +504,227 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </motion.button>
       </div>
 
-      {/* Large White Analytics Card with Circular Donut Chart (~4-card visual footprint) */}
-      <motion.section
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="white-key rounded-2xl p-4 sm:p-5 text-[#0B1610] space-y-4"
-        aria-label="ملخص النسب والرسم البياني"
-      >
-        {/* Header + Interactive Segmented Switch */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-[#0B1610]">
-              مؤشرات النشاط والنسب
-            </h2>
-            <p className="text-[11px] font-bold text-neutral-600">
-              {chartMode === 'products'
-                ? stats.usingSalesForProducts
-                  ? 'نسب المنتجات الأكثر مبيعاً'
-                  : 'نسب المنتجات المتوفرة بالمخزن'
-                : chartMode === 'sales'
-                  ? 'نسبة المبيعات المحصّلة مقابل المديونية'
-                  : 'نسبة العملاء الجدد والعملاء القدام'}
-            </p>
-          </div>
+      {/* Split Bottom Section: Rounded White Analytics Card + Carved-Out Sales Reps Card */}
+      <div className="grid grid-cols-12 gap-2.5 sm:gap-3.5 items-stretch">
+        {/* White Analytics Card with Oval/Rounded Borders */}
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="col-span-8 sm:col-span-8 lg:col-span-9 white-key rounded-[28px] p-3 sm:p-5 text-[#0B1610] flex flex-col justify-between gap-3 sm:gap-4"
+          aria-label="ملخص النسب والرسم البياني"
+        >
+          {/* Header + Interactive Segmented Switch */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-xs sm:text-base font-extrabold text-[#0B1610] truncate">
+                مؤشرات النشاط والنسب
+              </h2>
+              <p className="text-[10px] sm:text-[11px] font-bold text-neutral-600 truncate">
+                {chartMode === 'products'
+                  ? stats.usingSalesForProducts
+                    ? 'نسب المنتجات الأكثر مبيعاً'
+                    : 'نسب المنتجات بالمخزن'
+                  : chartMode === 'sales'
+                    ? 'المبيعات المحصّلة مقابل المديونية'
+                    : 'العملاء الجدد والقدام'}
+              </p>
+            </div>
 
-          <div className="flex items-center gap-1 rounded-xl bg-neutral-200/80 p-1 self-start sm:self-auto">
-            {(
-              [
-                ['products', 'المنتجات'],
-                ['sales', 'المبيعات'],
-                ['customers', 'العملاء'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setChartMode(key)}
-                className={`min-h-[34px] rounded-lg px-3 text-[11px] font-extrabold whitespace-nowrap transition ${
-                  chartMode === key
-                    ? 'bg-[#0B1610] text-white shadow-sm'
-                    : 'text-neutral-700 hover:text-[#0B1610]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Circular Donut Chart + Breakdown Legend */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-          {/* SVG Donut Chart */}
-          <div className="sm:col-span-5 flex items-center justify-center">
-            <div className="relative h-40 w-40 sm:h-44 sm:w-44 shrink-0">
-              <svg viewBox="0 0 140 140" className="h-full w-full">
-                <circle
-                  cx="70"
-                  cy="70"
-                  r={donutRadius}
-                  fill="none"
-                  stroke="#E5E7EB"
-                  strokeWidth="20"
-                />
-                {donutSegments.length > 0 && (
-                  <g transform="rotate(-90 70 70)">
-                    {donutSegments.map((seg, i) => (
-                      <circle
-                        key={`${seg.label}-${i}`}
-                        cx="70"
-                        cy="70"
-                        r={donutRadius}
-                        fill="none"
-                        stroke={seg.color}
-                        strokeWidth="20"
-                        strokeDasharray={`${seg.segLen} ${donutCircumference}`}
-                        strokeDashoffset={seg.offset}
-                      />
-                    ))}
-                  </g>
-                )}
-              </svg>
-
-              {/* Center Metric Readout */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-                <span className="font-num text-lg sm:text-xl font-extrabold text-[#0B1610] tabular-nums leading-tight">
-                  {chartMode === 'products'
-                    ? `${products.length}`
-                    : chartMode === 'sales'
-                      ? `${stats.collectionPct}%`
-                      : `${customers.length}`}
-                </span>
-                <span className="text-[10px] font-extrabold text-neutral-600 mt-0.5">
-                  {chartMode === 'products'
-                    ? 'صنف'
-                    : chartMode === 'sales'
-                      ? 'تحصيل المبيعات'
-                      : 'إجمالي العملاء'}
-                </span>
-              </div>
+            <div className="flex items-center gap-0.5 sm:gap-1 rounded-xl bg-neutral-200/80 p-0.5 sm:p-1 self-start sm:self-auto max-w-full">
+              {(
+                [
+                  ['products', 'المنتجات'],
+                  ['sales', 'المبيعات'],
+                  ['customers', 'العملاء'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setChartMode(key)}
+                  className={`min-h-[28px] sm:min-h-[34px] rounded-lg px-2 sm:px-3 text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap transition ${
+                    chartMode === key
+                      ? 'bg-[#0B1610] text-white shadow-sm'
+                      : 'text-neutral-700 hover:text-[#0B1610]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Color-coded Percentages Legend */}
-          <div className="sm:col-span-7 space-y-2.5">
-            {donutSegments.length === 0 ? (
-              <div className="py-5 text-center sm:text-right text-xs font-bold text-neutral-500">
-                لا توجد بيانات مسجلة بعد — ابدأ بإضافة المنتجات أو الفواتير لعرض النسب.
-              </div>
-            ) : (
-              donutSegments.map((seg, i) => (
-                <div
-                  key={`${seg.label}-${i}`}
-                  className="flex items-center justify-between gap-2 pb-2 border-b border-black/10 last:border-b-0 last:pb-0"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className="h-3 w-3 rounded-sm shrink-0"
-                      style={{ backgroundColor: seg.color }}
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-extrabold text-[#0B1610] truncate">
-                        {seg.label}
-                      </p>
-                      <p className="font-num text-[11px] font-bold text-neutral-600 tabular-nums">
-                        {seg.subText}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="font-num text-sm sm:text-base font-extrabold text-[#0B1610] tabular-nums shrink-0">
-                    {seg.pct}%
+          {/* Circular Donut Chart + Breakdown Legend */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-center">
+            {/* SVG Donut Chart */}
+            <div className="sm:col-span-5 flex items-center justify-center">
+              <div className="relative h-28 w-28 sm:h-40 sm:w-40 shrink-0">
+                <svg viewBox="0 0 140 140" className="h-full w-full">
+                  <circle
+                    cx="70"
+                    cy="70"
+                    r={donutRadius}
+                    fill="none"
+                    stroke="#E5E7EB"
+                    strokeWidth="20"
+                  />
+                  {donutSegments.length > 0 && (
+                    <g transform="rotate(-90 70 70)">
+                      {donutSegments.map((seg, i) => (
+                        <circle
+                          key={`${seg.label}-${i}`}
+                          cx="70"
+                          cy="70"
+                          r={donutRadius}
+                          fill="none"
+                          stroke={seg.color}
+                          strokeWidth="20"
+                          strokeDasharray={`${seg.segLen} ${donutCircumference}`}
+                          strokeDashoffset={seg.offset}
+                        />
+                      ))}
+                    </g>
+                  )}
+                </svg>
+
+                {/* Center Metric Readout */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
+                  <span className="font-num text-base sm:text-xl font-extrabold text-[#0B1610] tabular-nums leading-tight">
+                    {chartMode === 'products'
+                      ? `${products.length}`
+                      : chartMode === 'sales'
+                        ? `${stats.collectionPct}%`
+                        : `${customers.length}`}
+                  </span>
+                  <span className="text-[9px] sm:text-[10px] font-extrabold text-neutral-600 mt-0.5 leading-tight">
+                    {chartMode === 'products'
+                      ? 'صنف'
+                      : chartMode === 'sales'
+                        ? 'تحصيل'
+                        : 'عميل'}
                   </span>
                 </div>
-              ))
-            )}
-          </div>
-        </div>
+              </div>
+            </div>
 
-        {/* 4 Core KPI Summary Strip (Always visible at bottom of the white card) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-black/10">
-          <div>
-            <span className="block text-[10px] font-bold text-neutral-600">نسبة المبيعات</span>
-            <p className="font-num text-sm font-extrabold text-[#1E6B45] tabular-nums mt-0.5">
-              {stats.collectionPct}% تحصيل
+            {/* Color-coded Percentages Legend */}
+            <div className="sm:col-span-7 space-y-1.5 sm:space-y-2.5">
+              {donutSegments.length === 0 ? (
+                <div className="py-3 text-center sm:text-right text-[11px] font-bold text-neutral-500">
+                  ابدأ بإضافة المنتجات أو الفواتير لعرض النسب.
+                </div>
+              ) : (
+                donutSegments.map((seg, i) => (
+                  <div
+                    key={`${seg.label}-${i}`}
+                    className="flex items-center justify-between gap-1.5 pb-1.5 border-b border-black/10 last:border-b-0 last:pb-0"
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-sm shrink-0"
+                        style={{ backgroundColor: seg.color }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[11px] sm:text-sm font-extrabold text-[#0B1610] truncate">
+                          {seg.label}
+                        </p>
+                        <p className="hidden sm:block font-num text-[11px] font-bold text-neutral-600 tabular-nums">
+                          {seg.subText}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-num text-xs sm:text-base font-extrabold text-[#0B1610] tabular-nums shrink-0">
+                      {seg.pct}%
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* 4 Core KPI Summary Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 pt-2.5 border-t border-black/10">
+            <div className="min-w-0">
+              <span className="block text-[9px] sm:text-[10px] font-bold text-neutral-600 truncate">
+                المبيعات
+              </span>
+              <p className="font-num text-xs sm:text-sm font-extrabold text-[#1E6B45] tabular-nums truncate">
+                {stats.collectionPct}% تحصيل
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <span className="block text-[9px] sm:text-[10px] font-bold text-neutral-600 truncate">
+                العملاء
+              </span>
+              <p className="font-num text-xs sm:text-sm font-extrabold text-[#0B1610] tabular-nums truncate">
+                {stats.newCustPct}% / {stats.oldCustPct}%
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <span className="block text-[9px] sm:text-[10px] font-bold text-neutral-600 truncate">
+                الفواتير
+              </span>
+              <p className="font-num text-xs sm:text-sm font-extrabold text-[#0B1610] tabular-nums truncate">
+                {invoices.length} ({stats.paidInvoicesPct}%)
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <span className="block text-[9px] sm:text-[10px] font-bold text-neutral-600 truncate">
+                المنتجات
+              </span>
+              <p className="font-num text-xs sm:text-sm font-extrabold text-[#0B1610] tabular-nums truncate">
+                {products.length} صنف
+              </p>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* Carved-out Card: Sales Reps (مناديب البيع) */}
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.22 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={onOpenReps}
+          className="col-span-4 sm:col-span-4 lg:col-span-3 glass-key rounded-[28px] p-3 sm:p-4 text-right flex flex-col justify-between gap-2.5 hover:border-white/30"
+        >
+          <div className="flex items-start justify-between gap-1.5">
+            <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-2xl bg-white p-1.5 shadow-sm shrink-0 flex items-center justify-center">
+              <img
+                src="./rep-emblem-192.png"
+                alt="مناديب البيع"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-contain rounded-lg"
+              />
+            </div>
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#8CA697] shrink-0" />
+          </div>
+
+          <div className="space-y-1 my-auto">
+            <h2 className="text-[13px] sm:text-base font-extrabold text-white leading-snug">
+              مناديب البيع
+            </h2>
+            <p className="text-[10px] sm:text-[11px] text-[#9BB3A4] leading-relaxed">
+              إضافة مندوب ومشاركة رابط التطبيق الخاص به
             </p>
-            <span className="font-num text-[10px] font-bold text-neutral-600 tabular-nums">
-              {formatMoney(stats.totalSalesAll)} ج.م
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-white/10 pt-2 text-[10px] sm:text-xs font-bold">
+            <span className="text-[#B6C9BD] whitespace-nowrap">
+              <span className="font-num text-white">{salesReps.length}</span> مندوب
+            </span>
+            <span className="text-[#6CC497] whitespace-nowrap font-extrabold">
+              + إضافة
             </span>
           </div>
-
-          <div>
-            <span className="block text-[10px] font-bold text-neutral-600">العملاء (جدد / قدام)</span>
-            <p className="font-num text-sm font-extrabold text-[#0B1610] tabular-nums mt-0.5">
-              {stats.newCustPct}% / {stats.oldCustPct}%
-            </p>
-            <span className="font-num text-[10px] font-bold text-neutral-600 tabular-nums">
-              {stats.newCustomersCount} جديد · {stats.oldCustomersCount} قديم
-            </span>
-          </div>
-
-          <div>
-            <span className="block text-[10px] font-bold text-neutral-600">عمليات البيع</span>
-            <p className="font-num text-sm font-extrabold text-[#0B1610] tabular-nums mt-0.5">
-              {invoices.length} عملية
-            </p>
-            <span className="font-num text-[10px] font-bold text-neutral-600 tabular-nums">
-              {stats.paidInvoicesPct}% خالص ({stats.paidInvoicesCount})
-            </span>
-          </div>
-
-          <div>
-            <span className="block text-[10px] font-bold text-neutral-600">المنتجات</span>
-            <p className="font-num text-sm font-extrabold text-[#0B1610] tabular-nums mt-0.5">
-              {products.length} صنف
-            </p>
-            <span className="font-num text-[10px] font-bold text-neutral-600 truncate block tabular-nums">
-              {stats.productSlices[0]
-                ? `الأعلى ${stats.productSlices[0].pct}%`
-                : `${stats.totalStockUnits} وحدة`}
-            </span>
-          </div>
-        </div>
-      </motion.section>
+        </motion.button>
+      </div>
 
       {/* Direct 1-Tap PWA Install on supported browsers (hidden once installed) */}
       <PWAInstallButton />
