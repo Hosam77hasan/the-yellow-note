@@ -133,7 +133,7 @@ export function getDemoPreviewData(): DemoPreviewDataset {
       name: 'ميني ماركت الأمل',
       phone: '01298765432',
       address: 'حدائق القبة',
-      notes: 'دفع آجل',
+      notes: 'دفع مديونية',
       createdAt: iso(1),
     },
   ];

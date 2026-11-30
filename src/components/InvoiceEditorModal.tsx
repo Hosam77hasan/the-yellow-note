@@ -368,8 +368,8 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                 {totals.status === 'paid'
                   ? 'خالص نقداً'
                   : totals.status === 'partial'
-                    ? 'دفع جزئي + آجل'
-                    : 'آجل بالكامل'}
+                    ? 'دفع جزئي + مديونية'
+                    : 'مديونية بالكامل'}
               </p>
             </div>
           </div>
@@ -627,7 +627,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
                       onClick={() => setPaidAmountInput('0')}
                       className="min-h-[30px] rounded-lg border border-white/30 px-2.5 text-[11px] font-bold text-white"
                     >
-                      آجل بالكامل
+                      مديونية بالكامل
                     </button>
                   </div>
                 </div>

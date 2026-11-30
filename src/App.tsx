@@ -21,6 +21,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { HomeHub } from './components/HomeHub';
 import { NewSaleTab } from './components/NewSaleTab';
 import { CustomersTab } from './components/CustomersTab';
+import { DebtTab } from './components/DebtTab';
 import { ProductsTab } from './components/ProductsTab';
 import { MySalesTab } from './components/MySalesTab';
 import {
@@ -34,12 +35,13 @@ import {
 } from './utils/deviceTrial';
 import { tryEnterFullscreen } from './utils/fullscreen';
 
-type AppTab = 'home' | 'products' | 'sale' | 'customers' | 'sales';
+type AppTab = 'home' | 'products' | 'sale' | 'customers' | 'debt' | 'sales';
 
 const TAB_TITLES: Record<AppTab, string> = {
   home: 'حساباتي',
   sale: 'عملية بيع جديدة',
-  customers: 'عملائي والآجل',
+  customers: 'عملائي',
+  debt: 'المديونية',
   products: 'منتجاتي والمخزن',
   sales: 'مبيعاتي والتقارير',
 };
@@ -519,6 +521,7 @@ export default function App() {
                   onStartRealWork={() => openRealSetup('setup')}
                   onStartNewSale={() => navigateToTab('sale')}
                   onOpenCustomers={() => navigateToTab('customers')}
+                  onOpenDebt={() => navigateToTab('debt')}
                   onOpenProducts={() => navigateToTab('products')}
                   onOpenMySales={() => navigateToTab('sales')}
                   onOpenSubscription={() => openModalWithHistory('subscription')}
@@ -552,6 +555,22 @@ export default function App() {
                   payments={activePayments}
                   returns={activeReturns}
                   openAddTrigger={0}
+                  onStartInvoiceForCustomer={handleStartInvoiceForCustomer}
+                  onDataChanged={refreshData}
+                  isPreviewMode={isPreviewMode}
+                  onPromptRealSetup={(label) => openRealSetup('prompt', label)}
+                />
+              )}
+
+              {activeTab === 'debt' && (
+                <DebtTab
+                  tradeName={tradeName}
+                  categories={activeCategories}
+                  products={activeProducts}
+                  customers={activeCustomers}
+                  invoices={activeInvoices}
+                  payments={activePayments}
+                  returns={activeReturns}
                   onStartInvoiceForCustomer={handleStartInvoiceForCustomer}
                   onDataChanged={refreshData}
                   isPreviewMode={isPreviewMode}

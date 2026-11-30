@@ -134,7 +134,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
     today: `مبيعات اليوم (${summary.todayInvoices.length})`,
     week: `مبيعات الأسبوع (${summary.weekInvoices.length})`,
     month: `مبيعات الشهر (${summary.monthInvoices.length})`,
-    credit: `فواتير الآجل المستحقة (${summary.creditInvoices.length})`,
+    credit: `فواتير المديونية المستحقة (${summary.creditInvoices.length})`,
     new_customers: `العملاء الجدد هذا الشهر (${summary.newCustomersMonthList.length})`,
   };
 
@@ -252,7 +252,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
               activeFilter === 'credit' ? 'text-rose-700' : 'text-rose-300'
             }`}
           >
-            الآجل اللي بره
+            المديونية اللي بره
           </span>
           <p
             className={`font-num text-base sm:text-xl font-extrabold mt-0.5 ${
@@ -266,7 +266,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
               activeFilter === 'credit' ? 'text-neutral-600 font-bold' : 'text-[#8EA698]'
             }`}
           >
-            <span className="font-num font-bold">{summary.creditCustomers.length}</span> عملاء عليهم آجل
+            <span className="font-num font-bold">{summary.creditCustomers.length}</span> عملاء عليهم مديونية
           </p>
         </motion.button>
       </section>
@@ -395,7 +395,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           <>
             {activeFilter === 'credit' && summary.creditCustomers.length > 0 && (
               <div className="border-b border-white/10 bg-black/20 px-3.5 py-2.5 space-y-1.5">
-                <p className="text-[11px] font-bold text-rose-300">العملاء اللي عليهم آجل:</p>
+                <p className="text-[11px] font-bold text-rose-300">العملاء اللي عليهم مديونية:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {summary.creditCustomers.map(({ customer, remainingDebt }) => (
                     <span
@@ -443,7 +443,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
                             ? 'خالص'
                             : inv.status === 'partial'
                               ? 'جزئي'
-                              : 'آجل'}
+                              : 'مديونية'}
                         </span>
                       </p>
                     </div>

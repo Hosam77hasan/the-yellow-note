@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { AlertTriangle, ChevronLeft, Crown, Rocket } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, Crown, Rocket, Wallet } from 'lucide-react';
 import type { Customer, Invoice, Payment, Product, ReturnRecord } from '../types/ledger';
 import { computeCustomerBalance } from '../db/ledgerDb';
 import { formatMoney } from '../utils/formatters';
@@ -18,6 +18,7 @@ interface HomeHubProps {
   onStartRealWork?: () => void;
   onStartNewSale: () => void;
   onOpenCustomers: () => void;
+  onOpenDebt: () => void;
   onOpenProducts: () => void;
   onOpenMySales: () => void;
   onOpenSubscription: () => void;
@@ -34,6 +35,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   onStartRealWork,
   onStartNewSale,
   onOpenCustomers,
+  onOpenDebt,
   onOpenProducts,
   onOpenMySales,
   onOpenSubscription,
@@ -43,17 +45,25 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     const todayInvoices = invoices.filter((i) => i.createdAt.startsWith(todayPrefix));
     const todaySales = todayInvoices.reduce((s, i) => s + i.totalAmount, 0);
 
-    const totalOutsideCredit = customers.reduce((s, c) => {
+    let totalOutsideDebt = 0;
+    let debtorsCount = 0;
+    customers.forEach((c) => {
       const bal = computeCustomerBalance(c.id, invoices, payments, returns);
-      return s + bal.remainingDebt;
-    }, 0);
+      totalOutsideDebt += bal.remainingDebt;
+      if (bal.remainingDebt > 0) debtorsCount += 1;
+    });
+    const unlinkedDebt = invoices
+      .filter((i) => !i.customerId && i.remainingAmount > 0)
+      .reduce((s, i) => s + i.remainingAmount, 0);
+    totalOutsideDebt = Math.round((totalOutsideDebt + unlinkedDebt) * 100) / 100;
 
     const totalStockUnits = products.reduce((s, p) => s + p.stockQty, 0);
 
     return {
       todayCount: todayInvoices.length,
       todaySales,
-      totalOutsideCredit,
+      totalOutsideDebt,
+      debtorsCount,
       totalStockUnits: Math.round(totalStockUnits * 1000) / 1000,
     };
   }, [products, customers, invoices, payments, returns]);
@@ -120,7 +130,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </span>
       </motion.div>
 
-      {/* 2x2 Compact Horizontal Grid Cards */}
+      {/* 2x3 Compact Horizontal Grid Cards (All 6 cards share the same crisp proportions) */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
         {/* Card 1: New Sale (Calm Deep Olive) */}
         <motion.button
@@ -146,7 +156,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               عملية بيع جديدة
             </h2>
             <p className="hidden sm:block text-[11px] text-[#CBE4D6] mt-0.5">
-              اختر العميل والمنتجات وأصدر الفاتورة
+              اختر المنتجات والعميل وأصدر الفاتورة
             </p>
           </div>
           <div className="flex items-center justify-between gap-1 border-t border-white/15 pt-1.5 text-[10px] sm:text-xs font-bold text-[#DCECE3]">
@@ -155,7 +165,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           </div>
         </motion.button>
 
-        {/* Card 2: Customers & Credit */}
+        {/* Card 2: My Customers (عملائي) */}
         <motion.button
           type="button"
           initial={{ opacity: 0, y: 8 }}
@@ -168,7 +178,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           <div className="flex items-start justify-between gap-2">
             <img
               src="./src/assets/images/card_customers_icon_1795885077127.jpg"
-              alt="عملائي والآجل"
+              alt="عملائي"
               referrerPolicy="no-referrer"
               className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl object-cover border border-white/15 shrink-0"
             />
@@ -176,19 +186,17 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           </div>
           <div>
             <h2 className="text-[13px] sm:text-base font-extrabold text-[#E8F0EC] leading-snug truncate">
-              عملائي والآجل
+              عملائي
             </h2>
             <p className="hidden sm:block text-[11px] text-[#8CA697] mt-0.5">
-              متابعة الأرصدة والدفعات والفواتير
+              طلبات كل عميل بالتاريخ والحسابات
             </p>
           </div>
           <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-1.5 text-[10px] sm:text-xs font-bold">
             <span className="text-[#B6C9BD] whitespace-nowrap">
               <span className="font-num text-white">{customers.length}</span> عميل
             </span>
-            <span className="font-num font-bold text-rose-300 truncate">
-              {formatMoney(stats.totalOutsideCredit)} ج.م
-            </span>
+            <span className="text-[#6CC497] whitespace-nowrap">الطلبات</span>
           </div>
         </motion.button>
 
@@ -261,33 +269,70 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             <span className="font-num text-[#B6C9BD] whitespace-nowrap">{invoices.length} فاتورة</span>
           </div>
         </motion.button>
-      </div>
 
-      {/* Sleek Full-Width White Subscriptions Card */}
-      <motion.button
-        type="button"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.14 }}
-        whileTap={{ scale: 0.985 }}
-        onClick={onOpenSubscription}
-        className="white-key w-full rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 text-right"
-      >
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-[#0B1610] text-white shrink-0">
-            <Crown className="h-4 w-4 sm:h-5 sm:w-5 text-[#EAB308]" />
+        {/* Card 5: Debt (المديونية) */}
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.14 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={onOpenDebt}
+          className="glass-key rounded-2xl p-3 sm:p-4 text-right flex flex-col justify-between gap-2 sm:gap-3 hover:border-rose-400/35 min-h-[104px] sm:min-h-[140px]"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 shrink-0">
+              <Wallet className="h-4 w-4 sm:h-5 sm:w-5" />
+            </div>
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#8CA697] shrink-0" />
           </div>
           <div>
-            <h3 className="text-[13px] sm:text-sm font-extrabold text-[#0B1610] leading-tight">
-              الاشتراكات
-            </h3>
-            <p className="text-[11px] font-bold text-neutral-700 mt-0.5">
-              {accessState.badgeText}
+            <h2 className="text-[13px] sm:text-base font-extrabold text-[#E8F0EC] leading-snug truncate">
+              المديونية
+            </h2>
+            <p className="hidden sm:block text-[11px] text-[#8CA697] mt-0.5">
+              كشف كامل بالمديونيات والدفعات والخصومات
             </p>
           </div>
-        </div>
-        <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#0B1610] shrink-0" />
-      </motion.button>
+          <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-1.5 text-[10px] sm:text-xs font-bold">
+            <span className="text-[#B6C9BD] whitespace-nowrap">
+              <span className="font-num text-white">{stats.debtorsCount}</span> عملاء
+            </span>
+            <span className="font-num font-bold text-rose-300 truncate">
+              {formatMoney(stats.totalOutsideDebt)} ج.م
+            </span>
+          </div>
+        </motion.button>
+
+        {/* Card 6: Subscriptions (White Key — matching size next to المديونية) */}
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.17 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={onOpenSubscription}
+          className="white-key rounded-2xl p-3 sm:p-4 text-right flex flex-col justify-between gap-2 sm:gap-3 min-h-[104px] sm:min-h-[140px]"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#0B1610] text-white shrink-0">
+              <Crown className="h-4 w-4 sm:h-5 sm:w-5 text-[#EAB308]" />
+            </div>
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#0B1610] shrink-0" />
+          </div>
+          <div>
+            <h2 className="text-[13px] sm:text-base font-extrabold text-[#0B1610] leading-snug truncate">
+              الاشتراكات
+            </h2>
+            <p className="hidden sm:block text-[11px] font-bold text-neutral-700 mt-0.5 truncate">
+              إدارة الباقة وتفعيل الحساب
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-1 border-t border-black/10 pt-1.5 text-[10px] sm:text-xs font-bold text-neutral-800">
+            <span className="truncate">{accessState.badgeText}</span>
+          </div>
+        </motion.button>
+      </div>
 
       {/* Direct 1-Tap PWA Install on supported browsers (hidden once installed) */}
       <PWAInstallButton />

@@ -7,6 +7,7 @@ import {
   FileText,
   Phone,
   Plus,
+  Receipt,
   Search,
   Trash2,
   UserPlus,
@@ -20,6 +21,7 @@ import type {
   Product,
   ReturnRecord,
 } from '../types/ledger';
+import { UNIT_SHORT_LABELS } from '../types/ledger';
 import {
   addPaymentRecord,
   computeCustomerBalance,
@@ -28,7 +30,7 @@ import {
   saveCustomer,
   saveInvoiceWithStock,
 } from '../db/ledgerDb';
-import { formatDateAr, formatDateTimeAr, formatMoney } from '../utils/formatters';
+import { formatDateAr, formatDateTimeAr, formatMoney, formatWeightAr } from '../utils/formatters';
 import { InvoiceEditorModal } from './InvoiceEditorModal';
 
 interface CustomersTabProps {
@@ -63,6 +65,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
   const [subView, setSubView] = useState<'all' | 'credit'>('all');
   const [search, setSearch] = useState('');
   const [activeCustomerId, setActiveCustomerId] = useState<string | null>(null);
+  const [modalTab, setModalTab] = useState<'orders' | 'payments'>('orders');
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
 
   // Add customer modal
@@ -128,8 +131,12 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
     if (!activeCustomerId) return null;
     const found = enrichedCustomers.find((e) => e.customer.id === activeCustomerId);
     if (!found) return null;
-    const custInvoices = invoices.filter((i) => i.customerId === activeCustomerId);
-    const custPayments = payments.filter((p) => p.customerId === activeCustomerId);
+    const custInvoices = invoices
+      .filter((i) => i.customerId === activeCustomerId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const custPayments = payments
+      .filter((p) => p.customerId === activeCustomerId)
+      .sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date));
     const custReturns = returns.filter((r) => r.customerId === activeCustomerId);
     return {
       ...found,
@@ -228,13 +235,14 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
         <div className="md:col-span-7 emerald-key rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold text-[#CBE4D6]">
-              إجمالي الآجل بره (الفلوس اللي عند العملاء)
+              إجمالي عملائي المسجلين
             </p>
             <p className="font-num text-lg sm:text-2xl font-extrabold text-white mt-0.5">
-              {formatMoney(totalOutsideCredit)} ج.م
+              {customers.length} عميل
             </p>
             <p className="text-[11px] font-semibold text-[#DCECE3] mt-0.5">
-              {debtorsCount} عملاء عليهم آجل · {customers.length} إجمالي عملائي
+              {debtorsCount} عملاء عليهم مديونية · إجمالي المديونية:{' '}
+              <span className="font-num font-bold">{formatMoney(totalOutsideCredit)}</span> ج.م
             </p>
           </div>
           <button
@@ -273,7 +281,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                   : 'text-[#B6C9BD] hover:bg-white/5'
               }`}
             >
-              اللي عليهم آجل ({debtorsCount})
+              عليهم مديونية ({debtorsCount})
             </button>
           </div>
           <div className="relative">
@@ -293,7 +301,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
       {visibleCustomers.length === 0 ? (
         <div className="glass-panel rounded-2xl p-6 text-center text-xs text-[#8EA698]">
           {subView === 'credit'
-            ? 'لا توجد مديونيات آجلة مستحقة حالياً.'
+            ? 'لا توجد مديونيات مستحقة على العملاء حالياً.'
             : 'لا يوجد عملاء مطابقون للبحث.'}
         </div>
       ) : (
@@ -353,10 +361,13 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                 <div className="flex items-center gap-2 pt-0.5">
                   <button
                     type="button"
-                    onClick={() => setActiveCustomerId(customer.id)}
+                    onClick={() => {
+                      setModalTab('orders');
+                      setActiveCustomerId(customer.id);
+                    }}
                     className="glass-key flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-[#DCE9E1]"
                   >
-                    <span>كشف الحساب والسداد</span>
+                    <span>الطلبات والحساب</span>
                     <ChevronLeft className="h-3.5 w-3.5 text-[#8AB89E]" />
                   </button>
                   <button
@@ -387,7 +398,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
         </div>
       )}
 
-      {/* Customer Account Statement Modal (z-[60], full mobile viewport reachability) */}
+      {/* Customer Orders & Account Statement Modal (z-[60], calm & scrollable) */}
       {activeCustomerData && (
         <div
           className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
@@ -403,7 +414,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                   {activeCustomerData.customer.name}
                 </h3>
                 <p className="text-[11px] text-[#8EA698]">
-                  كشف الحساب، المدفوعات، وتعديل أو إرجاع الفواتير
+                  طلبات العميل بالتاريخ وإجمالي الفواتير والحساب
                 </p>
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -441,201 +452,303 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-4">
-              {/* Account Totals */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
-                  <span className="text-[10px] font-semibold text-[#8EA698]">
-                    إجمالي المشتريات
-                  </span>
-                  <p className="font-num text-sm font-extrabold mt-0.5">
-                    {formatMoney(activeCustomerData.totalPurchases)} ج.م
+            {/* Calm Account Summary Bar + Clean Tab Switch */}
+            <div className="shrink-0 px-4 pt-3 pb-2 border-b border-white/10 space-y-2.5 bg-[#0E1812]">
+              <div className="grid grid-cols-4 gap-1.5 text-center">
+                <div className="rounded-xl border border-white/10 bg-black/25 p-2">
+                  <span className="block text-[9px] sm:text-[10px] text-[#8EA698]">المشتريات</span>
+                  <p className="font-num text-xs sm:text-sm font-extrabold text-white mt-0.5">
+                    {formatMoney(activeCustomerData.totalPurchases)}
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
-                  <span className="text-[10px] font-semibold text-[#8EA698]">
-                    إجمالي المدفوع
-                  </span>
-                  <p className="font-num text-sm font-extrabold text-[#6CC497] mt-0.5">
-                    {formatMoney(activeCustomerData.totalPaid)} ج.م
+                <div className="rounded-xl border border-white/10 bg-black/25 p-2">
+                  <span className="block text-[9px] sm:text-[10px] text-[#8EA698]">المدفوع</span>
+                  <p className="font-num text-xs sm:text-sm font-extrabold text-[#6CC497] mt-0.5">
+                    {formatMoney(activeCustomerData.totalPaid)}
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
-                  <span className="text-[10px] font-semibold text-[#8EA698]">
-                    المرتجعات
-                  </span>
-                  <p className="font-num text-sm font-extrabold text-amber-300 mt-0.5">
-                    {formatMoney(activeCustomerData.totalReturns)} ج.م
+                <div className="rounded-xl border border-white/10 bg-black/25 p-2">
+                  <span className="block text-[9px] sm:text-[10px] text-[#8EA698]">المرتجع</span>
+                  <p className="font-num text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">
+                    {formatMoney(activeCustomerData.totalReturns)}
                   </p>
                 </div>
-                <div className="rounded-xl emerald-key p-2.5">
-                  <span className="text-[10px] font-bold text-[#CBE4D6]">
-                    عليه حالياً
-                  </span>
-                  <p className="font-num text-sm font-extrabold text-white mt-0.5">
-                    {formatMoney(activeCustomerData.remainingDebt)} ج.م
+                <div className="rounded-xl emerald-key p-2">
+                  <span className="block text-[9px] sm:text-[10px] text-[#CBE4D6]">المديونية</span>
+                  <p className="font-num text-xs sm:text-sm font-extrabold text-white mt-0.5">
+                    {formatMoney(activeCustomerData.remainingDebt)}
                   </p>
                 </div>
               </div>
 
-              {/* Record Payment Form */}
-              <form
-                onSubmit={handleRecordPayment}
-                className="rounded-2xl border border-white/15 bg-black/25 p-3.5 space-y-2.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-white">
-                    <Banknote className="h-4 w-4 text-[#6CC497]" />
-                    <span>تسجيل دفعة سداد</span>
-                  </h4>
-                  {activeCustomerData.remainingDebt > 0 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        isPreviewMode
-                          ? onPromptRealSetup?.('تسجيل دفعة سداد')
-                          : setPayAmount(String(activeCustomerData.remainingDebt))
-                      }
-                      className="text-[11px] font-bold underline text-[#9AC5AE]"
-                    >
-                      سداد الكل ({formatMoney(activeCustomerData.remainingDebt)} ج.م)
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div>
-                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
-                      المبلغ المدفوع (ج.م)
-                    </label>
-                    <input
-                      required
-                      type="number"
-                      min="1"
-                      step="0.5"
-                      readOnly={isPreviewMode}
-                      value={payAmount}
-                      onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
-                      onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
-                      onChange={(e) => {
-                        if (isPreviewMode) return;
-                        setPayAmount(e.target.value);
-                      }}
-                      placeholder="المبلغ"
-                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-extrabold text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
-                      التاريخ
-                    </label>
-                    <input
-                      type="date"
-                      readOnly={isPreviewMode}
-                      value={payDate}
-                      onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
-                      onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
-                      onChange={(e) => {
-                        if (isPreviewMode) return;
-                        setPayDate(e.target.value);
-                      }}
-                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-bold text-[#E8F0EC]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
-                      ملاحظة
-                    </label>
-                    <input
-                      type="text"
-                      readOnly={isPreviewMode}
-                      value={payNote}
-                      onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
-                      onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
-                      onChange={(e) => {
-                        if (isPreviewMode) return;
-                        setPayNote(e.target.value);
-                      }}
-                      placeholder="دفعة نقدية..."
-                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 text-xs text-[#E8F0EC]"
-                    />
-                  </div>
-                </div>
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-black/35 p-1 border border-white/10">
                 <button
-                  type="submit"
-                  disabled={paySaving}
-                  className="white-key w-full min-h-[40px] rounded-xl text-xs font-extrabold"
+                  type="button"
+                  onClick={() => setModalTab('orders')}
+                  className={`min-h-[34px] rounded-lg text-xs font-extrabold transition ${
+                    modalTab === 'orders'
+                      ? 'bg-[#F4F6F5] text-[#0B1610]'
+                      : 'text-[#B6C9BD] hover:bg-white/5'
+                  }`}
                 >
-                  {paySaving ? 'جاري التسجيل...' : 'حفظ الدفعة'}
+                  سجل الطلبات ({activeCustomerData.invoices.length})
                 </button>
-              </form>
+                <button
+                  type="button"
+                  onClick={() => setModalTab('payments')}
+                  className={`min-h-[34px] rounded-lg text-xs font-extrabold transition ${
+                    modalTab === 'payments'
+                      ? 'bg-[#F4F6F5] text-[#0B1610]'
+                      : 'text-[#B6C9BD] hover:bg-white/5'
+                  }`}
+                >
+                  المدفوعات والسداد ({activeCustomerData.payments.length})
+                </button>
+              </div>
+            </div>
 
-              {/* Payment History */}
-              <div className="space-y-2">
-                <h4 className="text-xs sm:text-sm font-extrabold">سجل المدفوعات</h4>
-                {activeCustomerData.payments.length === 0 ? (
-                  <p className="text-xs text-[#8EA698] rounded-xl border border-dashed border-white/15 p-3.5 text-center">
-                    لا توجد مدفوعات مسجلة لهذا العميل بعد.
+            <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-3">
+              {modalTab === 'orders' ? (
+                /* Calm Scrollable Chronological Orders List */
+                activeCustomerData.invoices.length === 0 ? (
+                  <p className="text-xs text-[#8EA698] rounded-xl border border-dashed border-white/15 p-5 text-center">
+                    لا توجد طلبات أو فواتير مسجلة لهذا العميل بعد.
                   </p>
                 ) : (
-                  <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/25">
-                    {activeCustomerData.payments.map((pay) => (
-                      <div key={pay.id} className="p-3 flex items-center justify-between gap-2">
-                        <div>
-                          <p className="text-xs sm:text-sm font-bold">
-                            دفع{' '}
-                            <span className="font-num text-[#6CC497]">
-                              {formatMoney(pay.amount)}
-                            </span>{' '}
-                            ج.م
-                          </p>
-                          <p className="text-[11px] text-[#8EA698] flex items-center gap-1.5 mt-0.5">
-                            <Calendar className="h-3 w-3 text-[#6CC497]" />
-                            <span>{formatDateAr(pay.date)}</span>
-                            <span>·</span>
-                            <span>{pay.note}</span>
-                          </p>
+                  <div className="space-y-3">
+                    {activeCustomerData.invoices.map((inv) => (
+                      <div
+                        key={inv.id}
+                        className="rounded-2xl border border-white/10 bg-black/25 p-3.5 space-y-2.5"
+                      >
+                        {/* Order Date + Number + Status */}
+                        <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white">
+                                <Receipt className="h-3.5 w-3.5 text-[#6CC497]" />
+                                طلب #{inv.invoiceNumber}
+                              </span>
+                              <span
+                                className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                  inv.status === 'paid'
+                                    ? 'bg-[#255C40]/40 text-[#6CC497]'
+                                    : inv.status === 'partial'
+                                      ? 'bg-amber-500/20 text-amber-300'
+                                      : 'bg-rose-500/20 text-rose-300'
+                                }`}
+                              >
+                                {inv.status === 'paid'
+                                  ? 'خالص'
+                                  : inv.status === 'partial'
+                                    ? 'دفع جزئي'
+                                    : 'مديونية'}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-[#8EA698] flex items-center gap-1 mt-0.5">
+                              <Calendar className="h-3 w-3 text-[#6CC497]" />
+                              <span>{formatDateTimeAr(inv.createdAt)}</span>
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setEditingInvoice(inv)}
+                            className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2.5 text-[10px] font-bold text-[#DCE9E1] shrink-0"
+                          >
+                            <FileText className="h-3 w-3" />
+                            <span>تعديل</span>
+                          </button>
+                        </div>
+
+                        {/* Calm Itemized Order Lines (Product, Qty/Weight, Unit Price, Line Total) */}
+                        <div className="space-y-1.5">
+                          {inv.items.map((item) => (
+                            <div
+                              key={item.id}
+                              className="flex items-center justify-between gap-2 text-xs py-0.5"
+                            >
+                              <div className="min-w-0">
+                                <span className="font-bold text-[#E8F0EC]">
+                                  {item.productName}
+                                </span>
+                                <span className="block text-[10px] text-[#8EA698]">
+                                  {item.unit === 'weight'
+                                    ? formatWeightAr(item.qty)
+                                    : `${item.qty} ${UNIT_SHORT_LABELS[item.unit]}`}{' '}
+                                  ×{' '}
+                                  <span className="font-num">{formatMoney(item.finalPrice)}</span> ج.م
+                                </span>
+                              </div>
+                              <span className="font-num text-xs font-extrabold text-[#E8F0EC] shrink-0">
+                                {formatMoney(item.lineTotal)} ج.م
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Calm Order Footer Totals */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-[11px]">
+                          <div className="flex items-center gap-3 flex-wrap">
+                            <span className="text-[#9BB3A4]">
+                              الإجمالي:{' '}
+                              <strong className="font-num text-white">
+                                {formatMoney(inv.totalAmount)} ج.م
+                              </strong>
+                            </span>
+                            {(inv.totalDiscount || 0) > 0 && (
+                              <span className="text-amber-300">
+                                خصم:{' '}
+                                <strong className="font-num">
+                                  {formatMoney(inv.totalDiscount)}
+                                </strong>
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-[#6CC497]">
+                              دفع:{' '}
+                              <strong className="font-num">{formatMoney(inv.paidAmount)}</strong>
+                            </span>
+                            {inv.remainingAmount > 0 && (
+                              <span className="text-rose-300 font-bold">
+                                متبقي:{' '}
+                                <strong className="font-num">
+                                  {formatMoney(inv.remainingAmount)} ج.م
+                                </strong>
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
-
-              {/* Customer Invoices (Edit / Return Items) */}
-              <div className="space-y-2">
-                <h4 className="text-xs sm:text-sm font-extrabold">فواتير العميل (تعديل أو إرجاع صنف)</h4>
-                {activeCustomerData.invoices.length === 0 ? (
-                  <p className="text-xs text-[#8EA698] rounded-xl border border-dashed border-white/15 p-3.5 text-center">
-                    لا توجد فواتير لهذا العميل بعد.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/25">
-                    {activeCustomerData.invoices.map((inv) => (
-                      <div key={inv.id} className="p-3 flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-extrabold">
-                            فاتورة #{inv.invoiceNumber}
-                          </p>
-                          <p className="text-[11px] text-[#8EA698] truncate">
-                            {formatDateTimeAr(inv.createdAt)} · {inv.items.length} أصناف ·{' '}
-                            <strong className="font-num text-white">
-                              {formatMoney(inv.totalAmount)} ج.م
-                            </strong>
-                          </p>
-                        </div>
+                )
+              ) : (
+                /* Payments & Debt Collection Tab */
+                <div className="space-y-4">
+                  <form
+                    onSubmit={handleRecordPayment}
+                    className="rounded-2xl border border-white/15 bg-black/25 p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-white">
+                        <Banknote className="h-4 w-4 text-[#6CC497]" />
+                        <span>تسجيل دفعة سداد</span>
+                      </h4>
+                      {activeCustomerData.remainingDebt > 0 && (
                         <button
                           type="button"
-                          onClick={() => setEditingInvoice(inv)}
-                          className="emerald-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-3 text-[11px] font-bold whitespace-nowrap shrink-0"
+                          onClick={() =>
+                            isPreviewMode
+                              ? onPromptRealSetup?.('تسجيل دفعة سداد')
+                              : setPayAmount(String(activeCustomerData.remainingDebt))
+                          }
+                          className="text-[11px] font-bold underline text-[#9AC5AE]"
                         >
-                          <FileText className="h-3.5 w-3.5" />
-                          <span>تعديل / حذف</span>
+                          سداد الكل ({formatMoney(activeCustomerData.remainingDebt)} ج.م)
                         </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
+                          المبلغ المدفوع (ج.م)
+                        </label>
+                        <input
+                          required
+                          type="number"
+                          min="1"
+                          step="0.5"
+                          readOnly={isPreviewMode}
+                          value={payAmount}
+                          onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                          onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                          onChange={(e) => {
+                            if (isPreviewMode) return;
+                            setPayAmount(e.target.value);
+                          }}
+                          placeholder="المبلغ"
+                          className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-extrabold text-white"
+                        />
                       </div>
-                    ))}
+                      <div>
+                        <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
+                          التاريخ
+                        </label>
+                        <input
+                          type="date"
+                          readOnly={isPreviewMode}
+                          value={payDate}
+                          onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                          onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                          onChange={(e) => {
+                            if (isPreviewMode) return;
+                            setPayDate(e.target.value);
+                          }}
+                          className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-bold text-[#E8F0EC]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
+                          ملاحظة
+                        </label>
+                        <input
+                          type="text"
+                          readOnly={isPreviewMode}
+                          value={payNote}
+                          onFocus={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                          onClick={(e) => guardPreviewInput(e, 'تسجيل دفعة سداد')}
+                          onChange={(e) => {
+                            if (isPreviewMode) return;
+                            setPayNote(e.target.value);
+                          }}
+                          placeholder="دفعة نقدية..."
+                          className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 text-xs text-[#E8F0EC]"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={paySaving}
+                      className="white-key w-full min-h-[40px] rounded-xl text-xs font-extrabold"
+                    >
+                      {paySaving ? 'جاري التسجيل...' : 'حفظ الدفعة'}
+                    </button>
+                  </form>
+
+                  <div className="space-y-2">
+                    <h4 className="text-xs sm:text-sm font-extrabold">سجل المدفوعات</h4>
+                    {activeCustomerData.payments.length === 0 ? (
+                      <p className="text-xs text-[#8EA698] rounded-xl border border-dashed border-white/15 p-3.5 text-center">
+                        لا توجد مدفوعات مسجلة لهذا العميل بعد.
+                      </p>
+                    ) : (
+                      <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/25">
+                        {activeCustomerData.payments.map((pay) => (
+                          <div key={pay.id} className="p-3 flex items-center justify-between gap-2">
+                            <div>
+                              <p className="text-xs sm:text-sm font-bold">
+                                دفع{' '}
+                                <span className="font-num text-[#6CC497]">
+                                  {formatMoney(pay.amount)}
+                                </span>{' '}
+                                ج.م
+                              </p>
+                              <p className="text-[11px] text-[#8EA698] flex items-center gap-1.5 mt-0.5">
+                                <Calendar className="h-3 w-3 text-[#6CC497]" />
+                                <span>{formatDateAr(pay.date)}</span>
+                                <span>·</span>
+                                <span>{pay.note}</span>
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
