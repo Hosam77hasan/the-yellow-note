@@ -723,8 +723,37 @@ export async function adminRejectSubscription(
   });
 }
 
-export async function adminDeleteRequestCard(requestId: string): Promise<void> {
+export async function adminDeleteRequestCard(
+  request: SubscriptionRequestRecord | string
+): Promise<void> {
+  const requestId = typeof request === 'string' ? request : request.id;
   const path = `subscriptionRequests/${requestId}`;
+
+  if (typeof request !== 'string' && request.status === 'pending') {
+    const today = todayDateStr();
+    const note = 'تم رفض الطلب وإغلاقه من لوحة الإدارة';
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'subscriptionRequests', requestId));
+    batch.set(doc(db, 'subscriptions', request.clientKey), {
+      clientKey: request.clientKey,
+      tradeName: request.tradeName,
+      planType: request.planType,
+      amount: request.amount,
+      status: 'rejected',
+      startDate: request.startDate || today,
+      endDate: request.endDate || today,
+      lastRequestId: request.id,
+      adminNote: note,
+      updatedAt: serverTimestamp(),
+    });
+    try {
+      await batch.commit();
+      return;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
+  }
+
   try {
     await deleteDoc(doc(db, 'subscriptionRequests', requestId));
   } catch (error) {

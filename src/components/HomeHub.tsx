@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertTriangle, ChevronLeft, Crown, Rocket, Wallet } from 'lucide-react';
 import type { Customer, Invoice, Payment, Product, ReturnRecord } from '../types/ledger';
@@ -24,6 +24,18 @@ interface HomeHubProps {
   onOpenSubscription: () => void;
 }
 
+type ChartViewMode = 'products' | 'sales' | 'customers';
+
+interface DonutSlice {
+  label: string;
+  value: number;
+  pct: number;
+  color: string;
+  subText: string;
+}
+
+const CHART_PALETTE = ['#1E6B45', '#D97706', '#0F766E', '#334155', '#94A3B8'];
+
 export const HomeHub: React.FC<HomeHubProps> = ({
   products,
   customers,
@@ -40,6 +52,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   onOpenMySales,
   onOpenSubscription,
 }) => {
+  const [chartMode, setChartMode] = useState<ChartViewMode>('products');
+
   const stats = useMemo(() => {
     const todayPrefix = new Date().toISOString().slice(0, 10);
     const todayInvoices = invoices.filter((i) => i.createdAt.startsWith(todayPrefix));
@@ -59,14 +73,166 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
     const totalStockUnits = products.reduce((s, p) => s + p.stockQty, 0);
 
+    // 1) Sales & Collection Ratio
+    const totalSalesAll = Math.round(invoices.reduce((s, i) => s + i.totalAmount, 0) * 100) / 100;
+    const collectedAmount = Math.max(0, Math.round((totalSalesAll - totalOutsideDebt) * 100) / 100);
+    const collectionDenom = collectedAmount + totalOutsideDebt;
+    const collectionPct =
+      collectionDenom > 0 ? Math.round((collectedAmount / collectionDenom) * 100) : 0;
+    const debtPct = collectionDenom > 0 ? Math.max(0, 100 - collectionPct) : 0;
+    const paidInvoicesCount = invoices.filter((i) => i.status === 'paid').length;
+    const paidInvoicesPct =
+      invoices.length > 0 ? Math.round((paidInvoicesCount / invoices.length) * 100) : 0;
+
+    // 2) New vs Returning Customers Ratio
+    const invCountByCustomer = new Map<string, number>();
+    invoices.forEach((inv) => {
+      if (inv.customerId) {
+        invCountByCustomer.set(inv.customerId, (invCountByCustomer.get(inv.customerId) || 0) + 1);
+      }
+    });
+    const nowMs = Date.now();
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    let newCustomersCount = 0;
+    let oldCustomersCount = 0;
+    customers.forEach((c) => {
+      const createdMs = new Date(c.createdAt).getTime();
+      const invCount = invCountByCustomer.get(c.id) || 0;
+      const isRecent = !Number.isNaN(createdMs) && nowMs - createdMs <= sevenDaysMs;
+      if (invCount <= 1 && isRecent) {
+        newCustomersCount += 1;
+      } else {
+        oldCustomersCount += 1;
+      }
+    });
+    const totalCust = newCustomersCount + oldCustomersCount;
+    const newCustPct = totalCust > 0 ? Math.round((newCustomersCount / totalCust) * 100) : 0;
+    const oldCustPct = totalCust > 0 ? Math.max(0, 100 - newCustPct) : 0;
+
+    // 3) Products Distribution (by sales amount if any sales exist, otherwise by stock quantity)
+    const productSalesMap = new Map<string, { name: string; value: number }>();
+    invoices.forEach((inv) => {
+      inv.items.forEach((it) => {
+        const cur = productSalesMap.get(it.productId || it.productName) || {
+          name: it.productName,
+          value: 0,
+        };
+        cur.value += it.lineTotal;
+        productSalesMap.set(it.productId || it.productName, cur);
+      });
+    });
+
+    let productEntries = Array.from(productSalesMap.values()).filter((p) => p.value > 0);
+    const usingSalesForProducts = productEntries.length > 0;
+    if (!usingSalesForProducts) {
+      productEntries = products
+        .filter((p) => p.stockQty > 0)
+        .map((p) => ({ name: p.name, value: p.stockQty }));
+    }
+    productEntries.sort((a, b) => b.value - a.value);
+
+    const totalProdMetric = productEntries.reduce((s, p) => s + p.value, 0);
+    const top4 = productEntries.slice(0, 4);
+    const restSum = productEntries.slice(4).reduce((s, p) => s + p.value, 0);
+    const rawSlices = restSum > 0 ? [...top4, { name: 'باقي المنتجات', value: restSum }] : top4;
+
+    const productSlices: DonutSlice[] = rawSlices.map((item, idx) => {
+      const pct = totalProdMetric > 0 ? Math.round((item.value / totalProdMetric) * 100) : 0;
+      return {
+        label: item.name,
+        value: item.value,
+        pct,
+        color: CHART_PALETTE[idx % CHART_PALETTE.length],
+        subText: usingSalesForProducts
+          ? `${formatMoney(item.value)} ج.م`
+          : `${Math.round(item.value * 100) / 100} وحدة`,
+      };
+    });
+    // Adjust rounding drift on largest slice so slices sum cleanly to 100%
+    if (productSlices.length > 0 && totalProdMetric > 0) {
+      const sumPct = productSlices.reduce((s, x) => s + x.pct, 0);
+      if (sumPct !== 100) {
+        productSlices[0].pct = Math.max(0, productSlices[0].pct + (100 - sumPct));
+      }
+    }
+
+    const salesSlices: DonutSlice[] =
+      collectionDenom > 0
+        ? [
+            {
+              label: 'المبيعات المحصّلة',
+              value: collectedAmount,
+              pct: collectionPct,
+              color: '#1E6B45',
+              subText: `${formatMoney(collectedAmount)} ج.م`,
+            },
+            {
+              label: 'المديونية المتبقية',
+              value: totalOutsideDebt,
+              pct: debtPct,
+              color: '#DC2626',
+              subText: `${formatMoney(totalOutsideDebt)} ج.م`,
+            },
+          ]
+        : [];
+
+    const customerSlices: DonutSlice[] =
+      totalCust > 0
+        ? [
+            {
+              label: 'عملاء قدام ومتكررين',
+              value: oldCustomersCount,
+              pct: oldCustPct,
+              color: '#1E6B45',
+              subText: `${oldCustomersCount} عميل`,
+            },
+            {
+              label: 'عملاء جدد',
+              value: newCustomersCount,
+              pct: newCustPct,
+              color: '#D97706',
+              subText: `${newCustomersCount} عميل`,
+            },
+          ]
+        : [];
+
     return {
       todayCount: todayInvoices.length,
       todaySales,
       totalOutsideDebt,
       debtorsCount,
       totalStockUnits: Math.round(totalStockUnits * 1000) / 1000,
+      totalSalesAll,
+      collectionPct,
+      paidInvoicesCount,
+      paidInvoicesPct,
+      newCustPct,
+      oldCustPct,
+      newCustomersCount,
+      oldCustomersCount,
+      productSlices,
+      salesSlices,
+      customerSlices,
+      usingSalesForProducts,
     };
   }, [products, customers, invoices, payments, returns]);
+
+  const activeSlices =
+    chartMode === 'products'
+      ? stats.productSlices
+      : chartMode === 'sales'
+        ? stats.salesSlices
+        : stats.customerSlices;
+
+  const donutRadius = 54;
+  const donutCircumference = 2 * Math.PI * donutRadius;
+  let cumulativeArc = 0;
+  const donutSegments = activeSlices.map((slice) => {
+    const segLen = (slice.pct / 100) * donutCircumference;
+    const offset = -cumulativeArc;
+    cumulativeArc += segLen;
+    return { ...slice, segLen, offset };
+  });
 
   return (
     <div className="space-y-2.5 sm:space-y-3.5">
@@ -333,6 +499,190 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           </div>
         </motion.button>
       </div>
+
+      {/* Large White Analytics Card with Circular Donut Chart (~4-card visual footprint) */}
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="white-key rounded-2xl p-4 sm:p-5 text-[#0B1610] space-y-4"
+        aria-label="ملخص النسب والرسم البياني"
+      >
+        {/* Header + Interactive Segmented Switch */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h2 className="text-sm sm:text-base font-extrabold text-[#0B1610]">
+              مؤشرات النشاط والنسب
+            </h2>
+            <p className="text-[11px] font-bold text-neutral-600">
+              {chartMode === 'products'
+                ? stats.usingSalesForProducts
+                  ? 'نسب المنتجات الأكثر مبيعاً'
+                  : 'نسب المنتجات المتوفرة بالمخزن'
+                : chartMode === 'sales'
+                  ? 'نسبة المبيعات المحصّلة مقابل المديونية'
+                  : 'نسبة العملاء الجدد والعملاء القدام'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1 rounded-xl bg-neutral-200/80 p-1 self-start sm:self-auto">
+            {(
+              [
+                ['products', 'المنتجات'],
+                ['sales', 'المبيعات'],
+                ['customers', 'العملاء'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setChartMode(key)}
+                className={`min-h-[34px] rounded-lg px-3 text-[11px] font-extrabold whitespace-nowrap transition ${
+                  chartMode === key
+                    ? 'bg-[#0B1610] text-white shadow-sm'
+                    : 'text-neutral-700 hover:text-[#0B1610]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Circular Donut Chart + Breakdown Legend */}
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          {/* SVG Donut Chart */}
+          <div className="sm:col-span-5 flex items-center justify-center">
+            <div className="relative h-40 w-40 sm:h-44 sm:w-44 shrink-0">
+              <svg viewBox="0 0 140 140" className="h-full w-full">
+                <circle
+                  cx="70"
+                  cy="70"
+                  r={donutRadius}
+                  fill="none"
+                  stroke="#E5E7EB"
+                  strokeWidth="20"
+                />
+                {donutSegments.length > 0 && (
+                  <g transform="rotate(-90 70 70)">
+                    {donutSegments.map((seg, i) => (
+                      <circle
+                        key={`${seg.label}-${i}`}
+                        cx="70"
+                        cy="70"
+                        r={donutRadius}
+                        fill="none"
+                        stroke={seg.color}
+                        strokeWidth="20"
+                        strokeDasharray={`${seg.segLen} ${donutCircumference}`}
+                        strokeDashoffset={seg.offset}
+                      />
+                    ))}
+                  </g>
+                )}
+              </svg>
+
+              {/* Center Metric Readout */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                <span className="font-num text-lg sm:text-xl font-extrabold text-[#0B1610] tabular-nums leading-tight">
+                  {chartMode === 'products'
+                    ? `${products.length}`
+                    : chartMode === 'sales'
+                      ? `${stats.collectionPct}%`
+                      : `${customers.length}`}
+                </span>
+                <span className="text-[10px] font-extrabold text-neutral-600 mt-0.5">
+                  {chartMode === 'products'
+                    ? 'صنف'
+                    : chartMode === 'sales'
+                      ? 'تحصيل المبيعات'
+                      : 'إجمالي العملاء'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Color-coded Percentages Legend */}
+          <div className="sm:col-span-7 space-y-2.5">
+            {donutSegments.length === 0 ? (
+              <div className="py-5 text-center sm:text-right text-xs font-bold text-neutral-500">
+                لا توجد بيانات مسجلة بعد — ابدأ بإضافة المنتجات أو الفواتير لعرض النسب.
+              </div>
+            ) : (
+              donutSegments.map((seg, i) => (
+                <div
+                  key={`${seg.label}-${i}`}
+                  className="flex items-center justify-between gap-2 pb-2 border-b border-black/10 last:border-b-0 last:pb-0"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="h-3 w-3 rounded-sm shrink-0"
+                      style={{ backgroundColor: seg.color }}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-extrabold text-[#0B1610] truncate">
+                        {seg.label}
+                      </p>
+                      <p className="font-num text-[11px] font-bold text-neutral-600 tabular-nums">
+                        {seg.subText}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-num text-sm sm:text-base font-extrabold text-[#0B1610] tabular-nums shrink-0">
+                    {seg.pct}%
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* 4 Core KPI Summary Strip (Always visible at bottom of the white card) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-black/10">
+          <div>
+            <span className="block text-[10px] font-bold text-neutral-600">نسبة المبيعات</span>
+            <p className="font-num text-sm font-extrabold text-[#1E6B45] tabular-nums mt-0.5">
+              {stats.collectionPct}% تحصيل
+            </p>
+            <span className="font-num text-[10px] font-bold text-neutral-600 tabular-nums">
+              {formatMoney(stats.totalSalesAll)} ج.م
+            </span>
+          </div>
+
+          <div>
+            <span className="block text-[10px] font-bold text-neutral-600">العملاء (جدد / قدام)</span>
+            <p className="font-num text-sm font-extrabold text-[#0B1610] tabular-nums mt-0.5">
+              {stats.newCustPct}% / {stats.oldCustPct}%
+            </p>
+            <span className="font-num text-[10px] font-bold text-neutral-600 tabular-nums">
+              {stats.newCustomersCount} جديد · {stats.oldCustomersCount} قديم
+            </span>
+          </div>
+
+          <div>
+            <span className="block text-[10px] font-bold text-neutral-600">عمليات البيع</span>
+            <p className="font-num text-sm font-extrabold text-[#0B1610] tabular-nums mt-0.5">
+              {invoices.length} عملية
+            </p>
+            <span className="font-num text-[10px] font-bold text-neutral-600 tabular-nums">
+              {stats.paidInvoicesPct}% خالص ({stats.paidInvoicesCount})
+            </span>
+          </div>
+
+          <div>
+            <span className="block text-[10px] font-bold text-neutral-600">المنتجات</span>
+            <p className="font-num text-sm font-extrabold text-[#0B1610] tabular-nums mt-0.5">
+              {products.length} صنف
+            </p>
+            <span className="font-num text-[10px] font-bold text-neutral-600 truncate block tabular-nums">
+              {stats.productSlices[0]
+                ? `الأعلى ${stats.productSlices[0].pct}%`
+                : `${stats.totalStockUnits} وحدة`}
+            </span>
+          </div>
+        </div>
+      </motion.section>
 
       {/* Direct 1-Tap PWA Install on supported browsers (hidden once installed) */}
       <PWAInstallButton />

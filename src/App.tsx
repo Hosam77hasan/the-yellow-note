@@ -25,6 +25,8 @@ import { DebtTab } from './components/DebtTab';
 import { ProductsTab } from './components/ProductsTab';
 import { MySalesTab } from './components/MySalesTab';
 import {
+  loadLocalPendingInfo,
+  saveLocalPendingInfo,
   subscribeMySubscription,
   type UserSubscriptionRecord,
 } from './db/subscriptionDb';
@@ -126,20 +128,32 @@ export default function App() {
     const unsub = subscribeMySubscription(
       (sub) => {
         setMySub(sub);
-        if (!sub) return;
+        const pendingLocal = loadLocalPendingInfo();
+        if (sub && pendingLocal && sub.lastRequestId === pendingLocal.requestId) {
+          saveLocalPendingInfo(null);
+        }
+
         const prev = lastSubStatusRef.current;
-        if (prev !== null && prev !== sub.status) {
-          if (sub.status === 'active') {
+        const nextStatus = sub ? sub.status : 'none';
+
+        if (prev !== null && prev !== nextStatus) {
+          if (nextStatus === 'active' && sub) {
             const msg = `تم تفعيل اشتراكك في Cash Dash حتى ${sub.endDate} ✅`;
             setLiveAlert(msg);
             showInstantNotification('تم تفعيل اشتراك Cash Dash ✅', msg);
-          } else if (sub.status === 'canceled') {
-            const msg = 'تم إيقاف اشتراكك من لوحة الإدارة.';
+          } else if (nextStatus === 'canceled') {
+            const msg = 'تم إلغاء الاشتراك من لوحة الإدارة.';
             setLiveAlert(msg);
             showInstantNotification('تحديث اشتراك Cash Dash', msg);
+          } else if (nextStatus === 'rejected') {
+            const msg = sub?.adminNote
+              ? `تم رفض طلب الاشتراك: ${sub.adminNote}`
+              : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
+            setLiveAlert(msg);
+            showInstantNotification('تحديث طلب الاشتراك', msg);
           }
         }
-        lastSubStatusRef.current = sub.status;
+        lastSubStatusRef.current = nextStatus;
       },
       () => {
         // Offline safe

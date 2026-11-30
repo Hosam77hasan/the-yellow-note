@@ -3,7 +3,6 @@ import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebas
 import {
   ArrowRight,
   Ban,
-  Bell,
   CheckCircle2,
   Eye,
   KeyRound,
@@ -44,7 +43,7 @@ import {
   type SubscriptionRequestRecord,
   type UserSubscriptionRecord,
 } from '../db/subscriptionDb';
-import { registerDevicePush, showInstantNotification } from '../utils/pushNotifications';
+import { showInstantNotification } from '../utils/pushNotifications';
 import { computeAccessState } from '../utils/deviceTrial';
 
 interface AdminPanelModalProps {
@@ -76,7 +75,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [pushMsg, setPushMsg] = useState<string | null>(null);
 
   // Receipt Zoom Lightbox
   const [previewReceipt, setPreviewReceipt] = useState<string | null>(null);
@@ -171,22 +169,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
     }
   };
 
-  useEffect(() => {
-    if (!passcodeUnlocked || !isAdmin) return;
-    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      registerDevicePush({ role: 'admin', adminToken })
-        .then((res) => {
-          setPushMsg(res.message);
-        })
-        .catch(() => {});
-    }
-  }, [passcodeUnlocked, isAdmin, adminToken]);
-
-  const handleEnableAdminPush = async () => {
-    const res = await registerDevicePush({ role: 'admin', adminToken });
-    setPushMsg(res.message);
-  };
-
   const filteredRequests = useMemo(() => {
     if (statusFilter === 'all') return requests;
     return requests.filter((r) => r.status === statusFilter);
@@ -241,8 +223,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
     setBusyId(req.id);
     setStatusMsg(null);
     try {
-      await adminDeleteRequestCard(req.id);
-      setStatusMsg(`تم مسح كارت "${req.tradeName}".`);
+      await adminDeleteRequestCard(req);
+      setStatusMsg(
+        req.status === 'pending'
+          ? `تم رفض وإزالة طلب "${req.tradeName}" — سيظهر للعميل تم رفض الطلب.`
+          : `تم مسح كارت "${req.tradeName}".`
+      );
+      await loadExtraAdminData();
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : 'تعذر مسح الكارت.');
     } finally {
@@ -467,24 +454,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                 </div>
               )}
 
-              {/* Push Notification Activation Bar for Admin */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FACC15]/25 bg-black/40 px-3.5 py-2.5">
-                <div className="text-xs">
-                  <span className="font-extrabold text-[#FACC15]">إشعارات الطلبات الجديدة: </span>
-                  <span className="text-[#A7F3D0]/85">
-                    {pushMsg || 'فعّل الإشعارات ليصلك تنبيه فور رفع أي إيصال جديد'}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleEnableAdminPush}
-                  className="emerald-key min-h-[34px] rounded-xl px-3 text-[11px] font-extrabold inline-flex items-center gap-1.5"
-                >
-                  <Bell className="h-3.5 w-3.5" />
-                  <span>تفعيل إشعارات الأدمن</span>
-                </button>
-              </div>
-
               {/* Admin Tabs */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-1.5 rounded-2xl bg-black/40 p-1 border border-emerald-400/20 flex-wrap">
@@ -574,13 +543,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                           key={req.id}
                           className="relative rounded-2xl border border-emerald-400/25 bg-black/40 p-4 space-y-3"
                         >
-                          {/* Top-left X Delete Card Button */}
+                          {/* Top-left X Delete / Reject Card Button */}
                           <button
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleDeleteRequestCard(req)}
-                            title="مسح الكارت"
-                            aria-label="مسح الكارت"
+                            title={req.status === 'pending' ? 'رفض وإغلاق الطلب' : 'مسح الكارت'}
+                            aria-label={req.status === 'pending' ? 'رفض وإغلاق الطلب' : 'مسح الكارت'}
                             className="absolute top-3 left-3 flex h-8 w-8 items-center justify-center rounded-full border border-rose-400/35 bg-rose-950/50 text-rose-300 hover:bg-rose-600 hover:text-white transition disabled:opacity-40"
                           >
                             <X className="h-4 w-4" />
