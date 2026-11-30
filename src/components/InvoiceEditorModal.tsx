@@ -5,6 +5,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Share2,
   Trash2,
   X,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ import {
   formatWeightAr,
   normalizeNumericInput,
 } from '../utils/formatters';
+import { ShareSheetModal } from './ShareSheetModal';
 
 interface InvoiceEditorModalProps {
   mode: 'checkout' | 'edit' | 'view';
@@ -62,6 +64,7 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
   const [selectedCatId, setSelectedCatId] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [weightDrafts, setWeightDrafts] = useState<Record<string, string>>({});
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const totals = useMemo(() => {
     const subtotal = items.reduce((sum, item) => sum + item.defaultPrice * item.qty, 0);
@@ -262,6 +265,15 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
             </p>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowShareModal(true)}
+              className="glass-key min-h-[34px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold text-[#6CC497] whitespace-nowrap"
+              title="مشاركة الفاتورة"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">مشاركة</span>
+            </button>
             {mode === 'view' && (
               <button
                 type="button"
@@ -726,6 +738,31 @@ export const InvoiceEditorModal: React.FC<InvoiceEditorModalProps> = ({
               </span>
             </button>
           </div>
+        )}
+        {showShareModal && (
+          <ShareSheetModal
+            tradeName={tradeName}
+            target={{
+              type: 'invoice',
+              invoice: {
+                ...initialInvoice,
+                customerId,
+                customerName,
+                items,
+                subtotal: totals.subtotal,
+                totalDiscount: totals.totalDiscount,
+                invoiceDiscount: totals.invoiceDiscount,
+                totalAmount: totals.totalAmount,
+                paidAmount: totals.paidAmount,
+                remainingAmount: totals.remainingAmount,
+                status: totals.status,
+                notes,
+              },
+              previousBalance: customerPreviousBalance,
+              customerPhone: customers.find((c) => c.id === customerId)?.phone,
+            }}
+            onClose={() => setShowShareModal(false)}
+          />
         )}
       </div>
     </div>

@@ -9,6 +9,7 @@ import {
   Plus,
   Receipt,
   Search,
+  Share2,
   Trash2,
   UserPlus,
   X,
@@ -32,6 +33,7 @@ import {
 } from '../db/ledgerDb';
 import { formatDateAr, formatDateTimeAr, formatMoney, formatWeightAr } from '../utils/formatters';
 import { InvoiceEditorModal } from './InvoiceEditorModal';
+import { ShareSheetModal } from './ShareSheetModal';
 
 interface CustomersTabProps {
   tradeName: string;
@@ -66,7 +68,25 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
   const [search, setSearch] = useState('');
   const [activeCustomerId, setActiveCustomerId] = useState<string | null>(null);
   const [modalTab, setModalTab] = useState<'orders' | 'payments'>('orders');
+  const [orderDateFilter, setOrderDateFilter] = useState<
+    'all' | 'today' | 'yesterday' | 'two_days_ago' | 'week' | 'month' | 'year' | 'custom'
+  >('all');
+  const [customOrderDate, setCustomOrderDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
+  const [deletingInvoice, setDeletingInvoice] = useState<Invoice | null>(null);
+  const [deletingInvBusy, setDeletingInvBusy] = useState(false);
+  const [shareTarget, setShareTarget] = useState<
+    | { type: 'invoice'; invoice: Invoice; previousBalance: number; customerPhone?: string }
+    | {
+        type: 'statement';
+        customer: Customer;
+        invoices: Invoice[];
+        payments: Payment[];
+        returns: ReturnRecord[];
+        remainingDebt: number;
+      }
+    | null
+  >(null);
 
   // Add customer modal
   const [showAddCustomer, setShowAddCustomer] = useState(false);
@@ -146,6 +166,35 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
     };
   }, [activeCustomerId, enrichedCustomers, invoices, payments, returns]);
 
+  const filteredCustomerInvoices = useMemo(() => {
+    if (!activeCustomerData) return [];
+    const list = activeCustomerData.invoices;
+    if (orderDateFilter === 'all') return list;
+
+    const now = new Date();
+    const dayStr = (daysBack: number) => {
+      const d = new Date(now);
+      d.setDate(now.getDate() - daysBack);
+      return d.toISOString().slice(0, 10);
+    };
+    const weekAgo = new Date(now);
+    weekAgo.setDate(now.getDate() - 7);
+    const weekIso = weekAgo.toISOString();
+    const monthPrefix = now.toISOString().slice(0, 7);
+    const yearPrefix = now.toISOString().slice(0, 4);
+
+    return list.filter((inv) => {
+      if (orderDateFilter === 'today') return inv.createdAt.startsWith(dayStr(0));
+      if (orderDateFilter === 'yesterday') return inv.createdAt.startsWith(dayStr(1));
+      if (orderDateFilter === 'two_days_ago') return inv.createdAt.startsWith(dayStr(2));
+      if (orderDateFilter === 'week') return inv.createdAt >= weekIso;
+      if (orderDateFilter === 'month') return inv.createdAt.startsWith(monthPrefix);
+      if (orderDateFilter === 'year') return inv.createdAt.startsWith(yearPrefix);
+      if (orderDateFilter === 'custom') return inv.createdAt.startsWith(customOrderDate);
+      return true;
+    });
+  }, [activeCustomerData, orderDateFilter, customOrderDate]);
+
   const handleAddCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!custName.trim()) return;
@@ -216,6 +265,26 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
       await onDataChanged();
     } finally {
       setDeletingCustBusy(false);
+    }
+  };
+
+  const requestDeleteInvoice = (inv: Invoice) => {
+    if (isPreviewMode) {
+      onPromptRealSetup?.('إلغاء وحذف الفاتورة');
+      return;
+    }
+    setDeletingInvoice(inv);
+  };
+
+  const handleConfirmDeleteInvoice = async () => {
+    if (!deletingInvoice || isPreviewMode) return;
+    setDeletingInvBusy(true);
+    try {
+      await deleteInvoiceWithStock(deletingInvoice);
+      setDeletingInvoice(null);
+      await onDataChanged();
+    } finally {
+      setDeletingInvBusy(false);
     }
   };
 
@@ -420,6 +489,24 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button
                   type="button"
+                  onClick={() =>
+                    setShareTarget({
+                      type: 'statement',
+                      customer: activeCustomerData.customer,
+                      invoices: activeCustomerData.invoices,
+                      payments: activeCustomerData.payments,
+                      returns: activeCustomerData.returns,
+                      remainingDebt: activeCustomerData.remainingDebt,
+                    })
+                  }
+                  className="glass-key min-h-[34px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold text-[#6CC497]"
+                  title="مشاركة كشف الحساب PDF أو واتساب"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">مشاركة</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     if (isPreviewMode) {
                       onPromptRealSetup?.('إنشاء عملية بيع للعميل');
@@ -437,8 +524,8 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                   type="button"
                   onClick={() => requestDeleteCustomer(activeCustomerData.customer)}
                   className="flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-rose-400/30 bg-rose-950/40 text-rose-300 hover:bg-rose-900/55"
-                  aria-label="حذف العميل"
-                  title="حذف العميل"
+                  aria-label="حذف التاجر"
+                  title="حذف التاجر"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -509,57 +596,129 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
 
             <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-3">
               {modalTab === 'orders' ? (
-                /* Calm Scrollable Chronological Orders List */
-                activeCustomerData.invoices.length === 0 ? (
-                  <p className="text-xs text-[#8EA698] rounded-xl border border-dashed border-white/15 p-5 text-center">
-                    لا توجد طلبات أو فواتير مسجلة لهذا العميل بعد.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {activeCustomerData.invoices.map((inv) => (
-                      <div
-                        key={inv.id}
-                        className="rounded-2xl border border-white/10 bg-black/25 p-3.5 space-y-2.5"
-                      >
-                        {/* Order Date + Number + Status */}
-                        <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-2">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white">
-                                <Receipt className="h-3.5 w-3.5 text-[#6CC497]" />
-                                طلب #{inv.invoiceNumber}
-                              </span>
-                              <span
-                                className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
-                                  inv.status === 'paid'
-                                    ? 'bg-[#255C40]/40 text-[#6CC497]'
-                                    : inv.status === 'partial'
-                                      ? 'bg-amber-500/20 text-amber-300'
-                                      : 'bg-rose-500/20 text-rose-300'
-                                }`}
-                              >
-                                {inv.status === 'paid'
-                                  ? 'خالص'
-                                  : inv.status === 'partial'
-                                    ? 'دفع جزئي'
-                                    : 'مديونية'}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-[#8EA698] flex items-center gap-1 mt-0.5">
-                              <Calendar className="h-3 w-3 text-[#6CC497]" />
-                              <span>{formatDateTimeAr(inv.createdAt)}</span>
-                            </p>
-                          </div>
+                /* Calm Scrollable Chronological Orders List with Date/Period Filter */
+                <div className="space-y-3">
+                  <div className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(
+                        [
+                          { id: 'all', label: 'الكل' },
+                          { id: 'today', label: 'اليوم' },
+                          { id: 'yesterday', label: 'أمس' },
+                          { id: 'two_days_ago', label: 'أول أمس' },
+                          { id: 'week', label: 'الأسبوع' },
+                          { id: 'month', label: 'الشهر' },
+                          { id: 'year', label: 'السنة' },
+                          { id: 'custom', label: 'تاريخ محدد' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setOrderDateFilter(opt.id)}
+                          className={`min-h-[28px] rounded-lg px-2.5 text-[10px] sm:text-[11px] font-extrabold transition ${
+                            orderDateFilter === opt.id
+                              ? 'bg-[#6CC497] text-[#0B1610]'
+                              : 'glass-key text-[#B6C9BD]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
 
-                          <button
-                            type="button"
-                            onClick={() => setEditingInvoice(inv)}
-                            className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2.5 text-[10px] font-bold text-[#DCE9E1] shrink-0"
-                          >
-                            <FileText className="h-3 w-3" />
-                            <span>تعديل</span>
-                          </button>
-                        </div>
+                    {orderDateFilter === 'custom' && (
+                      <div className="flex items-center gap-2 pt-1">
+                        <label className="text-[11px] font-bold text-[#9BB3A4] shrink-0">
+                          تاريخ العملية:
+                        </label>
+                        <input
+                          type="date"
+                          value={customOrderDate}
+                          onChange={(e) => setCustomOrderDate(e.target.value)}
+                          className="flex-1 min-h-[34px] rounded-lg border border-white/15 bg-[#0A110D] px-2.5 font-num text-xs font-bold text-white"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {filteredCustomerInvoices.length === 0 ? (
+                    <p className="text-xs text-[#8EA698] rounded-xl border border-dashed border-white/15 p-5 text-center">
+                      لا توجد طلبات أو فواتير مطابقة لهذا التاريخ.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {filteredCustomerInvoices.map((inv) => (
+                        <div
+                          key={inv.id}
+                          className="rounded-2xl border border-white/10 bg-black/25 p-3.5 space-y-2.5"
+                        >
+                          {/* Order Date + Number + Status + Actions */}
+                          <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white">
+                                  <Receipt className="h-3.5 w-3.5 text-[#6CC497]" />
+                                  طلب #{inv.invoiceNumber}
+                                </span>
+                                <span
+                                  className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                    inv.status === 'paid'
+                                      ? 'bg-[#255C40]/40 text-[#6CC497]'
+                                      : inv.status === 'partial'
+                                        ? 'bg-amber-500/20 text-amber-300'
+                                        : 'bg-rose-500/20 text-rose-300'
+                                  }`}
+                                >
+                                  {inv.status === 'paid'
+                                    ? 'خالص'
+                                    : inv.status === 'partial'
+                                      ? 'دفع جزئي'
+                                      : 'مديونية'}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#8EA698] flex items-center gap-1 mt-0.5">
+                                <Calendar className="h-3 w-3 text-[#6CC497]" />
+                                <span>{formatDateTimeAr(inv.createdAt)}</span>
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setShareTarget({
+                                    type: 'invoice',
+                                    invoice: inv,
+                                    previousBalance: activeCustomerData.remainingDebt,
+                                    customerPhone: activeCustomerData.customer.phone,
+                                  })
+                                }
+                                className="glass-key h-[30px] w-[30px] inline-flex items-center justify-center rounded-lg text-[#6CC497]"
+                                title="مشاركة الفاتورة"
+                                aria-label="مشاركة الفاتورة"
+                              >
+                                <Share2 className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingInvoice(inv)}
+                                className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2 text-[10px] font-bold text-[#DCE9E1]"
+                              >
+                                <FileText className="h-3 w-3" />
+                                <span>تعديل</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => requestDeleteInvoice(inv)}
+                                className="flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-rose-400/25 bg-rose-950/35 text-rose-300 hover:bg-rose-900/50"
+                                title="إلغاء / مسح الفاتورة"
+                                aria-label="إلغاء / مسح الفاتورة"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
 
                         {/* Calm Itemized Order Lines (Product, Qty/Weight, Unit Price, Line Total) */}
                         <div className="space-y-1.5">
@@ -621,9 +780,10 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                           </div>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )
+                      ))}
+                    </div>
+                  )}
+                </div>
               ) : (
                 /* Payments & Debt Collection Tab */
                 <div className="space-y-4">
@@ -848,10 +1008,10 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
               </div>
               <div className="space-y-1">
                 <h3 className="text-sm sm:text-base font-extrabold text-white">
-                  حذف العميل «{deletingCustomer.name}»؟
+                  هل تريد مسح التاجر «{deletingCustomer.name}» نهائياً؟
                 </h3>
                 <p className="text-xs text-[#9AB3A4] leading-relaxed">
-                  سيتم حذف العميل من قائمة العملاء نهائياً، مع الاحتفاظ بفواتيره السابقة في سجل المبيعات كفواتير مسجلة.
+                  سيتم مسح هذا التاجر من قائمة عملائك نهائياً، مع الاحتفاظ بفواتيره السابقة في سجل المبيعات.
                 </p>
               </div>
             </div>
@@ -862,7 +1022,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
                 onClick={handleConfirmDeleteCustomer}
                 className="flex-1 min-h-[42px] rounded-xl bg-rose-500 hover:bg-rose-600 text-xs sm:text-sm font-extrabold text-white disabled:opacity-50"
               >
-                {deletingCustBusy ? 'جاري الحذف...' : 'نعم، احذف العميل'}
+                {deletingCustBusy ? 'جاري المسح...' : 'نعم، امسح التاجر نهائياً'}
               </button>
               <button
                 type="button"
@@ -875,6 +1035,64 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Delete / Cancel Invoice Confirmation Modal */}
+      {deletingInvoice && (
+        <div
+          className="fixed inset-0 z-[76] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
+          onClick={() => !deletingInvBusy && setDeletingInvoice(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 text-[#E8F0EC] border border-rose-400/35"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/15 border border-rose-400/35 text-rose-300">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm sm:text-base font-extrabold text-white">
+                  هل تريد إلغاء وحذف الفاتورة #{deletingInvoice.invoiceNumber} نهائياً؟
+                </h3>
+                <p className="text-xs text-[#9AB3A4] leading-relaxed">
+                  سيتم إلغاء الفاتورة بقيمة{' '}
+                  <strong className="font-num text-white">
+                    {formatMoney(deletingInvoice.totalAmount)} ج.م
+                  </strong>{' '}
+                  وإرجاع كميات الأصناف للمخزن وتحديث حساب العميل تلقائياً.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={deletingInvBusy}
+                onClick={handleConfirmDeleteInvoice}
+                className="flex-1 min-h-[42px] rounded-xl bg-rose-500 hover:bg-rose-600 text-xs sm:text-sm font-extrabold text-white disabled:opacity-50"
+              >
+                {deletingInvBusy ? 'جاري الإلغاء...' : 'نعم، إلغاء الفاتورة'}
+              </button>
+              <button
+                type="button"
+                disabled={deletingInvBusy}
+                onClick={() => setDeletingInvoice(null)}
+                className="glass-key min-h-[42px] rounded-xl px-4 text-xs sm:text-sm font-bold text-[#E8F0EC]"
+              >
+                تراجع
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Share Sheet Modal (PDF / WhatsApp / Telegram) */}
+      {shareTarget && (
+        <ShareSheetModal
+          tradeName={tradeName}
+          target={shareTarget}
+          onClose={() => setShareTarget(null)}
+        />
       )}
 
       {/* Edit / Delete Invoice Modal (z-[70] above Statement Modal) */}

@@ -11,6 +11,7 @@ import {
   Receipt,
   RotateCcw,
   Search,
+  Share2,
   Wallet,
   X,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ import {
   formatWeightAr,
 } from '../utils/formatters';
 import { InvoiceEditorModal } from './InvoiceEditorModal';
+import { ShareSheetModal } from './ShareSheetModal';
 
 interface DebtTabProps {
   tradeName: string;
@@ -73,6 +75,9 @@ export const DebtTab: React.FC<DebtTabProps> = ({
   const [search, setSearch] = useState('');
   const [activeCustomerId, setActiveCustomerId] = useState<string | null>(null);
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
+  const [shareTarget, setShareTarget] = useState<
+    React.ComponentProps<typeof ShareSheetModal>['target'] | null
+  >(null);
 
   // Payment entry form inside full debt statement
   const [payAmount, setPayAmount] = useState('');
@@ -436,13 +441,32 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                   سجل شامل بالتاريخ لكل الفواتير والخصومات والمدفوعات والمرتجعات
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveCustomerId(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShareTarget({
+                      type: 'statement',
+                      customer: activeLedger.customer,
+                      invoices: activeLedger.invoices,
+                      payments: activeLedger.payments,
+                      returns: activeLedger.returns,
+                      remainingDebt: activeLedger.remainingDebt,
+                    })
+                  }
+                  className="emerald-key min-h-[34px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>مشاركة</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveCustomerId(null)}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-4">
@@ -619,14 +643,32 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                                   <span>{formatDateTimeAr(inv.createdAt)}</span>
                                 </p>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => setEditingInvoice(inv)}
-                                className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2.5 text-[10px] font-bold text-[#DCE9E1] shrink-0"
-                              >
-                                <FileText className="h-3 w-3" />
-                                <span>تفاصيل</span>
-                              </button>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setShareTarget({
+                                      type: 'invoice',
+                                      invoice: inv,
+                                      previousBalance: activeLedger.remainingDebt,
+                                      customerPhone: activeLedger.customer.phone,
+                                    })
+                                  }
+                                  className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2 text-[10px] font-bold text-[#6CC497]"
+                                  title="مشاركة الفاتورة"
+                                >
+                                  <Share2 className="h-3 w-3" />
+                                  <span>مشاركة</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingInvoice(inv)}
+                                  className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2.5 text-[10px] font-bold text-[#DCE9E1]"
+                                >
+                                  <FileText className="h-3 w-3" />
+                                  <span>تفاصيل</span>
+                                </button>
+                              </div>
                             </div>
 
                             {/* Items summary */}
@@ -787,6 +829,14 @@ export const DebtTab: React.FC<DebtTabProps> = ({
             setEditingInvoice(null);
           }}
           onClose={() => setEditingInvoice(null)}
+        />
+      )}
+
+      {shareTarget && (
+        <ShareSheetModal
+          tradeName={tradeName}
+          target={shareTarget}
+          onClose={() => setShareTarget(null)}
         />
       )}
     </div>

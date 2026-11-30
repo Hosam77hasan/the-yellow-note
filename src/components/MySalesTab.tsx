@@ -30,7 +30,7 @@ interface MySalesTabProps {
   onPromptRealSetup?: (actionLabel?: string) => void;
 }
 
-type SalesViewFilter = 'all' | 'today' | 'week' | 'month' | 'credit' | 'new_customers';
+type SalesViewFilter = 'all' | 'today' | 'week' | 'month' | 'year' | 'credit' | 'new_customers';
 
 export const MySalesTab: React.FC<MySalesTabProps> = ({
   tradeName,
@@ -57,10 +57,12 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
     const weekThreshold = sevenDaysAgo.toISOString();
 
     const monthPrefix = now.toISOString().slice(0, 7);
+    const yearPrefix = now.toISOString().slice(0, 4);
 
     const todayInvoices = invoices.filter((inv) => inv.createdAt.startsWith(todayPrefix));
     const weekInvoices = invoices.filter((inv) => inv.createdAt >= weekThreshold);
     const monthInvoices = invoices.filter((inv) => inv.createdAt.startsWith(monthPrefix));
+    const yearInvoices = invoices.filter((inv) => inv.createdAt.startsWith(yearPrefix));
     const creditInvoices = invoices.filter((inv) => inv.remainingAmount > 0);
 
     const sumInvoices = (list: Invoice[]) =>
@@ -70,6 +72,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
     const todaySales = sumInvoices(todayInvoices);
     const weekSales = sumInvoices(weekInvoices);
     const monthSales = sumInvoices(monthInvoices);
+    const yearSales = sumInvoices(yearInvoices);
 
     const newCustomersMonthList = customers.filter((c) => c.createdAt.startsWith(monthPrefix));
     const newCustomersWeekCount = customers.filter((c) => c.createdAt >= weekThreshold).length;
@@ -96,6 +99,9 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
       weekInvoices,
       monthSales,
       monthInvoices,
+      yearSales,
+      yearInvoices,
+      yearLabel: yearPrefix,
       creditInvoices,
       creditCustomers,
       totalCustomers: customers.length,
@@ -121,6 +127,8 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
         return summary.weekInvoices;
       case 'month':
         return summary.monthInvoices;
+      case 'year':
+        return summary.yearInvoices;
       case 'credit':
         return summary.creditInvoices;
       case 'all':
@@ -134,6 +142,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
     today: `مبيعات اليوم (${summary.todayInvoices.length})`,
     week: `مبيعات الأسبوع (${summary.weekInvoices.length})`,
     month: `مبيعات الشهر (${summary.monthInvoices.length})`,
+    year: `مبيعات السنة ${summary.yearLabel} (${summary.yearInvoices.length})`,
     credit: `فواتير المديونية المستحقة (${summary.creditInvoices.length})`,
     new_customers: `العملاء الجدد هذا الشهر (${summary.newCustomersMonthList.length})`,
   };
@@ -240,6 +249,42 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
         <motion.button
           type="button"
           whileTap={{ scale: 0.98 }}
+          onClick={() => selectFilter('year')}
+          className={`rounded-2xl p-3 sm:p-3.5 text-right transition ${
+            activeFilter === 'year'
+              ? 'bg-[#F4F6F5] text-[#0B1610] ring-2 ring-white shadow-md'
+              : 'glass-panel text-[#E8F0EC] hover:border-white/25'
+          }`}
+        >
+          <span
+            className={`text-[11px] font-semibold ${
+              activeFilter === 'year' ? 'text-[#2C553E]' : 'text-[#8EA698]'
+            }`}
+          >
+            مبيعات السنة ({summary.yearLabel})
+          </span>
+          <p
+            className={`font-num text-base sm:text-xl font-extrabold mt-0.5 ${
+              activeFilter === 'year' ? 'text-[#0B1610]' : 'text-[#6CC497]'
+            }`}
+          >
+            {formatMoney(summary.yearSales)} ج.م
+          </p>
+          <p
+            className={`text-[10px] mt-0.5 ${
+              activeFilter === 'year' ? 'text-neutral-600 font-bold' : 'text-[#8EA698]'
+            }`}
+          >
+            <span className="font-num font-bold">{summary.yearInvoices.length}</span> عملية بيع
+          </p>
+        </motion.button>
+      </section>
+
+      {/* Secondary Interactive Overview: Debt, Total Sales & New Customers */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.98 }}
           onClick={() => selectFilter('credit')}
           className={`rounded-2xl p-3 sm:p-3.5 text-right transition ${
             activeFilter === 'credit'
@@ -269,10 +314,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
             <span className="font-num font-bold">{summary.creditCustomers.length}</span> عملاء عليهم مديونية
           </p>
         </motion.button>
-      </section>
 
-      {/* Secondary Interactive Overview: Total Sales & New Customers */}
-      <section className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={() => selectFilter('all')}

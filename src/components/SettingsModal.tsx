@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  Building2,
   Check,
-  ChevronLeft,
   Cloud,
   Crown,
   Globe,
-  Info,
   KeyRound,
   Rocket,
   Share2,
@@ -58,7 +55,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenSubscription,
   onClose,
 }) => {
-  const [section, setSection] = useState<'account' | 'about'>('account');
   const [tradeName, setTradeName] = useState(settings?.tradeName || '');
   const [newPin, setNewPin] = useState(settings?.pinCode || '');
   const [secA1, setSecA1] = useState(settings?.securityQuestions?.[0]?.answer || '');
@@ -139,13 +135,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
-              onClick={() => {
-                if (section === 'about') {
-                  setSection('account');
-                } else {
-                  onClose();
-                }
-              }}
+              onClick={onClose}
               className="glass-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-white shrink-0"
               aria-label="رجوع"
             >
@@ -153,7 +143,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <span>رجوع</span>
             </button>
             <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC] truncate">
-              {section === 'about' ? 'من نحن' : 'الإعدادات'}
+              الإعدادات
             </h2>
           </div>
 
@@ -166,45 +156,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <X className="h-4 w-4" />
           </button>
         </div>
-
-        {/* Sub-navigation Tabs */}
-        <div className="mx-auto w-full max-w-4xl px-3.5 sm:px-6 pb-2.5 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSection('account')}
-            className={`flex-1 min-h-[38px] rounded-xl text-xs font-extrabold transition ${
-              section === 'account'
-                ? 'emerald-key text-white'
-                : 'glass-key text-[#9BB3A4]'
-            }`}
-          >
-            إعدادات الحساب
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection('about')}
-            className={`flex-1 min-h-[38px] rounded-xl text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 ${
-              section === 'about'
-                ? 'emerald-key text-white'
-                : 'glass-key text-[#9BB3A4]'
-            }`}
-          >
-            <Info className="h-3.5 w-3.5" />
-            <span>من نحن</span>
-          </button>
-        </div>
       </header>
 
-      {/* Full-Screen Scrollable Content */}
+      {/* Full-Screen Scrollable Content (Single Unified Screen) */}
       <main className="relative z-10 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-4xl px-3.5 sm:px-6 py-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] space-y-4">
-          {section === 'account' ? (
-            <>
-              {statusMsg && (
-                <div className="rounded-xl border border-[#6CC497]/40 bg-[#255C40]/25 p-3 text-xs font-bold text-[#B6C9BD]">
-                  {statusMsg}
-                </div>
-              )}
+          {statusMsg && (
+            <div className="rounded-xl border border-[#6CC497]/40 bg-[#255C40]/25 p-3 text-xs font-bold text-[#B6C9BD]">
+              {statusMsg}
+            </div>
+          )}
 
               {isPreviewMode || !settings ? (
                 <div className="rounded-2xl border border-[#EAB308]/40 bg-[#EAB308]/10 p-4 space-y-3 text-center">
@@ -311,26 +272,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </form>
               )}
 
-              {/* About Us Quick Entry Button */}
-              <button
-                type="button"
-                onClick={() => setSection('about')}
-                className="glass-key w-full rounded-2xl p-3.5 flex items-center justify-between gap-3 text-right hover:border-[#6CC497]/35"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#255C40]/40 border border-[#6CC497]/30 shrink-0">
-                    <Building2 className="h-5 w-5 text-[#6CC497]" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-extrabold text-white">من نحن</p>
-                    <p dir="ltr" className="text-[11px] font-bold text-[#9BB3A4] truncate">
-                      Emperor Software Development
-                    </p>
-                  </div>
-                </div>
-                <ChevronLeft className="h-4 w-4 text-[#8CA697] shrink-0" />
-              </button>
-
               {/* Cloud Account Info */}
               <div className="rounded-2xl border border-white/10 bg-black/30 p-3.5 space-y-1.5">
                 <h3 className="text-xs sm:text-sm font-extrabold text-[#6CC497] flex items-center gap-1.5">
@@ -367,16 +308,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Crown className="h-4 w-4 text-[#B45309]" />
                 <span>الاشتراكات وتفعيل الحساب</span>
               </button>
-            </>
-          ) : (
-            /* About Us — Emperor Software Development */
-            <div className="space-y-4">
-              <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border border-[#D4AF37]/30 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#255C40] to-[#0E1E15] border border-[#D4AF37]/50 shadow-xl">
-                  <span dir="ltr" className="text-lg font-extrabold tracking-wider text-[#F6DE86]">
-                    ESD
-                  </span>
-                </div>
+
+              {/* About Us — Emperor Software Development (Unified in same screen) */}
+              <div className="pt-2 space-y-4">
+                <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border border-[#D4AF37]/30 text-center">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#255C40] to-[#0E1E15] border border-[#D4AF37]/50 shadow-xl">
+                    <span dir="ltr" className="text-base font-extrabold tracking-wider text-[#F6DE86]">
+                      ESD
+                    </span>
+                  </div>
 
                 <div className="space-y-1.5">
                   <h3
@@ -518,7 +458,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
             </div>
-          )}
         </div>
       </main>
     </div>
