@@ -31,7 +31,15 @@ import {
   saveCustomer,
   saveInvoiceWithStock,
 } from '../db/ledgerDb';
-import { formatDateAr, formatDateTimeAr, formatMoney, formatWeightAr } from '../utils/formatters';
+import {
+  formatDateAr,
+  formatDateTimeAr,
+  formatMoney,
+  formatWeightAr,
+  toLocalYyyy,
+  toLocalYyyyMm,
+  toLocalYyyyMmDd,
+} from '../utils/formatters';
 import { InvoiceEditorModal } from './InvoiceEditorModal';
 import { ShareSheetModal } from './ShareSheetModal';
 
@@ -71,7 +79,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
   const [orderDateFilter, setOrderDateFilter] = useState<
     'all' | 'today' | 'yesterday' | 'two_days_ago' | 'week' | 'month' | 'year' | 'custom'
   >('all');
-  const [customOrderDate, setCustomOrderDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [customOrderDate, setCustomOrderDate] = useState(() => toLocalYyyyMmDd());
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [deletingInvoice, setDeletingInvoice] = useState<Invoice | null>(null);
   const [deletingInvBusy, setDeletingInvBusy] = useState(false);
@@ -101,7 +109,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
 
   // Payment entry form inside statement
   const [payAmount, setPayAmount] = useState('');
-  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [payDate, setPayDate] = useState(() => toLocalYyyyMmDd());
   const [payNote, setPayNote] = useState('');
   const [paySaving, setPaySaving] = useState(false);
 
@@ -175,22 +183,23 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
     const dayStr = (daysBack: number) => {
       const d = new Date(now);
       d.setDate(now.getDate() - daysBack);
-      return d.toISOString().slice(0, 10);
+      return toLocalYyyyMmDd(d);
     };
     const weekAgo = new Date(now);
     weekAgo.setDate(now.getDate() - 7);
     const weekIso = weekAgo.toISOString();
-    const monthPrefix = now.toISOString().slice(0, 7);
-    const yearPrefix = now.toISOString().slice(0, 4);
+    const monthPrefix = toLocalYyyyMm(now);
+    const yearPrefix = toLocalYyyy(now);
 
     return list.filter((inv) => {
-      if (orderDateFilter === 'today') return inv.createdAt.startsWith(dayStr(0));
-      if (orderDateFilter === 'yesterday') return inv.createdAt.startsWith(dayStr(1));
-      if (orderDateFilter === 'two_days_ago') return inv.createdAt.startsWith(dayStr(2));
+      const invLocalDay = toLocalYyyyMmDd(inv.createdAt);
+      if (orderDateFilter === 'today') return invLocalDay === dayStr(0);
+      if (orderDateFilter === 'yesterday') return invLocalDay === dayStr(1);
+      if (orderDateFilter === 'two_days_ago') return invLocalDay === dayStr(2);
       if (orderDateFilter === 'week') return inv.createdAt >= weekIso;
-      if (orderDateFilter === 'month') return inv.createdAt.startsWith(monthPrefix);
-      if (orderDateFilter === 'year') return inv.createdAt.startsWith(yearPrefix);
-      if (orderDateFilter === 'custom') return inv.createdAt.startsWith(customOrderDate);
+      if (orderDateFilter === 'month') return toLocalYyyyMm(inv.createdAt) === monthPrefix;
+      if (orderDateFilter === 'year') return toLocalYyyy(inv.createdAt) === yearPrefix;
+      if (orderDateFilter === 'custom') return invLocalDay === customOrderDate;
       return true;
     });
   }, [activeCustomerData, orderDateFilter, customOrderDate]);
@@ -231,7 +240,7 @@ export const CustomersTab: React.FC<CustomersTabProps> = ({
         customerId: activeCustomerData.customer.id,
         customerName: activeCustomerData.customer.name,
         amount: Math.round(amount * 100) / 100,
-        date: payDate || new Date().toISOString().slice(0, 10),
+        date: payDate || toLocalYyyyMmDd(),
         note: payNote.trim() || 'دفعة من الحساب',
         createdAt: new Date().toISOString(),
       };

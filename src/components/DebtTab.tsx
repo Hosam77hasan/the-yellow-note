@@ -35,6 +35,7 @@ import {
   formatDateTimeAr,
   formatMoney,
   formatWeightAr,
+  toLocalYyyyMmDd,
 } from '../utils/formatters';
 import { InvoiceEditorModal } from './InvoiceEditorModal';
 import { ShareSheetModal } from './ShareSheetModal';
@@ -81,7 +82,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
 
   // Payment entry form inside full debt statement
   const [payAmount, setPayAmount] = useState('');
-  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [payDate, setPayDate] = useState(() => toLocalYyyyMmDd());
   const [payNote, setPayNote] = useState('');
   const [paySaving, setPaySaving] = useState(false);
 
@@ -188,7 +189,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
         customerId: activeLedger.customer.id,
         customerName: activeLedger.customer.name,
         amount: Math.round(amount * 100) / 100,
-        date: payDate || new Date().toISOString().slice(0, 10),
+        date: payDate || toLocalYyyyMmDd(),
         note: payNote.trim() || 'دفعة من المديونية',
         createdAt: new Date().toISOString(),
       };

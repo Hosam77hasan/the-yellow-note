@@ -29,10 +29,12 @@ import {
   formatMoney,
   formatWeightAr,
   normalizeNumericInput,
+  toLocalYyyyMmDd,
 } from '../utils/formatters';
 import {
   computeCustomerBalance,
   getNextInvoiceNumber,
+  peekNextInvoiceNumber,
   saveCustomer,
   saveInvoiceWithStock,
 } from '../db/ledgerDb';
@@ -102,7 +104,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
     if (isPreviewMode) {
       setPreviewInvNum(1003);
     } else {
-      getNextInvoiceNumber()
+      peekNextInvoiceNumber()
         .then(setPreviewInvNum)
         .catch(() => {});
     }
@@ -281,7 +283,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
     const validEntries = selectedList.filter((e) => e.qty > 0);
     if (validEntries.length === 0) return;
 
-    const invoiceNumber = isPreviewMode ? 1003 : await getNextInvoiceNumber();
+    const invoiceNumber = isPreviewMode ? 1003 : previewInvNum;
     const nowIso = new Date().toISOString();
 
     const items: InvoiceItem[] = validEntries.map((entry, idx) => {
@@ -396,7 +398,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
   };
 
   const q = searchQuery.trim();
-  const todayLabel = formatDateAr(new Date().toISOString().slice(0, 10));
+  const todayLabel = formatDateAr(toLocalYyyyMmDd());
 
   return (
     <div className="space-y-3 pb-8">
@@ -1075,12 +1077,14 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
               onPromptRealSetup?.('حفظ وإصدار الفاتورة');
               return;
             }
-            await saveInvoiceWithStock(finalInv, null);
+            const realInvNumber = await getNextInvoiceNumber();
+            const invToSave: Invoice = { ...finalInv, invoiceNumber: realInvNumber };
+            await saveInvoiceWithStock(invToSave, null);
             await onDataChanged();
             setSelectedMap({});
             onSelectCustomerId(null);
             setCheckoutState(null);
-            setToastMsg(`تم حفظ الفاتورة #${finalInv.invoiceNumber}`);
+            setToastMsg(`تم حفظ الفاتورة #${realInvNumber}`);
             setTimeout(() => setToastMsg(null), 3000);
           }}
           onClose={() => setCheckoutState(null)}

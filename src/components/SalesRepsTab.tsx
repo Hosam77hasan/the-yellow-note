@@ -21,7 +21,7 @@ import {
   getEffectiveMerchantClientKey,
   saveSalesRep,
 } from '../db/ledgerDb';
-import { formatDateAr, formatMoney } from '../utils/formatters';
+import { formatDateAr, formatMoney, toLocalYyyyMmDd } from '../utils/formatters';
 import { buildWhatsAppSendUrl } from '../utils/pushNotifications';
 
 interface SalesRepsTabProps {
@@ -55,14 +55,14 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
   const merchantKey = useMemo(() => getEffectiveMerchantClientKey(), []);
 
   const repStatsMap = useMemo(() => {
-    const todayPrefix = new Date().toISOString().slice(0, 10);
+    const todayPrefix = toLocalYyyyMmDd();
     const map = new Map<string, { count: number; total: number; todayTotal: number }>();
     for (const inv of invoices) {
       if (!inv.repId) continue;
       const cur = map.get(inv.repId) || { count: 0, total: 0, todayTotal: 0 };
       cur.count += 1;
       cur.total = Math.round((cur.total + inv.totalAmount) * 100) / 100;
-      if (inv.createdAt.startsWith(todayPrefix)) {
+      if (toLocalYyyyMmDd(inv.createdAt) === todayPrefix) {
         cur.todayTotal = Math.round((cur.todayTotal + inv.totalAmount) * 100) / 100;
       }
       map.set(inv.repId, cur);
@@ -99,7 +99,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
       `هذا رابط تطبيق المندوب الخاص بك للعمل مع «${storeLabel}» عبر Cash Dash:`,
       link,
       '',
-      'افتح الرابط ثم اضغط على «تثبيت التطبيق على الشاشة الرئيسية» ليظهر بأيقونة Cash Dash البيضاء باسمك.',
+      'افتح الرابط ثم اضغط على «تثبيت التطبيق على الشاشة الرئيسية» ليظهر بالأيقونة البيضاء باسم Cash Dash واسمك.',
     ].join('\n');
   };
 
@@ -161,7 +161,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `مندوب ${rep.name} · Cash Dash`,
+          title: `Cash Dash · ${rep.name}`,
           text,
           url: link,
         });

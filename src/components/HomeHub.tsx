@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { AlertTriangle, ChevronLeft, Crown, Rocket, Wallet } from 'lucide-react';
 import type { Customer, Invoice, Payment, Product, ReturnRecord, SalesRep } from '../types/ledger';
 import { computeCustomerBalance } from '../db/ledgerDb';
-import { formatMoney } from '../utils/formatters';
+import { formatMoney, toLocalYyyyMmDd } from '../utils/formatters';
 import type { AccessState } from '../utils/deviceTrial';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -59,8 +59,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   const [chartMode, setChartMode] = useState<ChartViewMode>('products');
 
   const stats = useMemo(() => {
-    const todayPrefix = new Date().toISOString().slice(0, 10);
-    const todayInvoices = invoices.filter((i) => i.createdAt.startsWith(todayPrefix));
+    const todayPrefix = toLocalYyyyMmDd();
+    const todayInvoices = invoices.filter((i) => toLocalYyyyMmDd(i.createdAt) === todayPrefix);
     const todaySales = todayInvoices.reduce((s, i) => s + i.totalAmount, 0);
 
     let totalOutsideDebt = 0;

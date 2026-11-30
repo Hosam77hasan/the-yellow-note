@@ -12,6 +12,7 @@ import type {
 } from './types/ledger';
 import {
   loadAllLedgerData,
+  resetMerchantLedgerData,
   saveAppSettings,
   saveCategory,
   subscribeMerchantLiveSync,
@@ -131,6 +132,13 @@ function MerchantOwnerApp() {
 
   const [liveAlert, setLiveAlert] = useState<string | null>(null);
   const lastSubStatusRef = useRef<string | null>(null);
+  const [blankAfterLogout, setBlankAfterLogout] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('cd_blank_workspace_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const refreshData = useCallback(async () => {
     try {
@@ -385,23 +393,32 @@ function MerchantOwnerApp() {
 
   const isPreviewMode = !settings || !settings.workStarted;
   const demoData = useMemo(() => getDemoPreviewData(), []);
+  const showEmptyWorkspace = isPreviewMode && blankAfterLogout;
 
-  const activeCategories = isPreviewMode ? demoData.categories : categories;
-  const activeProducts = isPreviewMode ? demoData.products : products;
-  const activeCustomers = isPreviewMode ? demoData.customers : customers;
-  const activeInvoices = isPreviewMode ? demoData.invoices : invoices;
-  const activePayments = isPreviewMode ? demoData.payments : payments;
-  const activeReturns = isPreviewMode ? demoData.returns : returns;
+  const activeCategories = showEmptyWorkspace ? [] : isPreviewMode ? demoData.categories : categories;
+  const activeProducts = showEmptyWorkspace ? [] : isPreviewMode ? demoData.products : products;
+  const activeCustomers = showEmptyWorkspace ? [] : isPreviewMode ? demoData.customers : customers;
+  const activeInvoices = showEmptyWorkspace ? [] : isPreviewMode ? demoData.invoices : invoices;
+  const activePayments = showEmptyWorkspace ? [] : isPreviewMode ? demoData.payments : payments;
+  const activeReturns = showEmptyWorkspace ? [] : isPreviewMode ? demoData.returns : returns;
 
-  const tradeName = isPreviewMode
-    ? 'Cash Dash (معاينة)'
-    : settings?.tradeName || 'Cash Dash';
+  const tradeName = showEmptyWorkspace
+    ? 'Cash Dash'
+    : isPreviewMode
+      ? 'Cash Dash (معاينة)'
+      : settings?.tradeName || 'Cash Dash';
 
   const handleCompleteRealSetup = async (params: {
     tradeName: string;
     pinCode: string;
     keepStarterCategories: boolean;
   }) => {
+    try {
+      localStorage.removeItem('cd_blank_workspace_v1');
+    } catch {
+      // Ignore storage error
+    }
+    setBlankAfterLogout(false);
     const nowIso = new Date().toISOString();
     const newSettings: AppSettings = {
       id: 'app_settings',
@@ -428,6 +445,22 @@ function MerchantOwnerApp() {
     await refreshData();
     setUnlocked(true);
     setLiveAlert('تم تصفير الشاشات وتفعيل حسابك الحقيقي بنجاح — ابدأ عملك الآن ✅');
+    setTimeout(() => setLiveAlert(null), 4500);
+  };
+
+  const handleLogoutReset = async () => {
+    try {
+      localStorage.setItem('cd_blank_workspace_v1', '1');
+    } catch {
+      // Ignore storage error
+    }
+    setBlankAfterLogout(true);
+    await resetMerchantLedgerData('reset_full_account');
+    setSelectedSaleCustomerId(null);
+    setShowSettings(false);
+    setActiveTab('home');
+    await refreshData();
+    setLiveAlert('تم تسجيل الخروج ومسح جميع البيانات من الشاشات.');
     setTimeout(() => setLiveAlert(null), 4500);
   };
 
@@ -723,7 +756,7 @@ function MerchantOwnerApp() {
           isPreviewMode={isPreviewMode}
           onRequestStartRealWork={() => openRealSetup('setup')}
           onSaved={refreshData}
-          onOpenSubscription={() => openModalWithHistory('subscription')}
+          onLogoutReset={handleLogoutReset}
           onClose={() => setShowSettings(false)}
         />
       )}

@@ -25,7 +25,7 @@ import {
   subscribeMerchantLiveSync,
   subscribeRepAccess,
 } from '../db/ledgerDb';
-import { formatDateTimeAr, formatMoney } from '../utils/formatters';
+import { formatDateTimeAr, formatMoney, toLocalYyyyMmDd } from '../utils/formatters';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { NewSaleTab } from './NewSaleTab';
 import { InvoiceEditorModal } from './InvoiceEditorModal';
@@ -127,8 +127,8 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
   );
 
   const myTodayStats = useMemo(() => {
-    const todayPrefix = new Date().toISOString().slice(0, 10);
-    const todayList = myInvoices.filter((i) => i.createdAt.startsWith(todayPrefix));
+    const todayPrefix = toLocalYyyyMmDd();
+    const todayList = myInvoices.filter((i) => toLocalYyyyMmDd(i.createdAt) === todayPrefix);
     const total = Math.round(todayList.reduce((s, i) => s + i.totalAmount, 0) * 100) / 100;
     return { count: todayList.length, total };
   }, [myInvoices]);
@@ -254,10 +254,10 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
                 />
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-extrabold text-[#0B1610] truncate">
-                    ثبّت تطبيق «مندوب {repDisplayName}»
+                    ثبّت تطبيق «Cash Dash · {repDisplayName}»
                   </p>
                   <p className="text-[10px] sm:text-[11px] font-bold text-neutral-600 truncate">
-                    يظهر على شاشتك الرئيسية بالأيقونة البيضاء وباسمك
+                    يظهر على شاشتك الرئيسية بالأيقونة البيضاء وباسم Cash Dash واسمك
                   </p>
                 </div>
               </div>
@@ -399,7 +399,7 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
               <div className="flex items-start gap-2">
                 <PlusSquare className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
                 <span>
-                  ٢. اختر <strong>إضافة إلى الشاشة الرئيسية</strong> ليظهر بالأيقونة البيضاء وباسم «مندوب {repDisplayName}».
+                  ٢. اختر <strong>إضافة إلى الشاشة الرئيسية</strong> ليظهر بالأيقونة البيضاء وباسم «Cash Dash · {repDisplayName}».
                 </span>
               </div>
             </div>

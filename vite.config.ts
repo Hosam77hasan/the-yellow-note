@@ -34,7 +34,7 @@ export default defineConfig(() => {
           id: isGhPages ? './' : '/',
           name: 'Cash Dash',
           short_name: 'Cash Dash',
-          description: 'بيع براحتك — تطبيق Cash Dash لإدارة المبيعات والجملة والآجل والمخزن بحساب سحابي متزامن.',
+          description: 'بيع براحتك — تطبيق Cash Dash لإدارة المبيعات والجملة والمديونية والمخزن بحساب سحابي متزامن.',
           theme_color: '#0A110D',
           background_color: '#2D5435',
           display: 'fullscreen',

@@ -315,8 +315,8 @@ async function startServer() {
     const rn = safeQueryStr(req.query.rn, 80);
     const tn = safeQueryStr(req.query.tn, 80);
 
-    const repTitle = rn ? `مندوب ${rn} · Cash Dash` : 'مندوب مبيعات · Cash Dash';
-    const shortName = rn ? `مندوب ${rn}`.slice(0, 22) : 'مندوب Cash Dash';
+    const repTitle = rn ? `Cash Dash · ${rn}` : 'Cash Dash · مندوب مبيعات';
+    const shortName = rn ? `Cash Dash · ${rn}`.slice(0, 26) : 'Cash Dash · مندوب';
     const qs = new URLSearchParams({ rep: '1' });
     if (mk) qs.set('mk', mk);
     if (rid) qs.set('rid', rid);
@@ -394,7 +394,7 @@ async function startServer() {
       const rn = safeQueryStr(req.query.rn, 80);
       const tn = safeQueryStr(req.query.tn, 80);
 
-      const repTitle = escapeHtml(rn ? `مندوب ${rn} · Cash Dash` : 'مندوب مبيعات · Cash Dash');
+      const repTitle = escapeHtml(rn ? `Cash Dash · ${rn}` : 'Cash Dash · مندوب مبيعات');
       const repDesc = escapeHtml(
         tn
           ? `بوابة المندوب ${rn || ''} لمبيعات ${tn} — إصدار الفواتير الفوري عبر Cash Dash.`

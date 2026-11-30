@@ -513,6 +513,18 @@ export async function deleteInvoiceWithStock(invoice: Invoice): Promise<void> {
   }
 }
 
+export async function peekNextInvoiceNumber(): Promise<number> {
+  const clientKey = await ensureMerchantInitialized();
+  const path = `merchants/${clientKey}`;
+  try {
+    const snap = await getDoc(merchantRef(clientKey));
+    const data = snap.exists() ? (snap.data() as MerchantAccountDoc) : null;
+    return data && typeof data.nextInvoiceNumber === 'number' ? data.nextInvoiceNumber : 1001;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
 export async function getNextInvoiceNumber(): Promise<number> {
   const clientKey = await ensureMerchantInitialized();
   const path = `merchants/${clientKey}`;
@@ -845,7 +857,7 @@ export function subscribeRepAccess(
 
 export function subscribeMerchantLiveSync(onSyncNeeded: () => void): Unsubscribe {
   const clientKey = getEffectiveMerchantClientKey();
-  const subNames = ['categories', 'products', 'customers', 'invoices', 'salesReps'] as const;
+  const subNames = ['categories', 'products', 'customers', 'invoices', 'payments', 'returns', 'salesReps'] as const;
   let timer: ReturnType<typeof setTimeout> | null = null;
   const initialSeen = new Set<string>();
 

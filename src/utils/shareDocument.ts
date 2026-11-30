@@ -1,6 +1,14 @@
 import type { Customer, Invoice, Payment, ReturnRecord } from '../types/ledger';
 import { UNIT_SHORT_LABELS } from '../types/ledger';
-import { formatDateAr, formatDateTimeAr, formatMoney, formatWeightAr } from './formatters';
+import {
+  formatDateAr,
+  formatDateTimeAr,
+  formatMoney,
+  formatWeightAr,
+  toLocalYyyy,
+  toLocalYyyyMm,
+  toLocalYyyyMmDd,
+} from './formatters';
 import { buildWhatsAppSendUrl } from './pushNotifications';
 
 export type StatementPeriod = 'day' | 'week' | 'month' | 'year' | 'all';
@@ -436,19 +444,20 @@ export function filterByPeriod<T extends { createdAt?: string; date?: string }>(
 ): T[] {
   if (period === 'all') return items;
   const now = new Date();
-  const todayPrefix = now.toISOString().slice(0, 10);
-  const monthPrefix = now.toISOString().slice(0, 7);
-  const yearPrefix = now.toISOString().slice(0, 4);
+  const todayPrefix = toLocalYyyyMmDd(now);
+  const monthPrefix = toLocalYyyyMm(now);
+  const yearPrefix = toLocalYyyy(now);
   const weekAgo = new Date(now);
   weekAgo.setDate(now.getDate() - 7);
   const weekIso = weekAgo.toISOString();
 
   return items.filter((item) => {
     const raw = item.createdAt || item.date || '';
-    if (period === 'day') return raw.startsWith(todayPrefix);
+    if (!raw) return false;
+    if (period === 'day') return toLocalYyyyMmDd(raw) === todayPrefix;
     if (period === 'week') return raw >= weekIso;
-    if (period === 'month') return raw.startsWith(monthPrefix);
-    if (period === 'year') return raw.startsWith(yearPrefix);
+    if (period === 'month') return toLocalYyyyMm(raw) === monthPrefix;
+    if (period === 'year') return toLocalYyyy(raw) === yearPrefix;
     return true;
   });
 }

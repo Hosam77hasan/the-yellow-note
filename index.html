@@ -60,7 +60,7 @@
           if (params.get('rep') === '1' && params.get('mk') && params.get('rid')) {
             var rn = (params.get('rn') || '').trim();
             var tn = (params.get('tn') || '').trim();
-            var repTitle = rn ? ('مندوب ' + rn + ' · Cash Dash') : 'مندوب مبيعات · Cash Dash';
+            var repTitle = rn ? ('Cash Dash · ' + rn) : 'Cash Dash · مندوب مبيعات';
             document.title = repTitle;
             var iconEl = document.querySelector('link[rel="icon"]');
             if (iconEl) iconEl.setAttribute('href', './rep-emblem-192.png');

@@ -15,7 +15,14 @@ import {
   deleteInvoiceWithStock,
   saveInvoiceWithStock,
 } from '../db/ledgerDb';
-import { formatDateAr, formatDateTimeAr, formatMoney } from '../utils/formatters';
+import {
+  formatDateAr,
+  formatDateTimeAr,
+  formatMoney,
+  toLocalYyyy,
+  toLocalYyyyMm,
+  toLocalYyyyMmDd,
+} from '../utils/formatters';
 import { InvoiceEditorModal } from './InvoiceEditorModal';
 
 interface MySalesTabProps {
@@ -54,19 +61,19 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
 
   const summary = useMemo(() => {
     const now = new Date();
-    const todayPrefix = now.toISOString().slice(0, 10);
+    const todayPrefix = toLocalYyyyMmDd(now);
 
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setDate(now.getDate() - 7);
     const weekThreshold = sevenDaysAgo.toISOString();
 
-    const monthPrefix = now.toISOString().slice(0, 7);
-    const yearPrefix = now.toISOString().slice(0, 4);
+    const monthPrefix = toLocalYyyyMm(now);
+    const yearPrefix = toLocalYyyy(now);
 
-    const todayInvoices = invoices.filter((inv) => inv.createdAt.startsWith(todayPrefix));
+    const todayInvoices = invoices.filter((inv) => toLocalYyyyMmDd(inv.createdAt) === todayPrefix);
     const weekInvoices = invoices.filter((inv) => inv.createdAt >= weekThreshold);
-    const monthInvoices = invoices.filter((inv) => inv.createdAt.startsWith(monthPrefix));
-    const yearInvoices = invoices.filter((inv) => inv.createdAt.startsWith(yearPrefix));
+    const monthInvoices = invoices.filter((inv) => toLocalYyyyMm(inv.createdAt) === monthPrefix);
+    const yearInvoices = invoices.filter((inv) => toLocalYyyy(inv.createdAt) === yearPrefix);
     const creditInvoices = invoices.filter((inv) => inv.remainingAmount > 0);
 
     const sumInvoices = (list: Invoice[]) =>
@@ -78,7 +85,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
     const monthSales = sumInvoices(monthInvoices);
     const yearSales = sumInvoices(yearInvoices);
 
-    const newCustomersMonthList = customers.filter((c) => c.createdAt.startsWith(monthPrefix));
+    const newCustomersMonthList = customers.filter((c) => toLocalYyyyMm(c.createdAt) === monthPrefix);
     const newCustomersWeekCount = customers.filter((c) => c.createdAt >= weekThreshold).length;
 
     const creditCustomers = customers
@@ -89,8 +96,14 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
       .filter((x) => x.remainingDebt > 0)
       .sort((a, b) => b.remainingDebt - a.remainingDebt);
 
+    const unlinkedDebt = invoices
+      .filter((i) => !i.customerId && i.remainingAmount > 0)
+      .reduce((s, i) => s + i.remainingAmount, 0);
+
     const totalOutsideCredit =
-      Math.round(creditCustomers.reduce((s, x) => s + x.remainingDebt, 0) * 100) / 100;
+      Math.round(
+        (creditCustomers.reduce((s, x) => s + x.remainingDebt, 0) + unlinkedDebt) * 100
+      ) / 100;
 
     const totalReturnsAmount =
       Math.round(returns.reduce((s, r) => s + r.refundAmount, 0) * 100) / 100;

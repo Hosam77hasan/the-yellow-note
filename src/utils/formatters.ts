@@ -80,3 +80,39 @@ export function formatWeightAr(totalKg: number): string {
   return '0 جرام';
 }
 
+function parseToLocalDate(value?: string | Date): Date | null {
+  if (!value) return new Date();
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  const trimmed = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    const [y, m, d] = trimmed.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function toLocalYyyyMmDd(value?: string | Date): string {
+  const d = parseToLocalDate(value);
+  if (!d) return typeof value === 'string' ? value.slice(0, 10) : '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function toLocalYyyyMm(value?: string | Date): string {
+  const d = parseToLocalDate(value);
+  if (!d) return typeof value === 'string' ? value.slice(0, 7) : '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+export function toLocalYyyy(value?: string | Date): string {
+  const d = parseToLocalDate(value);
+  if (!d) return typeof value === 'string' ? value.slice(0, 4) : '';
+  return String(d.getFullYear());
+}
+
+

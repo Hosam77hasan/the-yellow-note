@@ -1,11 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
   Cloud,
-  Crown,
   Globe,
+  Headphones,
   KeyRound,
+  Lock,
+  LogOut,
   Rocket,
   Share2,
   ShieldCheck,
@@ -22,13 +28,14 @@ import {
 } from '../db/subscriptionDb';
 import { shareCashDashApp } from '../utils/fullscreen';
 import { buildWhatsAppSendUrl } from '../utils/pushNotifications';
+import { HowItWorksModal } from './HowItWorksModal';
 
 interface SettingsModalProps {
   settings: AppSettings | null;
   isPreviewMode?: boolean;
   onRequestStartRealWork?: () => void;
   onSaved: () => Promise<void>;
-  onOpenSubscription: () => void;
+  onLogoutReset: () => Promise<void>;
   onClose: () => void;
 }
 
@@ -52,7 +59,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isPreviewMode = false,
   onRequestStartRealWork,
   onSaved,
-  onOpenSubscription,
+  onLogoutReset,
   onClose,
 }) => {
   const [tradeName, setTradeName] = useState(settings?.tradeName || '');
@@ -63,6 +70,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [companyLinks, setCompanyLinks] = useState<PaymentConfigRecord>(DEFAULT_PAYMENT_CONFIG);
   const [missingLinkMsg, setMissingLinkMsg] = useState<string | null>(null);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
+  const [showAccountSecurity, setShowAccountSecurity] = useState(false);
+  const [showSecurityQuestions, setShowSecurityQuestions] = useState(false);
 
   useEffect(() => {
     fetchPaymentConfig().then(setCompanyLinks);
@@ -167,110 +179,197 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           )}
 
-              {isPreviewMode || !settings ? (
-                <div className="rounded-2xl border border-[#EAB308]/40 bg-[#EAB308]/10 p-4 space-y-3 text-center">
-                  <p className="text-xs sm:text-sm font-extrabold text-[#FEF08A] leading-relaxed">
-                    أنت في وضع المعاينة — ابدأ عملك الحقيقي لتتمكن من تخصيص اسم التجارة والباسوورد.
-                  </p>
-                  {onRequestStartRealWork && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onRequestStartRealWork();
-                      }}
-                      className="gold-metallic-card w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
-                    >
-                      <Rocket className="h-4 w-4 text-[#1A1103]" />
-                      <span>ابدأ العمل الآن مع Cash Dash</span>
-                    </button>
-                  )}
+          {/* Card 1: How It Works (White Card like Technical Support) */}
+          <button
+            type="button"
+            onClick={() => setShowHowItWorks(true)}
+            className="white-key w-full min-h-[54px] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-right"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#255C40]/12 border border-[#255C40]/30 shrink-0">
+                <BookOpen className="h-5 w-5 text-[#1E6B45]" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-sm sm:text-base font-extrabold text-[#0B1610]">
+                  كيف يعمل النظام
+                </span>
+                <span className="block text-[11px] font-bold text-neutral-600 truncate">
+                  دليل شامل مبسّط لشرح كل شاشات وأزرار Cash Dash
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1 text-[#1E6B45] shrink-0">
+              <span className="text-[11px] font-extrabold">فتح الدليل</span>
+              <ChevronLeft className="h-4 w-4" />
+            </div>
+          </button>
+
+          {/* Card 2: Account Security ("تأمين حساباتي") */}
+          <div className="glass-panel rounded-2xl border border-white/15 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowAccountSecurity((v) => !v)}
+              aria-expanded={showAccountSecurity}
+              className="w-full min-h-[58px] px-4 py-3 flex items-center justify-between gap-3 text-right hover:bg-white/5 transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#255C40]/35 border border-[#6CC497]/35 shrink-0">
+                  <Lock className="h-4 w-4 text-[#6CC497]" />
                 </div>
-              ) : (
-                <form onSubmit={handleSaveSettings} className="space-y-3">
-                  <div>
-                    <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#9BB3A4] mb-1">
-                      <Store className="h-3.5 w-3.5 text-[#6CC497]" />
-                      <span>اسم التجارة / التاجر (يظهر على الفواتير)</span>
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      value={tradeName}
-                      onChange={(e) => setTradeName(e.target.value)}
-                      className="w-full min-h-[42px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
-                    />
-                  </div>
+                <div className="min-w-0">
+                  <span className="block text-sm sm:text-base font-extrabold text-white">
+                    تأمين حساباتي
+                  </span>
+                  <span className="block text-[11px] font-bold text-[#9BB3A4] truncate">
+                    {isPreviewMode || !settings
+                      ? 'وضع المعاينة · ابدأ عملك لتعيين اسم التاجر والباسوورد'
+                      : `التاجر: ${settings.tradeName} · تعديل الاسم والباسوورد والأمان`}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#6CC497] shrink-0">
+                <span>{showAccountSecurity ? 'إغلاق' : 'تعديل'}</span>
+                {showAccountSecurity ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </div>
+            </button>
 
-                  <div>
-                    <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#9BB3A4] mb-1">
-                      <KeyRound className="h-3.5 w-3.5 text-[#6CC497]" />
-                      <span>تغيير الباسوورد (4 أرقام)</span>
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={4}
-                      value={newPin}
-                      onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                      className="w-full min-h-[42px] rounded-xl border border-white/15 bg-[#0C1510] px-3 font-num text-base font-extrabold tracking-widest text-center text-[#6CC497] outline-none focus:border-[#6CC497]"
-                    />
+            {showAccountSecurity && (
+              <div className="border-t border-white/10 p-4 space-y-3.5 bg-black/20">
+                {isPreviewMode || !settings ? (
+                  <div className="rounded-2xl border border-[#EAB308]/40 bg-[#EAB308]/10 p-4 space-y-3 text-center">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#FEF08A] leading-relaxed">
+                      أنت في وضع المعاينة — ابدأ عملك الحقيقي لتتمكن من تخصيص اسم التجارة والباسوورد.
+                    </p>
+                    {onRequestStartRealWork && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onRequestStartRealWork();
+                        }}
+                        className="gold-metallic-card w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
+                      >
+                        <Rocket className="h-4 w-4 text-[#1A1103]" />
+                        <span>ابدأ العمل الآن مع Cash Dash</span>
+                      </button>
+                    )}
                   </div>
-
-                  {/* Optional Security Questions for PIN Recovery */}
-                  <div className="rounded-2xl border border-white/10 bg-black/25 p-3.5 space-y-2.5">
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#6CC497]">
-                      <ShieldCheck className="h-4 w-4 shrink-0" />
-                      <span>أسئلة الأمان لاسترجاع الباسوورد (اختياري)</span>
-                    </div>
+                ) : (
+                  <form onSubmit={handleSaveSettings} className="space-y-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
-                        ١. {DEFAULT_SECURITY_QUESTIONS[0]}
+                      <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#9BB3A4] mb-1">
+                        <Store className="h-3.5 w-3.5 text-[#6CC497]" />
+                        <span>اسم التجارة / التاجر (يظهر على الفواتير)</span>
                       </label>
                       <input
+                        required
                         type="text"
-                        value={secA1}
-                        onChange={(e) => setSecA1(e.target.value)}
-                        placeholder="اختياري..."
-                        className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
+                        value={tradeName}
+                        onChange={(e) => setTradeName(e.target.value)}
+                        className="w-full min-h-[44px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-bold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
                       />
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
-                        ٢. {DEFAULT_SECURITY_QUESTIONS[1]}
-                      </label>
-                      <input
-                        type="text"
-                        value={secA2}
-                        onChange={(e) => setSecA2(e.target.value)}
-                        placeholder="اختياري..."
-                        className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
-                        ٣. {DEFAULT_SECURITY_QUESTIONS[2]}
-                      </label>
-                      <input
-                        type="text"
-                        value={secA3}
-                        onChange={(e) => setSecA3(e.target.value)}
-                        placeholder="اختياري..."
-                        className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
-                      />
-                    </div>
-                  </div>
 
-                  <button
-                    type="submit"
-                    className="emerald-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5"
-                  >
-                    <Check className="h-4 w-4" />
-                    <span>حفظ الإعدادات</span>
-                  </button>
-                </form>
-              )}
+                    <div>
+                      <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#9BB3A4] mb-1">
+                        <KeyRound className="h-3.5 w-3.5 text-[#6CC497]" />
+                        <span>تغيير الباسوورد (4 أرقام)</span>
+                      </label>
+                      <input
+                        required
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={newPin}
+                        onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                        className="w-full min-h-[44px] rounded-xl border border-white/15 bg-[#0C1510] px-3 font-num text-base font-extrabold tracking-widest text-center text-[#6CC497] outline-none focus:border-[#6CC497]"
+                      />
+                    </div>
+
+                    {/* Collapsible Security Questions (Closed by default) */}
+                    <div className="rounded-xl border border-white/10 bg-black/30 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setShowSecurityQuestions((v) => !v)}
+                        aria-expanded={showSecurityQuestions}
+                        className="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-right hover:bg-white/5 transition"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <ShieldCheck className="h-4 w-4 text-[#6CC497] shrink-0" />
+                          <span className="text-xs font-extrabold text-[#E8F0EC] truncate">
+                            أسئلة الأمان لاسترجاع الباسوورد (اختياري)
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#9BB3A4] shrink-0">
+                          <span>
+                            {settings.securityQuestions?.length === 3 ? 'مفعّلة' : 'إعداد'}
+                          </span>
+                          {showSecurityQuestions ? (
+                            <ChevronUp className="h-4 w-4 text-[#6CC497]" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4 text-[#6CC497]" />
+                          )}
+                        </div>
+                      </button>
+
+                      {showSecurityQuestions && (
+                        <div className="border-t border-white/10 p-3.5 space-y-2.5">
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
+                              ١. {DEFAULT_SECURITY_QUESTIONS[0]}
+                            </label>
+                            <input
+                              type="text"
+                              value={secA1}
+                              onChange={(e) => setSecA1(e.target.value)}
+                              placeholder="اختياري..."
+                              className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
+                              ٢. {DEFAULT_SECURITY_QUESTIONS[1]}
+                            </label>
+                            <input
+                              type="text"
+                              value={secA2}
+                              onChange={(e) => setSecA2(e.target.value)}
+                              placeholder="اختياري..."
+                              className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#9BB3A4] mb-1">
+                              ٣. {DEFAULT_SECURITY_QUESTIONS[2]}
+                            </label>
+                            <input
+                              type="text"
+                              value={secA3}
+                              onChange={(e) => setSecA3(e.target.value)}
+                              placeholder="اختياري..."
+                              className="w-full min-h-[40px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="emerald-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5"
+                    >
+                      <Check className="h-4 w-4" />
+                      <span>حفظ الإعدادات</span>
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+          </div>
 
               {/* Cloud Account Info */}
               <div className="rounded-2xl border border-white/10 bg-black/30 p-3.5 space-y-1.5">
@@ -297,17 +396,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span>نسخ ومشاركة رابط التطبيق</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenSubscription();
-                }}
-                className="white-key w-full min-h-[46px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
-              >
-                <Crown className="h-4 w-4 text-[#B45309]" />
-                <span>الاشتراكات وتفعيل الحساب</span>
-              </button>
+              {whatsappHref ? (
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="white-key w-full min-h-[48px] rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#25D366]/15 border border-[#25D366]/40 shrink-0">
+                      <Headphones className="h-4 w-4 text-[#16A34A]" />
+                    </div>
+                    <div className="text-right min-w-0">
+                      <span className="block text-xs sm:text-sm font-extrabold text-[#0B1610]">
+                        الدعم الفني
+                      </span>
+                      <span className="block text-[11px] font-bold text-neutral-600 truncate">
+                        تواصل معنا مباشرة عبر واتساب للمساعدة والاستفسار
+                      </span>
+                    </div>
+                  </div>
+                  <span className="rounded-xl bg-[#25D366] text-[#052311] px-2.5 py-1 text-[11px] font-extrabold shrink-0">
+                    واتساب
+                  </span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleUnavailableSocialClick('الدعم الفني')}
+                  className="white-key w-full min-h-[48px] rounded-2xl px-4 py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold"
+                >
+                  <Headphones className="h-4 w-4 text-[#16A34A]" />
+                  <span>الدعم الفني</span>
+                </button>
+              )}
 
               {/* About Us — Emperor Software Development (Unified in same screen) */}
               <div className="pt-2 space-y-4">
@@ -457,9 +579,62 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   )}
                 </div>
               </div>
-            </div>
+              </div>
+
+              {/* Logout & Full Reset Button at Bottom */}
+              <div className="pt-3 border-t border-white/10">
+                {!confirmLogout ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmLogout(true)}
+                    className="w-full min-h-[46px] rounded-2xl border border-rose-400/35 bg-rose-950/30 hover:bg-rose-950/50 text-rose-200 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition"
+                  >
+                    <LogOut className="h-4 w-4 text-rose-300" />
+                    <span>تسجيل الخروج</span>
+                  </button>
+                ) : (
+                  <div className="rounded-2xl border border-rose-400/45 bg-rose-950/40 p-4 space-y-3 text-center">
+                    <div className="space-y-1">
+                      <p className="text-sm font-extrabold text-white">هل أنت متأكد؟</p>
+                      <p className="text-[11px] sm:text-xs text-rose-100/85 leading-relaxed">
+                        سيتم تسجيل الخروج ومسح جميع المنتجات والعملاء والفواتير والحسابات من التطبيق لتعود جميع الشاشات فارغة تماماً.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        disabled={loggingOut}
+                        onClick={async () => {
+                          setLoggingOut(true);
+                          try {
+                            await onLogoutReset();
+                          } finally {
+                            setLoggingOut(false);
+                          }
+                        }}
+                        className="min-h-[42px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-60"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        <span>{loggingOut ? 'جاري تسجيل الخروج...' : 'تأكيد تسجيل الخروج'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={loggingOut}
+                        onClick={() => setConfirmLogout(false)}
+                        className="glass-key min-h-[42px] rounded-xl text-xs sm:text-sm font-bold text-[#E8F0EC]"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
         </div>
       </main>
+
+      {showHowItWorks && (
+        <HowItWorksModal onClose={() => setShowHowItWorks(false)} />
+      )}
     </div>
   );
 };
