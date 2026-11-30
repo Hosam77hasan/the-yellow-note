@@ -51,9 +51,9 @@ export const DEFAULT_PAYMENT_CONFIG: PaymentConfigRecord = {
   accountTitle: 'Cash Dash',
   adminWhatsappNumber: '01111915613',
   whatsappUrl: '',
-  tiktokUrl: '',
-  facebookUrl: '',
-  websiteUrl: '',
+  tiktokUrl: 'https://www.tiktok.com/@emperor.software',
+  facebookUrl: 'https://www.facebook.com/share/1EzzjwTSZ4/',
+  websiteUrl: 'https://hosam77hasan.github.io/emperor77/',
 };
 
 const CLIENT_KEY_STORAGE = 'korassa_safra_client_key_v1';
@@ -266,10 +266,10 @@ export async function fetchPaymentConfig(): Promise<PaymentConfigRecord> {
       vodafoneCashNumber: data.vodafoneCashNumber || DEFAULT_PAYMENT_CONFIG.vodafoneCashNumber,
       accountTitle: data.accountTitle || DEFAULT_PAYMENT_CONFIG.accountTitle,
       adminWhatsappNumber: data.adminWhatsappNumber || data.vodafoneCashNumber || DEFAULT_PAYMENT_CONFIG.adminWhatsappNumber,
-      whatsappUrl: data.whatsappUrl || '',
-      tiktokUrl: data.tiktokUrl || '',
-      facebookUrl: data.facebookUrl || '',
-      websiteUrl: data.websiteUrl || '',
+      whatsappUrl: data.whatsappUrl || DEFAULT_PAYMENT_CONFIG.whatsappUrl,
+      tiktokUrl: data.tiktokUrl || DEFAULT_PAYMENT_CONFIG.tiktokUrl,
+      facebookUrl: data.facebookUrl || DEFAULT_PAYMENT_CONFIG.facebookUrl,
+      websiteUrl: data.websiteUrl || DEFAULT_PAYMENT_CONFIG.websiteUrl,
     };
   } catch {
     return DEFAULT_PAYMENT_CONFIG;

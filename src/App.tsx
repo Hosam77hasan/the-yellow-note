@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Crown, Lock, Rocket, Settings, Sparkles } from 'lucide-react';
+import { ArrowRight, Crown, Lock, Settings } from 'lucide-react';
 import type {
   AppSettings,
   Category,
@@ -406,68 +406,68 @@ export default function App() {
       {/* Compact Top App Bar */}
       <header className="shrink-0 z-30 border-b border-white/10 bg-[#0A110D]/90 backdrop-blur-xl pt-safe">
         <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
-          {/* Zone 1: Back Arrow (inside sub-screens) + Logo/Wordmark (5 silent consecutive taps open hidden Admin Panel) */}
-          <div className="flex items-center gap-2 min-w-0">
-            {activeTab !== 'home' && !accessState.isLocked && (
+          {activeTab !== 'home' && !accessState.isLocked ? (
+            /* Calm Sub-Screen Header: ONLY Back Button + Full Screen Title */
+            <div className="flex items-center justify-between gap-3 w-full">
               <button
                 type="button"
                 onClick={handleBackToHome}
-                className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-white shrink-0"
+                className="glass-key min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-extrabold text-white shrink-0"
                 aria-label="رجوع"
               >
                 <ArrowRight className="h-4 w-4 text-[#6CC497]" />
                 <span>رجوع</span>
               </button>
-            )}
-            <div
-              onClick={() => {
-                const now = Date.now();
-                if (now - secretTapRef.current.lastTap > 2500) {
-                  secretTapRef.current.count = 1;
-                } else {
-                  secretTapRef.current.count += 1;
-                }
-                secretTapRef.current.lastTap = now;
-                if (secretTapRef.current.count >= 5) {
-                  secretTapRef.current.count = 0;
-                  openModalWithHistory('admin');
-                }
-              }}
-              className="whitespace-nowrap shrink-0 text-right cursor-default select-none"
-            >
-              <AppLogo size="sm" tradeName={settings?.tradeName} />
+              <h1 className="text-sm sm:text-base font-extrabold text-[#E8F0EC] truncate">
+                {TAB_TITLES[activeTab]}
+              </h1>
+              <div className="w-[68px] shrink-0" aria-hidden="true" />
             </div>
-          </div>
+          ) : (
+            /* Home Screen (or Paywall) Header: Logo + Settings (or Subscribe CTA) */
+            <>
+              <div
+                onClick={() => {
+                  const now = Date.now();
+                  if (now - secretTapRef.current.lastTap > 2500) {
+                    secretTapRef.current.count = 1;
+                  } else {
+                    secretTapRef.current.count += 1;
+                  }
+                  secretTapRef.current.lastTap = now;
+                  if (secretTapRef.current.count >= 5) {
+                    secretTapRef.current.count = 0;
+                    openModalWithHistory('admin');
+                  }
+                }}
+                className="whitespace-nowrap shrink-0 text-right cursor-default select-none"
+              >
+                <AppLogo size="sm" tradeName={isPreviewMode ? undefined : settings?.tradeName} />
+              </div>
 
-          {/* Zone 2: Current Screen Title on Sub-screens */}
-          {activeTab !== 'home' && !accessState.isLocked && (
-            <span className="inline-block text-xs sm:text-sm font-extrabold text-[#DCE9E1] truncate">
-              {TAB_TITLES[activeTab]}
-            </span>
+              <div className="flex items-center gap-2 shrink-0">
+                {accessState.isLocked ? (
+                  <button
+                    type="button"
+                    onClick={() => openModalWithHistory('subscription')}
+                    className="white-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap"
+                  >
+                    <Crown className="h-3.5 w-3.5 text-[#B45309]" />
+                    <span>{accessState.ctaText}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openModalWithHistory('settings')}
+                    className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#DCE9E1] whitespace-nowrap"
+                  >
+                    <Settings className="h-3.5 w-3.5 text-[#8AB89E]" />
+                    <span>الإعدادات</span>
+                  </button>
+                )}
+              </div>
+            </>
           )}
-
-          {/* Zone 3: Settings (or Subscribe CTA when locked) */}
-          <div className="flex items-center gap-2 shrink-0">
-            {accessState.isLocked ? (
-              <button
-                type="button"
-                onClick={() => openModalWithHistory('subscription')}
-                className="white-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap"
-              >
-                <Crown className="h-3.5 w-3.5 text-[#B45309]" />
-                <span>{accessState.ctaText}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => openModalWithHistory('settings')}
-                className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#DCE9E1] whitespace-nowrap"
-              >
-                <Settings className="h-3.5 w-3.5 text-[#8AB89E]" />
-                <span>الإعدادات</span>
-              </button>
-            )}
-          </div>
         </div>
       </header>
 
@@ -507,26 +507,6 @@ export default function App() {
             </div>
           ) : (
             <>
-              {/* Interactive Preview Mode Sticky Banner */}
-              {isPreviewMode && (
-                <div className="mb-3 rounded-2xl border border-[#EAB308]/40 bg-[#EAB308]/12 px-3 py-2 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Sparkles className="h-4 w-4 text-[#EAB308] shrink-0" />
-                    <span className="text-[11px] sm:text-xs font-extrabold text-[#FEF08A] truncate">
-                      وضع معاينة ببيانات توضيحية
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openRealSetup('setup')}
-                    className="gold-metallic-card min-h-[32px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0"
-                  >
-                    <Rocket className="h-3.5 w-3.5 text-[#1A1103]" />
-                    <span>ابدأ العمل الآن</span>
-                  </button>
-                </div>
-              )}
-
               {activeTab === 'home' && (
                 <HomeHub
                   products={activeProducts}

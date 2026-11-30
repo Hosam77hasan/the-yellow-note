@@ -85,7 +85,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
               <Rocket className="h-5 w-5 text-[#6CC497]" />
             )}
             <h2 className="text-sm sm:text-base font-extrabold text-white">
-              {mode === 'prompt' ? 'وضع المعاينة والبدء' : 'ابدأ العمل الآن مع كاش داش'}
+              {mode === 'prompt' ? 'وضع المعاينة والبدء' : 'ابدأ العمل الآن مع Cash Dash'}
             </h2>
           </div>
           <button
@@ -103,8 +103,8 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
             <div className="space-y-4 text-center">
               <div className="rounded-2xl border border-[#EAB308]/35 bg-[#EAB308]/10 p-3.5 text-xs sm:text-sm text-[#FEF08A] font-bold leading-relaxed">
                 {actionLabel
-                  ? `لا يمكن "${actionLabel}" في وضع المعاينة — اذهب للشاشة الرئيسية واضغط على «ابدأ العمل الآن مع كاش داش» لتصفير الشاشات والبدء بعملك.`
-                  : 'اذهب للشاشة الرئيسية واضغط على «ابدأ العمل الآن مع كاش داش» لتصفير الشاشات والبدء بعملك الحقيقي.'}
+                  ? `لا يمكن "${actionLabel}" هنا — اذهب للشاشة الرئيسية واضغط على زر «ابدأ العمل الآن مع Cash Dash».`
+                  : 'اذهب للشاشة الرئيسية واضغط على زر «ابدأ العمل الآن مع Cash Dash».'}
               </div>
 
               <div className="space-y-2">

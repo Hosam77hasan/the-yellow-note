@@ -221,7 +221,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       className="gold-metallic-card w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
                     >
                       <Rocket className="h-4 w-4 text-[#1A1103]" />
-                      <span>ابدأ العمل الآن مع كاش داش</span>
+                      <span>ابدأ العمل الآن مع Cash Dash</span>
                     </button>
                   )}
                 </div>
@@ -402,39 +402,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               )}
 
-              {/* 4 Social & Contact Icon Cards */}
-              <div className="space-y-2">
+              {/* 4 Standalone Social & Contact Icons Side-by-Side (No Cards) */}
+              <div className="pt-1 space-y-3 text-center">
                 <p className="text-xs font-extrabold text-[#9BB3A4]">
                   تواصل معنا وتابع مشاريعنا:
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="flex items-center justify-center gap-4 sm:gap-5">
                   {/* Facebook */}
                   {facebookHref ? (
                     <a
                       href={facebookHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="glass-key rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center hover:border-[#1877F2]/60"
+                      title="Facebook"
+                      aria-label="Facebook"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1877F2] text-white shadow-lg transition hover:scale-105 active:scale-95"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1877F2] text-white shadow-lg">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
-                          <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.7V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2V11H7.5v3h2.7v8h3.3z" />
-                        </svg>
-                      </div>
-                      <span className="text-xs font-extrabold text-white">فيسبوك</span>
+                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
+                        <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.7V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2V11H7.5v3h2.7v8h3.3z" />
+                      </svg>
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleUnavailableSocialClick('فيسبوك')}
-                      className="glass-key rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center opacity-80"
+                      title="Facebook"
+                      aria-label="Facebook"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1877F2] text-white shadow-lg opacity-75"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1877F2] text-white shadow-lg">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
-                          <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.7V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2V11H7.5v3h2.7v8h3.3z" />
-                        </svg>
-                      </div>
-                      <span className="text-xs font-extrabold text-white">فيسبوك</span>
+                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
+                        <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.7V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2V11H7.5v3h2.7v8h3.3z" />
+                      </svg>
                     </button>
                   )}
 
@@ -444,27 +442,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       href={tiktokHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="glass-key rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center hover:border-[#25F4EE]/50"
+                      title="TikTok"
+                      aria-label="TikTok"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111111] border border-white/25 text-white shadow-lg transition hover:scale-105 active:scale-95"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111111] border border-white/20 text-white shadow-lg">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
-                          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.4a6.33 6.33 0 0 0-.86-.06A6.34 6.34 0 0 0 3 15.68 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.34V8.81a8.23 8.23 0 0 0 4.78 1.52V6.89c-.3 0-.59-.07-.87-.2z" />
-                        </svg>
-                      </div>
-                      <span className="text-xs font-extrabold text-white">تيك توك</span>
+                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
+                        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.4a6.33 6.33 0 0 0-.86-.06A6.34 6.34 0 0 0 3 15.68 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.34V8.81a8.23 8.23 0 0 0 4.78 1.52V6.89c-.3 0-.59-.07-.87-.2z" />
+                      </svg>
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleUnavailableSocialClick('تيك توك')}
-                      className="glass-key rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center opacity-80"
+                      title="TikTok"
+                      aria-label="TikTok"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111111] border border-white/25 text-white shadow-lg opacity-75"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111111] border border-white/20 text-white shadow-lg">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
-                          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.4a6.33 6.33 0 0 0-.86-.06A6.34 6.34 0 0 0 3 15.68 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.34V8.81a8.23 8.23 0 0 0 4.78 1.52V6.89c-.3 0-.59-.07-.87-.2z" />
-                        </svg>
-                      </div>
-                      <span className="text-xs font-extrabold text-white">تيك توك</span>
+                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
+                        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.4a6.33 6.33 0 0 0-.86-.06A6.34 6.34 0 0 0 3 15.68 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.34V8.81a8.23 8.23 0 0 0 4.78 1.52V6.89c-.3 0-.59-.07-.87-.2z" />
+                      </svg>
                     </button>
                   )}
 
@@ -474,27 +470,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="glass-key rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center hover:border-[#25D366]/60"
+                      title="WhatsApp"
+                      aria-label="WhatsApp"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-lg transition hover:scale-105 active:scale-95"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-lg">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
-                          <path d="M12 2a10 10 0 0 0-8.62 15.08L2 22l5.06-1.33A10 10 0 1 0 12 2zm5.47 14.12c-.23.65-1.34 1.24-1.86 1.31-.48.07-1.09.1-1.76-.11-.4-.13-.92-.3-1.59-.59-2.8-1.21-4.63-4.05-4.77-4.24-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .41-.07.64.49.23.56.79 1.94.86 2.08.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.17-.29.37-.42.5-.14.14-.28.29-.12.56.16.28.72 1.19 1.55 1.93 1.07.95 1.97 1.25 2.25 1.39.28.14.44.12.6-.07.16-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.16 1.33z" />
-                        </svg>
-                      </div>
-                      <span className="text-xs font-extrabold text-white">واتساب</span>
+                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
+                        <path d="M12 2a10 10 0 0 0-8.62 15.08L2 22l5.06-1.33A10 10 0 1 0 12 2zm5.47 14.12c-.23.65-1.34 1.24-1.86 1.31-.48.07-1.09.1-1.76-.11-.4-.13-.92-.3-1.59-.59-2.8-1.21-4.63-4.05-4.77-4.24-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .41-.07.64.49.23.56.79 1.94.86 2.08.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.17-.29.37-.42.5-.14.14-.28.29-.12.56.16.28.72 1.19 1.55 1.93 1.07.95 1.97 1.25 2.25 1.39.28.14.44.12.6-.07.16-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.16 1.33z" />
+                      </svg>
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleUnavailableSocialClick('واتساب')}
-                      className="glass-key rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center opacity-80"
+                      title="WhatsApp"
+                      aria-label="WhatsApp"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-lg opacity-75"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-lg">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
-                          <path d="M12 2a10 10 0 0 0-8.62 15.08L2 22l5.06-1.33A10 10 0 1 0 12 2zm5.47 14.12c-.23.65-1.34 1.24-1.86 1.31-.48.07-1.09.1-1.76-.11-.4-.13-.92-.3-1.59-.59-2.8-1.21-4.63-4.05-4.77-4.24-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .41-.07.64.49.23.56.79 1.94.86 2.08.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.17-.29.37-.42.5-.14.14-.28.29-.12.56.16.28.72 1.19 1.55 1.93 1.07.95 1.97 1.25 2.25 1.39.28.14.44.12.6-.07.16-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.16 1.33z" />
-                        </svg>
-                      </div>
-                      <span className="text-xs font-extrabold text-white">واتساب</span>
+                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
+                        <path d="M12 2a10 10 0 0 0-8.62 15.08L2 22l5.06-1.33A10 10 0 1 0 12 2zm5.47 14.12c-.23.65-1.34 1.24-1.86 1.31-.48.07-1.09.1-1.76-.11-.4-.13-.92-.3-1.59-.59-2.8-1.21-4.63-4.05-4.77-4.24-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .41-.07.64.49.23.56.79 1.94.86 2.08.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.17-.29.37-.42.5-.14.14-.28.29-.12.56.16.28.72 1.19 1.55 1.93 1.07.95 1.97 1.25 2.25 1.39.28.14.44.12.6-.07.16-.19.7-.82.89-1.1.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.16 1.33z" />
+                      </svg>
                     </button>
                   )}
 
@@ -504,23 +498,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       href={websiteHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="glass-key rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center hover:border-[#6CC497]/60"
+                      title="الموقع الإلكتروني"
+                      aria-label="الموقع الإلكتروني"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#255C40] border border-[#6CC497]/50 text-[#86EFAC] shadow-lg transition hover:scale-105 active:scale-95"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#255C40] border border-[#6CC497]/40 text-[#86EFAC] shadow-lg">
-                        <Globe className="h-6 w-6" />
-                      </div>
-                      <span className="text-xs font-extrabold text-white">الموقع الإلكتروني</span>
+                      <Globe className="h-6 w-6" />
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleUnavailableSocialClick('الموقع الإلكتروني')}
-                      className="glass-key rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 text-center opacity-80"
+                      title="الموقع الإلكتروني"
+                      aria-label="الموقع الإلكتروني"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#255C40] border border-[#6CC497]/50 text-[#86EFAC] shadow-lg opacity-75"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#255C40] border border-[#6CC497]/40 text-[#86EFAC] shadow-lg">
-                        <Globe className="h-6 w-6" />
-                      </div>
-                      <span className="text-xs font-extrabold text-white">الموقع الإلكتروني</span>
+                      <Globe className="h-6 w-6" />
                     </button>
                   )}
                 </div>

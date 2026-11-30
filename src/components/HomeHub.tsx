@@ -97,7 +97,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             </div>
             <div className="min-w-0">
               <p className="text-sm sm:text-base font-extrabold text-[#1A1103] leading-snug truncate">
-                ابدأ العمل الآن مع كاش داش
+                ابدأ العمل الآن مع Cash Dash
               </p>
               <p className="text-[11px] sm:text-xs font-extrabold text-[#473007] truncate mt-0.5">
                 أدر عملك باحترافية وبسهولة
