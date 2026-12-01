@@ -319,7 +319,7 @@ async function startServer() {
 
     const repTitle = rn ? `Cash Dash · ${rn}` : 'Cash Dash · مندوب مبيعات';
     const shortName = rn ? rn.slice(0, 12) : 'Cash Dash';
-    const qs = new URLSearchParams({ rep: '1' });
+    const qs = new URLSearchParams({ rep: '1', pwa: 'rep' });
     if (mk) qs.set('mk', mk);
     if (rid) qs.set('rid', rid);
     if (rn) qs.set('rn', rn);

@@ -51,10 +51,10 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [dismissedBanner, setDismissedBanner] = useState(false);
   const [copiedRepUrl, setCopiedRepUrl] = useState(false);
-  const isRepStandalone =
-    isInstalled &&
+  const isLaunchedFromRepHomeIcon =
     typeof window !== 'undefined' &&
-    (window.location.pathname === '/rep' || window.location.hostname.includes('github.io'));
+    new URLSearchParams(window.location.search).get('pwa') === 'rep';
+  const isRepStandalone = isInstalled && isLaunchedFromRepHomeIcon;
   const showInstallUi = !isRepStandalone;
 
   const handleInstallAction = async () => {

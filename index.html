@@ -95,7 +95,11 @@
                 display: 'standalone',
                 display_override: ['standalone', 'fullscreen'],
                 orientation: 'portrait',
-                start_url: window.location.href,
+                start_url:
+                  window.location.href +
+                  (window.location.search.indexOf('pwa=rep') === -1
+                    ? (window.location.search ? '&' : '?') + 'pwa=rep'
+                    : ''),
                 scope: baseHref,
                 dir: 'rtl',
                 lang: 'ar',
