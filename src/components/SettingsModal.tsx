@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronUp,
   Cloud,
+  CloudDownload,
+  Copy,
   Globe,
   Headphones,
   KeyRound,
@@ -20,7 +22,7 @@ import {
 } from 'lucide-react';
 import type { AppSettings } from '../types/ledger';
 import { DEFAULT_SECURITY_QUESTIONS } from '../types/ledger';
-import { saveAppSettings } from '../db/ledgerDb';
+import { getAccountRecoveryCode, saveAppSettings } from '../db/ledgerDb';
 import {
   DEFAULT_PAYMENT_CONFIG,
   fetchPaymentConfig,
@@ -29,11 +31,13 @@ import {
 import { shareCashDashApp } from '../utils/fullscreen';
 import { buildWhatsAppSendUrl } from '../utils/pushNotifications';
 import { HowItWorksModal } from './HowItWorksModal';
+import { RecoverAccountModal } from './RecoverAccountModal';
 
 interface SettingsModalProps {
   settings: AppSettings | null;
   isPreviewMode?: boolean;
   onRequestStartRealWork?: () => void;
+  onAccountRecovered?: () => Promise<void>;
   onSaved: () => Promise<void>;
   onLogoutReset: () => Promise<void>;
   onClose: () => void;
@@ -58,6 +62,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
   isPreviewMode = false,
   onRequestStartRealWork,
+  onAccountRecovered,
   onSaved,
   onLogoutReset,
   onClose,
@@ -73,12 +78,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
+  const [showRecoverAccount, setShowRecoverAccount] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState<string>('');
+  const [copiedCode, setCopiedCode] = useState(false);
   const [showAccountSecurity, setShowAccountSecurity] = useState(false);
   const [showSecurityQuestions, setShowSecurityQuestions] = useState(false);
 
   useEffect(() => {
     fetchPaymentConfig().then(setCompanyLinks);
   }, []);
+
+  useEffect(() => {
+    if (!isPreviewMode && settings) {
+      getAccountRecoveryCode().then(setRecoveryCode).catch(() => {});
+    } else {
+      setRecoveryCode('');
+    }
+  }, [isPreviewMode, settings]);
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,6 +219,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <ChevronLeft className="h-4 w-4" />
             </div>
           </button>
+
+          {/* Card 2: Existing Account / Transfer ("لدي حساب سابق") */}
+          {onAccountRecovered && (
+            <button
+              type="button"
+              onClick={() => setShowRecoverAccount(true)}
+              className="glass-key w-full min-h-[56px] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-right border border-[#6CC497]/35"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#255C40]/40 border border-[#6CC497]/40 shrink-0">
+                  <CloudDownload className="h-5 w-5 text-[#6CC497]" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-sm sm:text-base font-extrabold text-white">
+                    لدي حساب سابق
+                  </span>
+                  <span className="block text-[11px] font-bold text-[#9BB3A4] truncate">
+                    نقل حسابك وبياناتك لهذا الجهاز باستخدام الباسوورد وأسئلة الأمان
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1 text-[#6CC497] shrink-0">
+                <span className="text-[11px] font-extrabold">استرجاع</span>
+                <ChevronLeft className="h-4 w-4" />
+              </div>
+            </button>
+          )}
 
           {/* Card 2: Account Security ("تأمين حساباتي") */}
           <div className="glass-panel rounded-2xl border border-white/15 overflow-hidden">
@@ -357,6 +400,50 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       )}
                     </div>
+
+                    {recoveryCode && (
+                      <div className="rounded-xl border border-[#6CC497]/30 bg-[#255C40]/15 p-3 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold text-[#DCECE3]">
+                            كود استرجاع الحساب (احتفظ به):
+                          </span>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard?.writeText(recoveryCode);
+                                setCopiedCode(true);
+                                setTimeout(() => setCopiedCode(false), 2200);
+                              } catch {
+                                // Ignore clipboard errors
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1 text-[11px] font-bold text-[#6CC497]"
+                          >
+                            {copiedCode ? (
+                              <>
+                                <Check className="h-3 w-3" />
+                                <span>تم النسخ</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" />
+                                <span>نسخ الكود</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <p
+                          dir="ltr"
+                          className="rounded-lg bg-black/45 border border-white/10 px-3 py-2 text-center font-num text-sm font-extrabold tracking-widest text-[#FACC15] select-all"
+                        >
+                          {recoveryCode}
+                        </p>
+                        <p className="text-[10px] text-[#9BB3A4] leading-relaxed">
+                          استخدم هذا الكود (أو اسم التجارة) مع الباسوورد وأسئلة الأمان من «لدي حساب سابق» لاسترجاع حسابك على أي هاتف جديد.
+                        </p>
+                      </div>
+                    )}
 
                     <button
                       type="submit"
@@ -634,6 +721,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
       {showHowItWorks && (
         <HowItWorksModal onClose={() => setShowHowItWorks(false)} />
+      )}
+
+      {showRecoverAccount && onAccountRecovered && (
+        <RecoverAccountModal
+          onRecovered={async () => {
+            await onAccountRecovered();
+            setShowRecoverAccount(false);
+          }}
+          onClose={() => setShowRecoverAccount(false)}
+        />
       )}
     </div>
   );

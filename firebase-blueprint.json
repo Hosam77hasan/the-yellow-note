@@ -191,6 +191,7 @@
         "phone": { "type": "string", "maxLength": 40 },
         "notes": { "type": "string", "maxLength": 300 },
         "active": { "type": "boolean" },
+        "commissionRate": { "type": "number" },
         "createdAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["id", "name", "phone", "notes", "active", "createdAt"]
@@ -245,6 +246,20 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["deviceHash", "clientKey", "trialDays", "createdAt"]
+    },
+    "AccountRecoveryIndex": {
+      "title": "AccountRecoveryIndex",
+      "description": "Cryptographic SHA-256 recovery lookup record linking hashed identifier+PIN to merchant clientKey and hashed security question answers.",
+      "type": "object",
+      "properties": {
+        "lookupId": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "clientKey": { "type": "string", "minLength": 24, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tradeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hasSecurityQuestions": { "type": "boolean" },
+        "securityQuestions": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["lookupId", "clientKey", "tradeName", "hasSecurityQuestions", "securityQuestions", "updatedAt"]
     }
   },
   "firestore": {
@@ -303,6 +318,10 @@
     "/deviceTrials/{deviceHash}": {
       "schema": { "$ref": "#/entities/DeviceTrial" },
       "description": "Immutable 7-day free trial anchor per device; write-once on create, update/delete admin-only."
+    },
+    "/accountRecovery/{lookupId}": {
+      "schema": { "$ref": "#/entities/AccountRecoveryIndex" },
+      "description": "SHA-256 keyed account recovery index (non-listable; no raw PINs or plaintext answers)."
     }
   }
 }

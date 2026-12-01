@@ -24,6 +24,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { AdminPanelModal } from './components/AdminPanelModal';
 import { RealSetupModal } from './components/RealSetupModal';
+import { RecoverAccountModal } from './components/RecoverAccountModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { HomeHub } from './components/HomeHub';
 import { NewSaleTab } from './components/NewSaleTab';
@@ -132,6 +133,8 @@ function MerchantOwnerApp() {
 
   const [liveAlert, setLiveAlert] = useState<string | null>(null);
   const lastSubStatusRef = useRef<string | null>(null);
+  const [accountEpoch, setAccountEpoch] = useState(0);
+  const [showRecoverModal, setShowRecoverModal] = useState(false);
   const [blankAfterLogout, setBlankAfterLogout] = useState<boolean>(() => {
     try {
       return localStorage.getItem('cd_blank_workspace_v1') === '1';
@@ -180,7 +183,7 @@ function MerchantOwnerApp() {
       refreshData();
     });
     return () => unsub();
-  }, [unlocked, settings?.workStarted, refreshData]);
+  }, [unlocked, settings?.workStarted, accountEpoch, refreshData]);
 
   // Periodically re-evaluate time-based expiry & countdown when returning to app
   useEffect(() => {
@@ -196,6 +199,7 @@ function MerchantOwnerApp() {
   }, []);
 
   useEffect(() => {
+    lastSubStatusRef.current = null;
     const unsub = subscribeMySubscription(
       (sub) => {
         setMySub(sub);
@@ -231,7 +235,7 @@ function MerchantOwnerApp() {
       }
     );
     return () => unsub();
-  }, []);
+  }, [accountEpoch]);
 
   // Automatically clear stale/deleted pending request status in background on app start
   useEffect(() => {
@@ -448,6 +452,20 @@ function MerchantOwnerApp() {
     setTimeout(() => setLiveAlert(null), 4500);
   };
 
+  const handleAccountRecovered = async () => {
+    setBlankAfterLogout(false);
+    setSelectedSaleCustomerId(null);
+    setShowSettings(false);
+    setRealSetupModal(null);
+    setShowRecoverModal(false);
+    setActiveTab('home');
+    setAccountEpoch((e) => e + 1);
+    await refreshData();
+    setUnlocked(true);
+    setLiveAlert('تم استرجاع حسابك السحابي بالكامل بنجاح ✅');
+    setTimeout(() => setLiveAlert(null), 5000);
+  };
+
   const handleLogoutReset = async () => {
     try {
       localStorage.setItem('cd_blank_workspace_v1', '1');
@@ -459,6 +477,7 @@ function MerchantOwnerApp() {
     setSelectedSaleCustomerId(null);
     setShowSettings(false);
     setActiveTab('home');
+    setAccountEpoch((e) => e + 1);
     await refreshData();
     setLiveAlert('تم تسجيل الخروج ومسح جميع البيانات من الشاشات.');
     setTimeout(() => setLiveAlert(null), 4500);
@@ -498,6 +517,7 @@ function MerchantOwnerApp() {
     return (
       <AuthGate
         settings={settings}
+        onAccountRecovered={handleAccountRecovered}
         onUnlocked={async (updatedSettings) => {
           setSettings(updatedSettings);
           await refreshData();
@@ -737,8 +757,13 @@ function MerchantOwnerApp() {
               {activeTab === 'reps' && (
                 <SalesRepsTab
                   tradeName={tradeName}
+                  categories={activeCategories}
+                  products={activeProducts}
+                  customers={activeCustomers}
                   salesReps={isPreviewMode ? [] : salesReps}
                   invoices={activeInvoices}
+                  payments={activePayments}
+                  returns={activeReturns}
                   onDataChanged={refreshData}
                   isPreviewMode={isPreviewMode}
                   onPromptRealSetup={(label) => openRealSetup('prompt', label)}
@@ -755,6 +780,7 @@ function MerchantOwnerApp() {
           settings={settings}
           isPreviewMode={isPreviewMode}
           onRequestStartRealWork={() => openRealSetup('setup')}
+          onAccountRecovered={handleAccountRecovered}
           onSaved={refreshData}
           onLogoutReset={handleLogoutReset}
           onClose={() => setShowSettings(false)}
@@ -777,11 +803,23 @@ function MerchantOwnerApp() {
           actionLabel={realSetupModal.actionLabel}
           existingSettings={settings}
           onComplete={handleCompleteRealSetup}
+          onOpenRecovery={() => {
+            setRealSetupModal(null);
+            setShowRecoverModal(true);
+          }}
           onGoHome={() => {
             setRealSetupModal(null);
             setActiveTab('home');
           }}
           onClose={() => setRealSetupModal(null)}
+        />
+      )}
+
+      {/* Direct Account Recovery Modal */}
+      {showRecoverModal && (
+        <RecoverAccountModal
+          onRecovered={handleAccountRecovered}
+          onClose={() => setShowRecoverModal(false)}
         />
       )}
 

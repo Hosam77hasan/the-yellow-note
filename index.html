@@ -76,7 +76,38 @@
             mqs.set('rid', params.get('rid') || '');
             if (rn) mqs.set('rn', rn);
             if (tn) mqs.set('tn', tn);
+
+            var isStaticHost = window.location.hostname.indexOf('github.io') !== -1;
             var manifestHref = '/api/rep-manifest.json?' + mqs.toString();
+            if (isStaticHost) {
+              var baseHref = window.location.href.split('?')[0].replace(/index\.html$/i, '');
+              if (baseHref.charAt(baseHref.length - 1) !== '/') baseHref += '/';
+              var repManifestObj = {
+                id: baseHref + '?rep=1&rid=' + encodeURIComponent(params.get('rid') || 'rep'),
+                name: repTitle,
+                short_name: repTitle.slice(0, 26),
+                description: tn
+                  ? 'تطبيق مناديب مبيعات ' + tn + ' — إصدار الفواتير عبر Cash Dash'
+                  : 'تطبيق مناديب المبيعات لإصدار الفواتير — Cash Dash',
+                theme_color: '#FFFFFF',
+                background_color: '#FFFFFF',
+                display: 'fullscreen',
+                display_override: ['fullscreen', 'standalone'],
+                orientation: 'portrait',
+                start_url: window.location.href,
+                scope: baseHref,
+                dir: 'rtl',
+                lang: 'ar',
+                icons: [
+                  { src: baseHref + 'rep-emblem-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+                  { src: baseHref + 'rep-emblem-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+                  { src: baseHref + 'rep-emblem-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+                ]
+              };
+              manifestHref = URL.createObjectURL(
+                new Blob([JSON.stringify(repManifestObj)], { type: 'application/manifest+json' })
+              );
+            }
             var manifestEl = document.querySelector('link[rel="manifest"]');
             if (manifestEl) {
               manifestEl.setAttribute('href', manifestHref);

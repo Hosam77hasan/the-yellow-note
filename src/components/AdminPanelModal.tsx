@@ -615,24 +615,27 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                             </button>
 
                             <div className="flex items-center gap-2 flex-wrap">
-                              <button
-                                type="button"
-                                disabled={busyId === req.id}
-                                onClick={() => handleActivate(req, 6)}
-                                className="emerald-key min-h-[38px] rounded-xl px-3 text-xs font-extrabold inline-flex items-center gap-1 disabled:opacity-40"
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                <span>تفعيل 6 شهور</span>
-                              </button>
-                              <button
-                                type="button"
-                                disabled={busyId === req.id}
-                                onClick={() => handleActivate(req, 12)}
-                                className="min-h-[38px] rounded-xl bg-[#FACC15] text-[#050D09] px-3 text-xs font-extrabold inline-flex items-center gap-1 disabled:opacity-40"
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                <span>تفعيل سنة</span>
-                              </button>
+                              {req.planType === 'annual' ? (
+                                <button
+                                  type="button"
+                                  disabled={busyId === req.id}
+                                  onClick={() => handleActivate(req, 12)}
+                                  className="min-h-[38px] rounded-xl bg-[#FACC15] text-[#050D09] px-3.5 text-xs font-extrabold inline-flex items-center gap-1 disabled:opacity-40"
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  <span>تفعيل سنوي (سنة كاملة)</span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={busyId === req.id}
+                                  onClick={() => handleActivate(req, 6)}
+                                  className="emerald-key min-h-[38px] rounded-xl px-3.5 text-xs font-extrabold inline-flex items-center gap-1 disabled:opacity-40"
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  <span>تفعيل نصف سنوي (6 شهور)</span>
+                                </button>
+                              )}
                               {req.status === 'active' && (
                                 <button
                                   type="button"

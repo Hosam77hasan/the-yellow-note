@@ -36,6 +36,10 @@ service cloud.firestore {
       return key is string && key.size() >= 24 && key.size() <= 64 && key.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidRecoveryLookupId(id) {
+      return id is string && id.size() == 64 && id.matches('^[a-f0-9]{64}$');
+    }
+
     function isBootstrappedAdmin() {
       return isVerifiedUser() && request.auth.token.email.lower() == 'elhosam77@gmail.com';
     }
@@ -241,12 +245,13 @@ service cloud.firestore {
 
     function isValidMerchantSalesRep(data) {
       return data.keys().hasAll(['id', 'name', 'phone', 'notes', 'active', 'createdAt'])
-        && data.keys().hasOnly(['id', 'name', 'phone', 'notes', 'active', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'phone', 'notes', 'active', 'commissionRate', 'createdAt'])
         && isValidId(data.id)
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.phone is string && data.phone.size() <= 40
         && data.notes is string && data.notes.size() <= 300
         && data.active is bool
+        && (!('commissionRate' in data) || (data.commissionRate is number && data.commissionRate >= 0 && data.commissionRate <= 100))
         && data.createdAt is string && data.createdAt.size() <= 40;
     }
 
@@ -297,6 +302,24 @@ service cloud.firestore {
         && isValidClientKey(data.clientKey)
         && data.trialDays is number && data.trialDays == 7
         && data.createdAt is timestamp;
+    }
+
+    function isValidAccountRecovery(data) {
+      return data.keys().hasAll([
+          'lookupId', 'clientKey', 'tradeName',
+          'hasSecurityQuestions', 'securityQuestions', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'lookupId', 'clientKey', 'tradeName',
+          'hasSecurityQuestions', 'securityQuestions', 'updatedAt'
+        ])
+        && isValidRecoveryLookupId(data.lookupId)
+        && isValidClientKey(data.clientKey)
+        && data.tradeName is string && data.tradeName.size() >= 1 && data.tradeName.size() <= 120
+        && data.hasSecurityQuestions is bool
+        && data.securityQuestions is list && data.securityQuestions.size() <= 3
+        && (data.securityQuestions.size() == 0 || data.securityQuestions[0] is map)
+        && data.updatedAt is string && data.updatedAt.size() >= 10 && data.updatedAt.size() <= 40;
     }
 
     // 1. Authorized Admin Emails (strictly admin-only read/write, PII isolated)
@@ -503,7 +526,7 @@ service cloud.firestore {
           && isValidMerchantSalesRep(incoming()) && incoming().id == existing().id
           && incoming().createdAt == existing().createdAt
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'name', 'phone', 'notes', 'active'
+            'name', 'phone', 'notes', 'active', 'commissionRate'
           ]);
         allow delete: if (isValidClientKey(clientKey) || isAdmin()) && isValidId(repId);
       }
@@ -524,6 +547,24 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['clientKey', 'trialDays']);
       allow delete: if isValidClientKey(deviceHash) && isAdmin();
+    }
+
+    // 7. Cryptographic Account Recovery Index (SHA-256 keyed by identifier + PIN; NEVER listable by non-admins)
+    match /accountRecovery/{lookupId} {
+      allow get: if isValidRecoveryLookupId(lookupId);
+      allow list: if isAdmin();
+      allow create: if isValidRecoveryLookupId(lookupId)
+        && isValidAccountRecovery(incoming())
+        && incoming().lookupId == lookupId
+        && exists(/databases/$(database)/documents/merchants/$(incoming().clientKey));
+      allow update: if isValidRecoveryLookupId(lookupId)
+        && isValidAccountRecovery(incoming())
+        && incoming().lookupId == existing().lookupId
+        && incoming().clientKey == existing().clientKey
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tradeName', 'hasSecurityQuestions', 'securityQuestions', 'updatedAt'
+        ]);
+      allow delete: if isValidRecoveryLookupId(lookupId);
     }
   }
 }

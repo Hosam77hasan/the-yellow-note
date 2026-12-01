@@ -504,23 +504,23 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </motion.button>
       </div>
 
-      {/* Split Bottom Section: Rounded White Analytics Card + Carved-Out Sales Reps Card */}
-      <div className="grid grid-cols-12 gap-2.5 sm:gap-3.5 items-stretch">
-        {/* White Analytics Card with Oval/Rounded Borders */}
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="col-span-8 sm:col-span-8 lg:col-span-9 white-key rounded-[28px] p-3 sm:p-5 text-[#0B1610] flex flex-col justify-between gap-3 sm:gap-4"
-          aria-label="ملخص النسب والرسم البياني"
-        >
-          {/* Header + Interactive Segmented Switch */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {/* Quarter-Cutout Bottom Composition: Full-Width White Analytics Card + Top-Left Quarter Sales Reps Card */}
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="relative drop-shadow-[0_6px_16px_rgba(0,0,0,0.32)]"
+        aria-label="ملخص النسب ومناديب البيع"
+      >
+        {/* Top Row: White Analytics Header Shoulder (Right in RTL) + Cutout Quarter Sales Reps Card (Left in RTL) */}
+        <div className="flex items-stretch">
+          {/* Top-Right Shoulder of the White Analytics Card */}
+          <div className="relative flex-1 min-w-0 bg-[#F4F6F5] text-[#0B1610] rounded-tr-[26px] sm:rounded-tr-[28px] rounded-tl-[22px] p-3.5 sm:p-5 pb-3 sm:pb-4 flex flex-col justify-between gap-2.5">
             <div className="min-w-0">
-              <h2 className="text-xs sm:text-base font-extrabold text-[#0B1610] truncate">
+              <h2 className="text-[13px] sm:text-base font-extrabold text-[#0B1610] leading-snug">
                 مؤشرات النشاط والنسب
               </h2>
-              <p className="text-[10px] sm:text-[11px] font-bold text-neutral-600 truncate">
+              <p className="text-[10px] sm:text-[11px] font-bold text-neutral-600 mt-0.5 truncate">
                 {chartMode === 'products'
                   ? stats.usingSalesForProducts
                     ? 'نسب المنتجات الأكثر مبيعاً'
@@ -531,7 +531,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-0.5 sm:gap-1 rounded-xl bg-neutral-200/80 p-0.5 sm:p-1 self-start sm:self-auto max-w-full">
+            {/* Interactive Segmented Switch */}
+            <div className="flex items-center gap-0.5 sm:gap-1 rounded-xl bg-neutral-200/85 p-0.5 sm:p-1 self-start max-w-full">
               {(
                 [
                   ['products', 'المنتجات'],
@@ -543,7 +544,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   key={key}
                   type="button"
                   onClick={() => setChartMode(key)}
-                  className={`min-h-[28px] sm:min-h-[34px] rounded-lg px-2 sm:px-3 text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap transition ${
+                  className={`min-h-[30px] sm:min-h-[34px] rounded-lg px-2 sm:px-3 text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap transition ${
                     chartMode === key
                       ? 'bg-[#0B1610] text-white shadow-sm'
                       : 'text-neutral-700 hover:text-[#0B1610]'
@@ -553,13 +554,68 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 </button>
               ))}
             </div>
+
+            {/* Smooth Concave Inner Corner Fillet joining the White Top Shoulder to the Full-Width White Body */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              className="pointer-events-none absolute bottom-0 -left-2.5 sm:-left-3.5 h-2.5 w-2.5 sm:h-3.5 sm:w-3.5"
+            >
+              <path d="M 20 0 A 20 20 0 0 1 0 20 L 20 20 Z" fill="#F4F6F5" />
+            </svg>
           </div>
 
-          {/* Circular Donut Chart + Breakdown Legend */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-center">
+          {/* Transparent Horizontal Cutout Gap */}
+          <div className="w-2.5 sm:w-3.5 shrink-0" aria-hidden="true" />
+
+          {/* Top-Left Quarter Card: Sales Reps (مناديب البيع) — Compact Quarter Corner Only */}
+          <div className="w-[41%] sm:w-[32%] lg:w-[27%] shrink-0 pb-2.5 sm:pb-3.5">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={onOpenReps}
+              className="glass-key h-full w-full rounded-[22px] sm:rounded-[26px] p-2.5 sm:p-3.5 text-right flex flex-col justify-between gap-1.5 hover:border-white/30"
+            >
+              <div className="flex items-start justify-between gap-1">
+                <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl bg-white p-1 shadow-sm shrink-0 flex items-center justify-center">
+                  <img
+                    src="./rep-emblem-192.png"
+                    alt="مناديب البيع"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-contain rounded-lg"
+                  />
+                </div>
+                <ChevronLeft className="h-4 w-4 text-[#8CA697] shrink-0" />
+              </div>
+
+              <div className="min-w-0">
+                <h2 className="text-[12px] sm:text-sm font-extrabold text-white leading-tight truncate">
+                  مناديب البيع
+                </h2>
+                <p className="text-[9.5px] sm:text-[10.5px] text-[#9BB3A4] leading-snug mt-0.5 truncate">
+                  فواتير وعمولات المناديب
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-1.5 text-[10px] sm:text-[11px] font-bold">
+                <span className="text-[#B6C9BD] whitespace-nowrap">
+                  <span className="font-num text-white">{salesReps.length}</span> مندوب
+                </span>
+                <span className="text-[#6CC497] whitespace-nowrap font-extrabold">
+                  + إضافة
+                </span>
+              </div>
+            </motion.button>
+          </div>
+        </div>
+
+        {/* Full-Width Bottom Body of the White Analytics Card */}
+        <div className="bg-[#F4F6F5] text-[#0B1610] rounded-b-[26px] sm:rounded-b-[28px] rounded-tl-[22px] p-3.5 sm:p-5 pt-2 sm:pt-3 space-y-3 sm:space-y-4">
+          {/* Circular Donut Chart + Breakdown Legend (Full Width!) */}
+          <div className="grid grid-cols-12 gap-3 sm:gap-5 items-center">
             {/* SVG Donut Chart */}
-            <div className="sm:col-span-5 flex items-center justify-center">
-              <div className="relative h-28 w-28 sm:h-40 sm:w-40 shrink-0">
+            <div className="col-span-5 sm:col-span-4 flex items-center justify-center">
+              <div className="relative h-28 w-28 sm:h-36 sm:w-36 shrink-0">
                 <svg viewBox="0 0 140 140" className="h-full w-full">
                   <circle
                     cx="70"
@@ -609,7 +665,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             </div>
 
             {/* Color-coded Percentages Legend */}
-            <div className="sm:col-span-7 space-y-1.5 sm:space-y-2.5">
+            <div className="col-span-7 sm:col-span-8 space-y-1.5 sm:space-y-2.5 min-w-0">
               {donutSegments.length === 0 ? (
                 <div className="py-3 text-center sm:text-right text-[11px] font-bold text-neutral-500">
                   ابدأ بإضافة المنتجات أو الفواتير لعرض النسب.
@@ -630,7 +686,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                         <p className="text-[11px] sm:text-sm font-extrabold text-[#0B1610] truncate">
                           {seg.label}
                         </p>
-                        <p className="hidden sm:block font-num text-[11px] font-bold text-neutral-600 tabular-nums">
+                        <p className="font-num text-[10px] sm:text-[11px] font-bold text-neutral-600 tabular-nums truncate">
                           {seg.subText}
                         </p>
                       </div>
@@ -682,49 +738,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               </p>
             </div>
           </div>
-        </motion.section>
-
-        {/* Carved-out Card: Sales Reps (مناديب البيع) */}
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.22 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={onOpenReps}
-          className="col-span-4 sm:col-span-4 lg:col-span-3 glass-key rounded-[28px] p-3 sm:p-4 text-right flex flex-col justify-between gap-2.5 hover:border-white/30"
-        >
-          <div className="flex items-start justify-between gap-1.5">
-            <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-2xl bg-white p-1.5 shadow-sm shrink-0 flex items-center justify-center">
-              <img
-                src="./rep-emblem-192.png"
-                alt="مناديب البيع"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-contain rounded-lg"
-              />
-            </div>
-            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#8CA697] shrink-0" />
-          </div>
-
-          <div className="space-y-1 my-auto">
-            <h2 className="text-[13px] sm:text-base font-extrabold text-white leading-snug">
-              مناديب البيع
-            </h2>
-            <p className="text-[10px] sm:text-[11px] text-[#9BB3A4] leading-relaxed">
-              إضافة مندوب ومشاركة رابط التطبيق الخاص به
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-white/10 pt-2 text-[10px] sm:text-xs font-bold">
-            <span className="text-[#B6C9BD] whitespace-nowrap">
-              <span className="font-num text-white">{salesReps.length}</span> مندوب
-            </span>
-            <span className="text-[#6CC497] whitespace-nowrap font-extrabold">
-              + إضافة
-            </span>
-          </div>
-        </motion.button>
-      </div>
+        </div>
+      </motion.section>
 
       {/* Direct 1-Tap PWA Install on supported browsers (hidden once installed) */}
       <PWAInstallButton />

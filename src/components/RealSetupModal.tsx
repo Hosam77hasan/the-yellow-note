@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Delete, Lock, Rocket, Sparkles, Store, X } from 'lucide-react';
+import { Check, CloudDownload, Delete, Lock, Rocket, Sparkles, Store, X } from 'lucide-react';
 import type { AppSettings } from '../types/ledger';
 import { tryEnterFullscreen } from '../utils/fullscreen';
 
@@ -8,6 +8,7 @@ interface RealSetupModalProps {
   actionLabel?: string;
   existingSettings?: AppSettings | null;
   onGoHome?: () => void;
+  onOpenRecovery?: () => void;
   onComplete: (params: {
     tradeName: string;
     pinCode: string;
@@ -21,6 +22,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
   actionLabel,
   existingSettings,
   onGoHome,
+  onOpenRecovery,
   onComplete,
   onClose,
 }) => {
@@ -126,6 +128,16 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                   <Check className="h-4 w-4 text-[#1A422E]" />
                   <span>ابدأ العمل الآن وتصفير الشاشات</span>
                 </button>
+                {onOpenRecovery && (
+                  <button
+                    type="button"
+                    onClick={onOpenRecovery}
+                    className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#6CC497] flex items-center justify-center gap-1.5 border border-[#6CC497]/30"
+                  >
+                    <CloudDownload className="h-4 w-4" />
+                    <span>لدي حساب سابق — استرجاع من جهاز آخر</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onClose}
@@ -232,6 +244,17 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                 <Check className="h-4 w-4 text-[#1A1103]" />
                 <span>{saving ? 'جاري تصفير الشاشات والبدء...' : 'تصفير الشاشات وبدء العمل الآن'}</span>
               </button>
+
+              {onOpenRecovery && (
+                <button
+                  type="button"
+                  onClick={onOpenRecovery}
+                  className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#6CC497] flex items-center justify-center gap-1.5 border border-[#6CC497]/30"
+                >
+                  <CloudDownload className="h-4 w-4" />
+                  <span>لدي حساب سابق (نقل حسابي من جهاز آخر)</span>
+                </button>
+              )}
             </form>
           )}
         </div>

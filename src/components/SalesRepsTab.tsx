@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  BadgeCheck,
+  Calculator,
   Check,
-  Copy,
-  MessageCircle,
+  ChevronLeft,
+  FileText,
   PauseCircle,
   Phone,
   PlayCircle,
@@ -15,28 +15,90 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { Invoice, SalesRep } from '../types/ledger';
+import type {
+  Category,
+  Customer,
+  Invoice,
+  Payment,
+  Product,
+  ReturnRecord,
+  SalesRep,
+} from '../types/ledger';
 import {
+  computeCustomerBalance,
+  deleteInvoiceWithStock,
   deleteSalesRep,
   getEffectiveMerchantClientKey,
+  saveInvoiceWithStock,
   saveSalesRep,
 } from '../db/ledgerDb';
-import { formatDateAr, formatMoney, toLocalYyyyMmDd } from '../utils/formatters';
-import { buildWhatsAppSendUrl } from '../utils/pushNotifications';
+import {
+  formatDateAr,
+  formatDateTimeAr,
+  formatMoney,
+  normalizeNumericInput,
+  toLocalYyyyMm,
+  toLocalYyyyMmDd,
+} from '../utils/formatters';
+import { InvoiceEditorModal } from './InvoiceEditorModal';
 
 interface SalesRepsTabProps {
   tradeName: string;
+  categories: Category[];
+  products: Product[];
+  customers: Customer[];
   salesReps: SalesRep[];
   invoices: Invoice[];
+  payments: Payment[];
+  returns: ReturnRecord[];
   onDataChanged: () => Promise<void>;
   isPreviewMode?: boolean;
   onPromptRealSetup?: (actionLabel?: string) => void;
 }
 
+type RepPeriod = 'today' | 'week' | 'month' | 'all';
+type DetailSubTab = 'invoices' | 'customers';
+type CommissionBasis = 'total' | 'collected';
+
+const PERIOD_LABELS: Record<RepPeriod, string> = {
+  today: 'اليوم',
+  week: 'الأسبوع',
+  month: 'الشهر',
+  all: 'الكل',
+};
+
+const COMMISSION_PRESETS = [1, 2, 3, 5, 10];
+
+interface RepPeriodStats {
+  invoices: Invoice[];
+  count: number;
+  totalSales: number;
+  collectedAmount: number;
+  remainingAmount: number;
+}
+
+function computeStatsForInvoices(list: Invoice[]): RepPeriodStats {
+  const totalSales = Math.round(list.reduce((s, i) => s + i.totalAmount, 0) * 100) / 100;
+  const collectedAmount = Math.round(list.reduce((s, i) => s + i.paidAmount, 0) * 100) / 100;
+  const remainingAmount = Math.round(list.reduce((s, i) => s + i.remainingAmount, 0) * 100) / 100;
+  return {
+    invoices: list,
+    count: list.length,
+    totalSales,
+    collectedAmount,
+    remainingAmount,
+  };
+}
+
 export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
   tradeName,
+  categories,
+  products,
+  customers,
   salesReps,
   invoices,
+  payments,
+  returns,
   onDataChanged,
   isPreviewMode = false,
   onPromptRealSetup,
@@ -45,27 +107,55 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
   const [repName, setRepName] = useState('');
   const [repPhone, setRepPhone] = useState('');
   const [repNotes, setRepNotes] = useState('');
+  const [repCommissionInput, setRepCommissionInput] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const [cardPeriods, setCardPeriods] = useState<Record<string, RepPeriod>>({});
   const [copiedRepId, setCopiedRepId] = useState<string | null>(null);
   const [busyRepId, setBusyRepId] = useState<string | null>(null);
   const [deletingRep, setDeletingRep] = useState<SalesRep | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
 
+  // Detailed Rep Sheet Modal state
+  const [detailRepId, setDetailRepId] = useState<string | null>(null);
+  const [detailPeriod, setDetailPeriod] = useState<RepPeriod>('month');
+  const [detailSubTab, setDetailSubTab] = useState<DetailSubTab>('invoices');
+  const [commissionBasis, setCommissionBasis] = useState<CommissionBasis>('total');
+  const [commissionDraft, setCommissionDraft] = useState<string>('0');
+  const [savingCommission, setSavingCommission] = useState(false);
+  const [commissionSavedId, setCommissionSavedId] = useState<string | null>(null);
+  const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
+
   const merchantKey = useMemo(() => getEffectiveMerchantClientKey(), []);
 
-  const repStatsMap = useMemo(() => {
-    const todayPrefix = toLocalYyyyMmDd();
-    const map = new Map<string, { count: number; total: number; todayTotal: number }>();
+  const dateBoundaries = useMemo(() => {
+    const now = new Date();
+    const todayPrefix = toLocalYyyyMmDd(now);
+    const weekAgo = new Date(now);
+    weekAgo.setDate(now.getDate() - 6);
+    const weekStartDate = toLocalYyyyMmDd(weekAgo);
+    const monthPrefix = toLocalYyyyMm(now);
+    return { todayPrefix, weekStartDate, monthPrefix };
+  }, []);
+
+  const filterByPeriod = (list: Invoice[], period: RepPeriod): Invoice[] => {
+    if (period === 'all') return list;
+    if (period === 'today') {
+      return list.filter((inv) => toLocalYyyyMmDd(inv.createdAt) === dateBoundaries.todayPrefix);
+    }
+    if (period === 'week') {
+      return list.filter((inv) => toLocalYyyyMmDd(inv.createdAt) >= dateBoundaries.weekStartDate);
+    }
+    return list.filter((inv) => toLocalYyyyMm(inv.createdAt) === dateBoundaries.monthPrefix);
+  };
+
+  const invoicesByRep = useMemo(() => {
+    const map = new Map<string, Invoice[]>();
     for (const inv of invoices) {
       if (!inv.repId) continue;
-      const cur = map.get(inv.repId) || { count: 0, total: 0, todayTotal: 0 };
-      cur.count += 1;
-      cur.total = Math.round((cur.total + inv.totalAmount) * 100) / 100;
-      if (toLocalYyyyMmDd(inv.createdAt) === todayPrefix) {
-        cur.todayTotal = Math.round((cur.todayTotal + inv.totalAmount) * 100) / 100;
-      }
-      map.set(inv.repId, cur);
+      const arr = map.get(inv.repId) || [];
+      arr.push(inv);
+      map.set(inv.repId, arr);
     }
     return map;
   }, [invoices]);
@@ -75,12 +165,119 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
     [invoices]
   );
 
+  const totalRepSalesAll = useMemo(
+    () =>
+      Math.round(
+        invoices.filter((i) => Boolean(i.repId)).reduce((s, i) => s + i.totalAmount, 0) * 100
+      ) / 100,
+    [invoices]
+  );
+
+  const detailRep = useMemo(
+    () => salesReps.find((r) => r.id === detailRepId) || null,
+    [salesReps, detailRepId]
+  );
+
+  const detailRepInvoices = useMemo(() => {
+    if (!detailRep) return [];
+    const raw = invoicesByRep.get(detailRep.id) || [];
+    return filterByPeriod(raw, detailPeriod);
+  }, [detailRep, detailPeriod, invoicesByRep, dateBoundaries]);
+
+  const detailStats = useMemo(
+    () => computeStatsForInvoices(detailRepInvoices),
+    [detailRepInvoices]
+  );
+
+  const detailCustomerBreakdown = useMemo(() => {
+    const custMap = new Map<string, Customer>();
+    customers.forEach((c) => custMap.set(c.id, c));
+
+    const grouped = new Map<
+      string,
+      {
+        key: string;
+        customerId: string | null;
+        customerName: string;
+        phone: string;
+        invoiceCount: number;
+        totalBought: number;
+        paidAtSale: number;
+        remainingOnInvoices: number;
+        liveCustomerDebt: number | null;
+      }
+    >();
+
+    for (const inv of detailRepInvoices) {
+      const key = inv.customerId || `cash:${inv.customerName}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.invoiceCount += 1;
+        existing.totalBought = Math.round((existing.totalBought + inv.totalAmount) * 100) / 100;
+        existing.paidAtSale = Math.round((existing.paidAtSale + inv.paidAmount) * 100) / 100;
+        existing.remainingOnInvoices =
+          Math.round((existing.remainingOnInvoices + inv.remainingAmount) * 100) / 100;
+      } else {
+        const custObj = inv.customerId ? custMap.get(inv.customerId) : undefined;
+        const liveBal = inv.customerId
+          ? computeCustomerBalance(inv.customerId, invoices, payments, returns).remainingDebt
+          : null;
+        grouped.set(key, {
+          key,
+          customerId: inv.customerId,
+          customerName: inv.customerName,
+          phone: custObj?.phone || '',
+          invoiceCount: 1,
+          totalBought: Math.round(inv.totalAmount * 100) / 100,
+          paidAtSale: Math.round(inv.paidAmount * 100) / 100,
+          remainingOnInvoices: Math.round(inv.remainingAmount * 100) / 100,
+          liveCustomerDebt: liveBal,
+        });
+      }
+    }
+
+    return Array.from(grouped.values()).sort(
+      (a, b) => b.remainingOnInvoices - a.remainingOnInvoices || b.totalBought - a.totalBought
+    );
+  }, [detailRepInvoices, customers, invoices, payments, returns]);
+
+  const parsedCommissionRate = useMemo(() => {
+    const norm = normalizeNumericInput(commissionDraft).replace(/[^0-9.]/g, '');
+    const num = parseFloat(norm);
+    if (Number.isNaN(num) || num < 0) return 0;
+    return Math.min(100, Math.round(num * 100) / 100);
+  }, [commissionDraft]);
+
+  const commissionBaseAmount =
+    commissionBasis === 'collected' ? detailStats.collectedAmount : detailStats.totalSales;
+
+  const calculatedCommission = useMemo(
+    () => Math.round(((commissionBaseAmount * parsedCommissionRate) / 100) * 100) / 100,
+    [commissionBaseAmount, parsedCommissionRate]
+  );
+
+  const openRepDetails = (rep: SalesRep, period: RepPeriod, subTab: DetailSubTab = 'invoices') => {
+    setDetailRepId(rep.id);
+    setDetailPeriod(period);
+    setDetailSubTab(subTab);
+    setCommissionDraft(String(rep.commissionRate ?? 0));
+    setCommissionSavedId(null);
+  };
+
   const buildRepUrl = (rep: SalesRep): string => {
     const origin =
       typeof window !== 'undefined' && window.location.origin
         ? window.location.origin
         : 'https://cashdash.app';
-    const url = new URL(origin);
+    let basePath =
+      typeof window !== 'undefined' && window.location.pathname
+        ? window.location.pathname
+        : '/';
+    basePath = basePath.replace(/\/index\.html$/i, '/');
+    if (!basePath.endsWith('/')) {
+      basePath = `${basePath}/`;
+    }
+    const url = new URL(basePath, origin);
     url.searchParams.set('rep', '1');
     url.searchParams.set('mk', merchantKey);
     url.searchParams.set('rid', rep.id);
@@ -91,16 +288,9 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
     return url.toString();
   };
 
-  const buildRepShareText = (rep: SalesRep): string => {
-    const link = buildRepUrl(rep);
+  const buildRepShareMessage = (rep: SalesRep): string => {
     const storeLabel = tradeName && !tradeName.includes('معاينة') ? tradeName : 'المتجر';
-    return [
-      `مرحباً ${rep.name}،`,
-      `هذا رابط تطبيق المندوب الخاص بك للعمل مع «${storeLabel}» عبر Cash Dash:`,
-      link,
-      '',
-      'افتح الرابط ثم اضغط على «تثبيت التطبيق على الشاشة الرئيسية» ليظهر بالأيقونة البيضاء باسم Cash Dash واسمك.',
-    ].join('\n');
+    return `مرحباً ${rep.name}، هذا رابط تطبيق المندوب الخاص بك للعمل مع «${storeLabel}» عبر Cash Dash — افتح الرابط ثم اضغط «تثبيت التطبيق على الشاشة الرئيسية»:`;
   };
 
   const handleAddRep = async (e: React.FormEvent) => {
@@ -112,6 +302,9 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
     const cleanName = repName.trim();
     if (!cleanName || saving) return;
 
+    const rateNum = parseFloat(normalizeNumericInput(repCommissionInput).replace(/[^0-9.]/g, ''));
+    const validRate = !Number.isNaN(rateNum) ? Math.min(100, Math.max(0, rateNum)) : 0;
+
     setSaving(true);
     try {
       const rep: SalesRep = {
@@ -120,6 +313,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
         phone: repPhone.trim(),
         notes: repNotes.trim(),
         active: true,
+        commissionRate: validRate,
         createdAt: new Date().toISOString(),
       };
       await saveSalesRep(rep);
@@ -127,37 +321,55 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
       setRepName('');
       setRepPhone('');
       setRepNotes('');
+      setRepCommissionInput('');
       setShowAddForm(false);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleCopyLink = async (rep: SalesRep) => {
-    if (isPreviewMode) {
-      onPromptRealSetup?.('نسخ رابط المندوب');
+  const handleSaveCommissionRate = async () => {
+    if (!detailRep || isPreviewMode) {
+      onPromptRealSetup?.('حفظ نسبة عمولة المندوب');
       return;
     }
-    const link = buildRepUrl(rep);
+    setSavingCommission(true);
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(link);
-      }
-      setCopiedRepId(rep.id);
-      setTimeout(() => setCopiedRepId((cur) => (cur === rep.id ? null : cur)), 2500);
-    } catch {
-      setCopiedRepId(rep.id);
-      setTimeout(() => setCopiedRepId((cur) => (cur === rep.id ? null : cur)), 2500);
+      await saveSalesRep({ ...detailRep, commissionRate: parsedCommissionRate });
+      await onDataChanged();
+      setCommissionSavedId(detailRep.id);
+      setTimeout(() => setCommissionSavedId((c) => (c === detailRep.id ? null : c)), 2500);
+    } finally {
+      setSavingCommission(false);
     }
   };
 
-  const handleNativeShare = async (rep: SalesRep) => {
+  const fallbackCopyLink = async (rep: SalesRep, link: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(link);
+      } else {
+        const input = document.createElement('input');
+        input.value = link;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+    } catch {
+      // Ignore clipboard restriction
+    }
+    setCopiedRepId(rep.id);
+    setTimeout(() => setCopiedRepId((cur) => (cur === rep.id ? null : cur)), 2500);
+  };
+
+  const handleShareRepLink = async (rep: SalesRep) => {
     if (isPreviewMode) {
       onPromptRealSetup?.('مشاركة رابط المندوب');
       return;
     }
     const link = buildRepUrl(rep);
-    const text = buildRepShareText(rep);
+    const text = buildRepShareMessage(rep);
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
@@ -170,7 +382,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
         if ((err as Error)?.name === 'AbortError') return;
       }
     }
-    await handleCopyLink(rep);
+    await fallbackCopyLink(rep, link);
   };
 
   const handleToggleActive = async (rep: SalesRep) => {
@@ -192,6 +404,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
     setDeletingBusy(true);
     try {
       await deleteSalesRep(deletingRep.id);
+      if (detailRepId === deletingRep.id) setDetailRepId(null);
       setDeletingRep(null);
       await onDataChanged();
     } finally {
@@ -200,7 +413,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4 pb-8">
+    <div className="space-y-3.5 sm:space-y-4 pb-8">
       {/* Top Hero Card */}
       <div className="emerald-key rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -216,15 +429,20 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
               مناديب البيع والتوزيع
             </h2>
             <p className="text-[11px] sm:text-xs text-[#CBE4D6] mt-0.5 leading-relaxed">
-              أضف المندوب وشارك معه رابط التطبيق المخصص بأيقونة بيضاء لإصدار الفواتير مباشرة من منتجاتك
+              تظهر فواتير كل مندوب ومحصّلاته والمتبقي عند عملائه وعمولته — وتُضاف كل عملياته وعملائه لحسابك فوراً.
             </p>
-            <div className="flex items-center gap-3 mt-1.5 text-[11px] font-bold text-[#DCECE3]">
+            <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 mt-1.5 text-[11px] font-bold text-[#DCECE3]">
               <span>
                 المناديب: <strong className="font-num text-white">{salesReps.length}</strong>
               </span>
-              <span>·</span>
+              <span aria-hidden="true">·</span>
               <span>
-                فواتير المناديب: <strong className="font-num text-white">{totalRepInvoices}</strong>
+                الفواتير: <strong className="font-num text-white">{totalRepInvoices}</strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                إجمالي مبيعاتهم:{' '}
+                <strong className="font-num text-white">{formatMoney(totalRepSalesAll)} ج.م</strong>
               </span>
             </div>
           </div>
@@ -237,7 +455,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
               ? onPromptRealSetup?.('إضافة مندوب مبيعات')
               : setShowAddForm((v) => !v)
           }
-          className="white-key min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold whitespace-nowrap shrink-0"
+          className="white-key min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold whitespace-nowrap shrink-0"
         >
           <UserPlus className="h-4 w-4 text-[#1E4D36]" />
           <span>{showAddForm ? 'إغلاق النموذج' : 'إضافة مندوب جديد'}</span>
@@ -260,13 +478,14 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
+              aria-label="إغلاق"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
                 اسم المندوب *
@@ -278,20 +497,34 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 value={repName}
                 onChange={(e) => setRepName(e.target.value)}
                 placeholder="مثال: أحمد محمد"
-                className="w-full min-h-[40px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs sm:text-sm font-semibold text-white outline-none focus:border-[#6CC497]"
+                className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs sm:text-sm font-semibold text-white outline-none focus:border-[#6CC497]"
               />
             </div>
 
             <div>
               <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
-                رقم الواتساب / الهاتف (اختياري)
+                رقم الهاتف (اختياري)
               </label>
               <input
                 type="tel"
                 value={repPhone}
                 onChange={(e) => setRepPhone(e.target.value)}
                 placeholder="مثال: 010..."
-                className="w-full min-h-[40px] rounded-xl border border-white/15 bg-black/35 px-3 font-num text-xs sm:text-sm text-white outline-none focus:border-[#6CC497]"
+                className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/35 px-3 font-num text-xs sm:text-sm text-white outline-none focus:border-[#6CC497]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                نسبة العمولة % (اختياري)
+              </label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={repCommissionInput}
+                onChange={(e) => setRepCommissionInput(e.target.value)}
+                placeholder="مثال: 5"
+                className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/35 px-3 font-num text-xs sm:text-sm text-white outline-none focus:border-[#6CC497]"
               />
             </div>
           </div>
@@ -305,12 +538,12 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
               value={repNotes}
               onChange={(e) => setRepNotes(e.target.value)}
               placeholder="مثال: خط شرق القاهرة / المندوب الميداني"
-              className="w-full min-h-[38px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs text-white outline-none focus:border-[#6CC497]"
+              className="w-full min-h-[40px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs text-white outline-none focus:border-[#6CC497]"
             />
           </div>
 
           <div className="rounded-xl bg-black/30 border border-white/10 p-2.5 text-[11px] text-[#9BB3A4] leading-relaxed">
-            سيظهر للمندوب تطبيق <strong className="text-white">Cash Dash</strong> بالأيقونة البيضاء وباسمه، وتظهر له منتجاتك فقط لإنشاء الفواتير — مع منع تعديل الأسعار أو المخزن أو الاطلاع على حسابات العملاء السرية.
+            سيظهر للمندوب تطبيق <strong className="text-white">Cash Dash</strong> بالأيقونة البيضاء وباسمه، وتُضاف فواتيره وعملائه الجدد تلقائياً داخل حسابك.
           </div>
 
           <button
@@ -336,7 +569,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
           <div className="space-y-1 max-w-md mx-auto">
             <h3 className="text-sm font-extrabold text-white">لم تقم بإضافة مناديب بيع بعد</h3>
             <p className="text-xs text-[#9BB3A4] leading-relaxed">
-              أضف اسم كل مندوب ليحصل على رابط تثبيت خاص به (أيقونة بيضاء باسمه) يصدر منه الفواتير وتصلك مبيعاته لحظياً.
+              أضف اسم كل مندوب ليحصل على رابط تثبيت خاص به (أيقونة بيضاء باسمه) يصدر منه الفواتير وتصلك مبيعاته وعملاؤه لحظياً.
             </p>
           </div>
           <button
@@ -346,23 +579,25 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 ? onPromptRealSetup?.('إضافة مندوب مبيعات')
                 : setShowAddForm(true)
             }
-            className="white-key min-h-[42px] inline-flex items-center gap-1.5 rounded-xl px-5 text-xs font-extrabold"
+            className="white-key min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-5 text-xs font-extrabold"
           >
             <Users className="h-4 w-4 text-[#1E4D36]" />
             <span>إضافة أول مندوب</span>
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {salesReps.map((rep, idx) => {
-            const st = repStatsMap.get(rep.id) || { count: 0, total: 0, todayTotal: 0 };
+            const rawRepInvoices = invoicesByRep.get(rep.id) || [];
+            const activePeriod: RepPeriod = cardPeriods[rep.id] || 'all';
+            const periodFiltered = filterByPeriod(rawRepInvoices, activePeriod);
+            const st = computeStatsForInvoices(periodFiltered);
             const repLink = buildRepUrl(rep);
-            const shareText = buildRepShareText(rep);
-            const waUrl =
-              buildWhatsAppSendUrl(rep.phone, shareText) ||
-              `https://wa.me/?text=${encodeURIComponent(shareText)}`;
             const isCopied = copiedRepId === rep.id;
             const isBusy = busyRepId === rep.id;
+            const repCommissionRate = rep.commissionRate ?? 0;
+            const estimatedCommission =
+              Math.round(((st.totalSales * repCommissionRate) / 100) * 100) / 100;
 
             return (
               <motion.div
@@ -371,11 +606,11 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(idx * 0.03, 0.2) }}
                 className={`glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-3 ${
-                  !rep.active ? 'opacity-75 border-amber-400/25' : ''
+                  !rep.active ? 'opacity-80 border-amber-400/35' : ''
                 }`}
               >
-                {/* Header: White Rep Icon + Name + Active Badge */}
-                <div className="flex items-start justify-between gap-2.5">
+                {/* Header: White Rep Icon + Name + Clean Status + Explicit "إيقاف مؤقت" & Delete */}
+                <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="h-11 w-11 rounded-2xl bg-white p-1.5 shadow-sm shrink-0 flex items-center justify-center">
                       <img
@@ -385,51 +620,57 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                       />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
-                          {rep.name}
-                        </h3>
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
-                            rep.active
-                              ? 'bg-[#255C40]/45 text-[#6CC497]'
-                              : 'bg-amber-500/20 text-amber-300'
-                          }`}
-                        >
-                          <BadgeCheck className="h-3 w-3" />
-                          {rep.active ? 'نشط' : 'موقوف'}
+                      <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
+                        {rep.name}
+                      </h3>
+                      <p className="text-[11px] font-bold mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        <span className={rep.active ? 'text-[#6CC497]' : 'text-amber-300'}>
+                          {rep.active ? 'نشط' : 'موقوف مؤقتاً'}
                         </span>
-                      </div>
-                      <p className="text-[11px] text-[#8EA698] flex items-center gap-2 flex-wrap mt-0.5">
+                        <span className="text-[#6F887A]" aria-hidden="true">·</span>
                         {rep.phone && (
-                          <span className="inline-flex items-center gap-1 font-num">
-                            <Phone className="h-3 w-3 text-[#6CC497]" />
-                            {rep.phone}
-                          </span>
+                          <>
+                            <span className="inline-flex items-center gap-1 font-num text-[#B6C9BD]">
+                              <Phone className="h-3 w-3 text-[#6CC497]" />
+                              {rep.phone}
+                            </span>
+                            <span className="text-[#6F887A]" aria-hidden="true">·</span>
+                          </>
                         )}
-                        <span>أُضيف: {formatDateAr(rep.createdAt.slice(0, 10))}</span>
+                        <span className="text-[#8EA698]">
+                          أُضيف {formatDateAr(rep.createdAt.slice(0, 10))}
+                        </span>
                       </p>
                       {rep.notes && (
-                        <p className="text-[11px] text-[#B6C9BD] mt-0.5 truncate">{rep.notes}</p>
+                        <p className="text-[11px] text-[#9BB3A4] mt-0.5 truncate">{rep.notes}</p>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleToggleActive(rep)}
-                      className="glass-key h-8 w-8 flex items-center justify-center rounded-xl text-[#DCE9E1]"
-                      title={rep.active ? 'إيقاف المندوب مؤقتاً' : 'إعادة تفعيل المندوب'}
-                      aria-label={rep.active ? 'إيقاف المندوب مؤقتاً' : 'إعادة تفعيل المندوب'}
+                      className={`min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold whitespace-nowrap border transition ${
+                        rep.active
+                          ? 'border-amber-400/35 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20'
+                          : 'border-[#6CC497]/40 bg-[#255C40]/40 text-[#86EFAC] hover:bg-[#255C40]/60'
+                      }`}
                     >
                       {rep.active ? (
-                        <PauseCircle className="h-4 w-4 text-amber-300" />
+                        <>
+                          <PauseCircle className="h-3.5 w-3.5" />
+                          <span>إيقاف مؤقت</span>
+                        </>
                       ) : (
-                        <PlayCircle className="h-4 w-4 text-[#6CC497]" />
+                        <>
+                          <PlayCircle className="h-3.5 w-3.5" />
+                          <span>تفعيل</span>
+                        </>
                       )}
                     </button>
+
                     <button
                       type="button"
                       onClick={() =>
@@ -437,7 +678,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                           ? onPromptRealSetup?.('حذف المندوب')
                           : setDeletingRep(rep)
                       }
-                      className="h-8 w-8 flex items-center justify-center rounded-xl border border-rose-400/25 bg-rose-950/35 text-rose-300 hover:bg-rose-900/50"
+                      className="h-9 w-9 flex items-center justify-center rounded-xl border border-rose-400/25 bg-rose-950/35 text-rose-300 hover:bg-rose-900/50"
                       title="حذف المندوب"
                       aria-label={`حذف ${rep.name}`}
                     >
@@ -446,36 +687,112 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   </div>
                 </div>
 
-                {/* Rep Performance Strip */}
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-black/25 border border-white/10 p-2 text-center">
-                  <div>
-                    <span className="block text-[10px] text-[#8EA698]">فواتيره</span>
-                    <strong className="font-num text-xs sm:text-sm font-extrabold text-white">
-                      {st.count}
-                    </strong>
+                {/* Timeframe Switcher (اليوم | الأسبوع | الشهر | الكل) */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 rounded-xl bg-black/35 p-1 border border-white/10">
+                    {(['today', 'week', 'month', 'all'] as RepPeriod[]).map((period) => (
+                      <button
+                        key={period}
+                        type="button"
+                        onClick={() =>
+                          setCardPeriods((prev) => ({ ...prev, [rep.id]: period }))
+                        }
+                        className={`min-h-[30px] rounded-lg px-2.5 text-[11px] font-extrabold whitespace-nowrap transition ${
+                          activePeriod === period
+                            ? 'bg-white text-[#0B1610] shadow-sm'
+                            : 'text-[#9BB3A4] hover:text-white'
+                        }`}
+                      >
+                        {PERIOD_LABELS[period]}
+                      </button>
+                    ))}
                   </div>
-                  <div>
-                    <span className="block text-[10px] text-[#8EA698]">مبيعات اليوم</span>
-                    <strong className="font-num text-xs sm:text-sm font-extrabold text-[#6CC497]">
-                      {formatMoney(st.todayTotal)}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#8EA698]">الإجمالي</span>
-                    <strong className="font-num text-xs sm:text-sm font-extrabold text-white">
-                      {formatMoney(st.total)}
-                    </strong>
-                  </div>
+
+                  {repCommissionRate > 0 && (
+                    <span className="font-num text-[11px] font-extrabold text-[#EAB308] whitespace-nowrap">
+                      عمولة {repCommissionRate}%: {formatMoney(estimatedCommission)} ج.م
+                    </span>
+                  )}
                 </div>
 
-                {/* Custom PWA App Preview & Link Actions */}
+                {/* 4 Clickable Detailed Metric Cells (Invoices, Sales, Collected, Remaining) */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openRepDetails(rep, activePeriod, 'invoices')}
+                    className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
+                  >
+                    <span className="block text-[10px] font-bold text-[#8EA698]">فواتيره</span>
+                    <strong className="font-num text-sm font-extrabold text-white tabular-nums mt-0.5 block">
+                      {st.count} فاتورة
+                    </strong>
+                    <span className="text-[9.5px] font-bold text-[#6CC497] mt-0.5 block">
+                      اضغط للعرض
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openRepDetails(rep, activePeriod, 'invoices')}
+                    className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
+                  >
+                    <span className="block text-[10px] font-bold text-[#8EA698]">
+                      المبيعات ({PERIOD_LABELS[activePeriod]})
+                    </span>
+                    <strong className="font-num text-sm font-extrabold text-[#6CC497] tabular-nums mt-0.5 block truncate">
+                      {formatMoney(st.totalSales)} ج.م
+                    </strong>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openRepDetails(rep, activePeriod, 'customers')}
+                    className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
+                  >
+                    <span className="block text-[10px] font-bold text-[#8EA698]">
+                      المحصّل (جابهم)
+                    </span>
+                    <strong className="font-num text-sm font-extrabold text-white tabular-nums mt-0.5 block truncate">
+                      {formatMoney(st.collectedAmount)} ج.م
+                    </strong>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openRepDetails(rep, activePeriod, 'customers')}
+                    className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
+                  >
+                    <span className="block text-[10px] font-bold text-[#8EA698]">
+                      المتبقي عند الناس
+                    </span>
+                    <strong
+                      className={`font-num text-sm font-extrabold tabular-nums mt-0.5 block truncate ${
+                        st.remainingAmount > 0 ? 'text-rose-300' : 'text-[#8EA698]'
+                      }`}
+                    >
+                      {formatMoney(st.remainingAmount)} ج.م
+                    </strong>
+                  </button>
+                </div>
+
+                {/* Details & Commission Trigger */}
+                <button
+                  type="button"
+                  onClick={() => openRepDetails(rep, activePeriod, 'invoices')}
+                  className="emerald-key w-full min-h-[42px] rounded-xl px-3.5 flex items-center justify-between text-xs font-extrabold"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calculator className="h-4 w-4 text-[#A7F3D0]" />
+                    <span>عرض الفواتير والتفاصيل وحساب العمولة (%)</span>
+                  </span>
+                  <ChevronLeft className="h-4 w-4 text-white shrink-0" />
+                </button>
+
+                {/* Rep App Link & Share Button (Resend anytime if deleted on rep phone) */}
                 <div className="space-y-2 rounded-xl border border-white/10 bg-[#0D1712] p-2.5">
                   <div className="flex items-center justify-between gap-2 text-[10px] text-[#9BB3A4]">
                     <span className="font-bold text-[#DCE9E1] truncate">
-                      تطبيق المندوب: مندوب {rep.name} · Cash Dash
-                    </span>
-                    <span className="shrink-0 rounded-md bg-white text-[#0B1610] px-1.5 py-0.5 font-extrabold text-[9px]">
-                      أيقونة بيضاء
+                      رابط تطبيق المندوب (يُعاد إرساله لو تم مسحه من هاتفه)
                     </span>
                   </div>
 
@@ -486,55 +803,382 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                     {repLink}
                   </p>
 
-                  <div className="grid grid-cols-3 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleCopyLink(rep)}
-                      className="glass-key min-h-[36px] inline-flex items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-bold text-white"
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-[#6CC497]" />
-                          <span className="text-[#6CC497]">تم النسخ</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5 text-[#8AB89E]" />
-                          <span>نسخ الرابط</span>
-                        </>
-                      )}
-                    </button>
-
-                    <a
-                      href={isPreviewMode ? undefined : waUrl}
-                      target={isPreviewMode ? undefined : '_blank'}
-                      rel={isPreviewMode ? undefined : 'noopener noreferrer'}
-                      onClick={(e) => {
-                        if (isPreviewMode) {
-                          e.preventDefault();
-                          onPromptRealSetup?.('إرسال رابط المندوب عبر واتساب');
-                        }
-                      }}
-                      className="emerald-key min-h-[36px] inline-flex items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-extrabold text-white"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      <span>واتساب</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => handleNativeShare(rep)}
-                      className="white-key min-h-[36px] inline-flex items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-extrabold"
-                    >
-                      <Share2 className="h-3.5 w-3.5 text-[#1E4D36]" />
-                      <span>مشاركة</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleShareRepLink(rep)}
+                    className="white-key w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold"
+                  >
+                    {isCopied ? (
+                      <>
+                        <Check className="h-4 w-4 text-[#1E6B45]" />
+                        <span className="text-[#1E6B45]">تم نسخ رابط المندوب لمشاركته</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="h-4 w-4 text-[#1E4D36]" />
+                        <span>مشاركة الرابط</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </motion.div>
             );
           })}
         </div>
+      )}
+
+      {/* Comprehensive Rep Details & Commission Modal */}
+      {detailRep && (
+        <div
+          className="fixed inset-0 z-[72] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+          onClick={() => setDetailRepId(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-panel flex max-h-[94dvh] w-full sm:max-w-3xl flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] overflow-hidden"
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3.5 bg-[#0E1913]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-10 w-10 rounded-xl bg-white p-1 shrink-0 flex items-center justify-center">
+                  <img
+                    src="./rep-emblem-192.png"
+                    alt={detailRep.name}
+                    className="h-full w-full object-contain rounded-lg"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
+                    تقرير شغل المندوب: {detailRep.name}
+                  </h3>
+                  <p className="text-[11px] font-bold text-[#8EA698]">
+                    {detailRep.active ? 'نشط' : 'موقوف مؤقتاً'}
+                    {detailRep.phone ? ` · ${detailRep.phone}` : ''}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailRepId(null)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+                aria-label="إغلاق التفاصيل"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-4">
+              {/* Period Filter Bar */}
+              <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-black/35 p-1 border border-white/10">
+                {(['today', 'week', 'month', 'all'] as RepPeriod[]).map((period) => (
+                  <button
+                    key={period}
+                    type="button"
+                    onClick={() => setDetailPeriod(period)}
+                    className={`min-h-[38px] rounded-lg text-xs font-extrabold whitespace-nowrap transition ${
+                      detailPeriod === period
+                        ? 'bg-white text-[#0B1610] shadow-sm'
+                        : 'text-[#B6C9BD] hover:text-white'
+                    }`}
+                  >
+                    {PERIOD_LABELS[period]}
+                  </button>
+                ))}
+              </div>
+
+              {/* 4 Financial Summary Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+                  <span className="block text-[10px] font-bold text-[#8EA698]">عدد الفواتير</span>
+                  <strong className="font-num text-base sm:text-lg font-extrabold text-white tabular-nums mt-0.5 block">
+                    {detailStats.count} فاتورة
+                  </strong>
+                </div>
+
+                <div className="rounded-xl border border-[#6CC497]/30 bg-[#1B3A29]/45 p-3">
+                  <span className="block text-[10px] font-bold text-[#CBE4D6]">إجمالي المبيعات</span>
+                  <strong className="font-num text-base sm:text-lg font-extrabold text-[#6CC497] tabular-nums mt-0.5 block">
+                    {formatMoney(detailStats.totalSales)} ج.م
+                  </strong>
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+                  <span className="block text-[10px] font-bold text-[#8EA698]">المحصّل (الكاش)</span>
+                  <strong className="font-num text-base sm:text-lg font-extrabold text-white tabular-nums mt-0.5 block">
+                    {formatMoney(detailStats.collectedAmount)} ج.م
+                  </strong>
+                </div>
+
+                <div className="rounded-xl border border-rose-400/25 bg-rose-950/20 p-3">
+                  <span className="block text-[10px] font-bold text-rose-200">المتبقي عند العملاء</span>
+                  <strong className="font-num text-base sm:text-lg font-extrabold text-rose-300 tabular-nums mt-0.5 block">
+                    {formatMoney(detailStats.remainingAmount)} ج.م
+                  </strong>
+                </div>
+              </div>
+
+              {/* Interactive Commission Calculator */}
+              <div className="rounded-2xl border border-[#EAB308]/35 bg-[#121D16] p-3.5 sm:p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                      <Calculator className="h-4 w-4 text-[#EAB308]" />
+                      <span>حاسبة عمولة المندوب ({PERIOD_LABELS[detailPeriod]})</span>
+                    </h4>
+                    <p className="text-[11px] text-[#9BB3A4] mt-0.5">
+                      احسب العمولة تلقائياً على إجمالي المبيعات أو على المبالغ المحصّلة فعلياً
+                    </p>
+                  </div>
+
+                  {/* Basis Segmented Toggle */}
+                  <div className="flex items-center gap-1 rounded-xl bg-black/40 p-1 border border-white/10 self-start sm:self-auto">
+                    <button
+                      type="button"
+                      onClick={() => setCommissionBasis('total')}
+                      className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-extrabold whitespace-nowrap transition ${
+                        commissionBasis === 'total'
+                          ? 'bg-white text-[#0B1610]'
+                          : 'text-[#9BB3A4] hover:text-white'
+                      }`}
+                    >
+                      على إجمالي المبيعات
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCommissionBasis('collected')}
+                      className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-extrabold whitespace-nowrap transition ${
+                        commissionBasis === 'collected'
+                          ? 'bg-white text-[#0B1610]'
+                          : 'text-[#9BB3A4] hover:text-white'
+                      }`}
+                    >
+                      على المحصّل فقط
+                    </button>
+                  </div>
+                </div>
+
+                {/* Percentage Input & Quick Presets */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {COMMISSION_PRESETS.map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setCommissionDraft(String(pct))}
+                        className={`min-h-[34px] rounded-lg px-2.5 font-num text-xs font-extrabold border transition ${
+                          parsedCommissionRate === pct
+                            ? 'border-[#EAB308] bg-[#EAB308] text-[#0B1610]'
+                            : 'border-white/15 bg-black/30 text-[#DCE9E1] hover:border-white/30'
+                        }`}
+                      >
+                        {pct}%
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-1">
+                    <div className="relative flex-1 min-w-[100px]">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={commissionDraft}
+                        onChange={(e) => setCommissionDraft(e.target.value)}
+                        placeholder="النسبة %"
+                        className="w-full min-h-[38px] rounded-xl border border-white/20 bg-black/45 px-3 font-num text-xs sm:text-sm font-extrabold text-white outline-none focus:border-[#EAB308]"
+                      />
+                      <span className="absolute left-3 top-2.5 font-num text-xs font-bold text-[#8EA698]">
+                        %
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={savingCommission}
+                      onClick={handleSaveCommissionRate}
+                      className="white-key min-h-[38px] rounded-xl px-3.5 text-xs font-extrabold whitespace-nowrap disabled:opacity-50"
+                    >
+                      {commissionSavedId === detailRep.id
+                        ? 'تم الحفظ ✓'
+                        : savingCommission
+                          ? 'جاري الحفظ...'
+                          : 'حفظ النسبة'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Commission Output Readout */}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5">
+                  <div className="text-[11px] text-[#B6C9BD]">
+                    <span>المبلغ المحتسب: </span>
+                    <strong className="font-num text-white tabular-nums">
+                      {formatMoney(commissionBaseAmount)} ج.م
+                    </strong>
+                    <span className="mx-1.5 text-[#6F887A]" aria-hidden="true">×</span>
+                    <strong className="font-num text-[#EAB308] tabular-nums">
+                      {parsedCommissionRate}%
+                    </strong>
+                  </div>
+                  <div className="text-left">
+                    <span className="text-[10px] font-bold text-[#9BB3A4] ml-1.5">
+                      العمولة المستحقة:
+                    </span>
+                    <strong className="font-num text-base sm:text-lg font-extrabold text-[#EAB308] tabular-nums">
+                      {formatMoney(calculatedCommission)} ج.م
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sub-tabs: Invoices vs Customers Breakdown */}
+              <div className="grid grid-cols-2 gap-2 border-b border-white/10 pb-3">
+                <button
+                  type="button"
+                  onClick={() => setDetailSubTab('invoices')}
+                  className={`min-h-[40px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
+                    detailSubTab === 'invoices'
+                      ? 'emerald-key text-white'
+                      : 'glass-key text-[#9BB3A4]'
+                  }`}
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>فواتير المندوب ({detailRepInvoices.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailSubTab('customers')}
+                  className={`min-h-[40px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
+                    detailSubTab === 'customers'
+                      ? 'emerald-key text-white'
+                      : 'glass-key text-[#9BB3A4]'
+                  }`}
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  <span>العملاء والمتبقي ({detailCustomerBreakdown.length})</span>
+                </button>
+              </div>
+
+              {/* Tab Content */}
+              {detailSubTab === 'invoices' ? (
+                detailRepInvoices.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-[#8EA698]">
+                    لا توجد فواتير صادرة لهذا المندوب خلال «{PERIOD_LABELS[detailPeriod]}».
+                  </div>
+                ) : (
+                  <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/25 overflow-hidden">
+                    {detailRepInvoices.map((inv) => (
+                      <button
+                        key={inv.id}
+                        type="button"
+                        onClick={() => setEditingInvoice(inv)}
+                        className="w-full p-3 flex items-center justify-between gap-2 text-right hover:bg-white/5 transition"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                            #{inv.invoiceNumber} — {inv.customerName}
+                          </p>
+                          <p className="text-[11px] text-[#8EA698] mt-0.5">
+                            {formatDateTimeAr(inv.createdAt)} · {inv.items.length} أصناف
+                          </p>
+                        </div>
+
+                        <div className="text-left shrink-0 space-y-0.5">
+                          <p className="font-num text-xs sm:text-sm font-extrabold text-[#6CC497] tabular-nums">
+                            {formatMoney(inv.totalAmount)} ج.م
+                          </p>
+                          <p className="font-num text-[10px] font-bold tabular-nums">
+                            <span className="text-[#B6C9BD]">
+                              مدفوع {formatMoney(inv.paidAmount)}
+                            </span>
+                            {inv.remainingAmount > 0 && (
+                              <span className="text-rose-300 mr-1.5">
+                                · متبقي {formatMoney(inv.remainingAmount)}
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )
+              ) : detailCustomerBreakdown.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-[#8EA698]">
+                  لم يبع المندوب لأي عملاء خلال «{PERIOD_LABELS[detailPeriod]}».
+                </div>
+              ) : (
+                <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/25 overflow-hidden">
+                  {detailCustomerBreakdown.map((cust) => (
+                    <div
+                      key={cust.key}
+                      className="p-3 flex items-center justify-between gap-2.5"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                          {cust.customerName}
+                        </p>
+                        <p className="text-[11px] text-[#8EA698] mt-0.5">
+                          <span className="font-num">{cust.invoiceCount}</span> فاتورة
+                          {cust.phone ? ` · ${cust.phone}` : ''}
+                          {cust.liveCustomerDebt !== null && (
+                            <span className="text-[#B6C9BD]">
+                              {' · '}رصيد العميل الكلي:{' '}
+                              <strong className="font-num text-white">
+                                {formatMoney(cust.liveCustomerDebt)} ج.م
+                              </strong>
+                            </span>
+                          )}
+                        </p>
+                      </div>
+
+                      <div className="text-left shrink-0 space-y-0.5">
+                        <p className="font-num text-xs font-extrabold text-[#6CC497] tabular-nums">
+                          مشتريات: {formatMoney(cust.totalBought)} ج.م
+                        </p>
+                        <p className="font-num text-[10px] font-bold tabular-nums">
+                          <span className="text-[#B6C9BD]">
+                            محصّل {formatMoney(cust.paidAtSale)}
+                          </span>
+                          {cust.remainingOnInvoices > 0 && (
+                            <span className="text-rose-300 mr-1.5">
+                              · متبقي {formatMoney(cust.remainingOnInvoices)}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inspect / Edit Specific Rep Invoice */}
+      {editingInvoice && (
+        <InvoiceEditorModal
+          mode="view"
+          tradeName={tradeName}
+          initialInvoice={editingInvoice}
+          categories={categories}
+          products={products}
+          customers={customers}
+          isPreviewMode={isPreviewMode}
+          onPromptRealSetup={onPromptRealSetup}
+          onSave={async (updated) => {
+            if (isPreviewMode) return;
+            await saveInvoiceWithStock(updated, editingInvoice);
+            await onDataChanged();
+            setEditingInvoice(null);
+          }}
+          onDelete={async () => {
+            if (isPreviewMode) return;
+            await deleteInvoiceWithStock(editingInvoice);
+            await onDataChanged();
+            setEditingInvoice(null);
+          }}
+          onClose={() => setEditingInvoice(null)}
+        />
       )}
 
       {/* Confirm Delete Modal */}

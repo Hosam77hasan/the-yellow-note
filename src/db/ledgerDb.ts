@@ -25,7 +25,11 @@ import type {
   UnitType,
 } from '../types/ledger';
 import { db, handleFirestoreError, OperationType } from '../firebase';
-import { getOrCreateClientKey } from './subscriptionDb';
+import {
+  getOrCreateClientKey,
+  isValidClientKeyFormat,
+  replaceClientKey,
+} from './subscriptionDb';
 
 interface MerchantAccountDoc {
   clientKey: string;
@@ -41,7 +45,192 @@ interface MerchantAccountDoc {
 }
 
 const initPromises = new Map<string, Promise<void>>();
+const recoverySyncedKeys = new Set<string>();
 let merchantClientKeyOverride: string | null = null;
+
+export interface RecoverySecurityQuestionHash {
+  question: string;
+  answerHash: string;
+}
+
+export interface AccountRecoveryRecord {
+  lookupId: string;
+  clientKey: string;
+  tradeName: string;
+  hasSecurityQuestions: boolean;
+  securityQuestions: RecoverySecurityQuestionHash[];
+  updatedAt: string;
+}
+
+const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+async function sha256Hex(input: string): Promise<string> {
+  const encoded = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', encoded);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function normalizeArabicLookup(val: string): string {
+  return val
+    .trim()
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ');
+}
+
+export function normalizeRecoveryCodeInput(code: string): string {
+  const cleaned = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!cleaned) return '';
+  return cleaned.startsWith('CD') ? cleaned : `CD${cleaned}`;
+}
+
+export async function getAccountRecoveryCode(clientKey?: string): Promise<string> {
+  const targetKey = clientKey && isValidClientKeyFormat(clientKey) ? clientKey : getEffectiveMerchantClientKey();
+  const hex = await sha256Hex(`cd-recovery-code-v1:${targetKey}`);
+  let body = '';
+  for (let i = 0; i < 8; i += 1) {
+    const byte = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    body += RECOVERY_ALPHABET[byte % RECOVERY_ALPHABET.length];
+  }
+  return `CD-${body.slice(0, 4)}-${body.slice(4, 8)}`;
+}
+
+async function computeTradeRecoveryLookupId(tradeName: string, pinCode: string): Promise<string | null> {
+  const normName = normalizeArabicLookup(tradeName);
+  const cleanPin = pinCode.trim();
+  if (!normName || !/^\d{4}$/.test(cleanPin)) return null;
+  return sha256Hex(`cd-trade-v1:${normName}:${cleanPin}`);
+}
+
+async function computeCodeRecoveryLookupId(recoveryCode: string, pinCode: string): Promise<string | null> {
+  const normCode = normalizeRecoveryCodeInput(recoveryCode);
+  const cleanPin = pinCode.trim();
+  if (normCode.length < 6 || !/^\d{4}$/.test(cleanPin)) return null;
+  return sha256Hex(`cd-code-v1:${normCode}:${cleanPin}`);
+}
+
+export async function syncAccountRecoveryIndex(
+  clientKey: string,
+  account: {
+    configured: boolean;
+    workStarted?: boolean;
+    tradeName: string;
+    pinCode: string;
+    securityQuestions: SecurityQuestionAnswer[];
+  },
+  previousAccount?: { tradeName?: string; pinCode?: string } | null
+): Promise<void> {
+  if (!isValidClientKeyFormat(clientKey)) return;
+  const cleanPin = account.pinCode.trim();
+  const cleanTrade = account.tradeName.trim().slice(0, 120);
+  if (!account.configured || !account.workStarted || !cleanTrade || !/^\d{4}$/.test(cleanPin)) {
+    return;
+  }
+
+  const sqHashed: RecoverySecurityQuestionHash[] = await Promise.all(
+    (account.securityQuestions || []).slice(0, 3).map(async (sq) => ({
+      question: sq.question.trim().slice(0, 200),
+      answerHash: await sha256Hex(`cd-sq-v1:${normalizeArabicLookup(sq.answer)}`),
+    }))
+  );
+
+  const hasQuestions = sqHashed.length === 3;
+  const updatedAt = new Date().toISOString().slice(0, 40);
+  const recoveryCode = await getAccountRecoveryCode(clientKey);
+  const tradeLookupId = await computeTradeRecoveryLookupId(cleanTrade, cleanPin);
+  const codeLookupId = await computeCodeRecoveryLookupId(recoveryCode, cleanPin);
+
+  const targetIds = [tradeLookupId, codeLookupId].filter((id): id is string => Boolean(id));
+
+  await Promise.all(
+    targetIds.map((lookupId) =>
+      setDoc(doc(db, 'accountRecovery', lookupId), {
+        lookupId,
+        clientKey,
+        tradeName: cleanTrade,
+        hasSecurityQuestions: hasQuestions,
+        securityQuestions: sqHashed,
+        updatedAt,
+      })
+    )
+  );
+
+  if (previousAccount?.tradeName && previousAccount?.pinCode) {
+    const prevTradeId = await computeTradeRecoveryLookupId(previousAccount.tradeName, previousAccount.pinCode);
+    const prevCodeId = await computeCodeRecoveryLookupId(recoveryCode, previousAccount.pinCode);
+    const staleIds = [prevTradeId, prevCodeId]
+      .filter((id): id is string => Boolean(id))
+      .filter((id) => !targetIds.includes(id));
+    await Promise.all(
+      staleIds.map((staleId) => deleteDoc(doc(db, 'accountRecovery', staleId)).catch(() => {}))
+    );
+  }
+}
+
+export async function lookupAccountRecovery(params: {
+  identifier: string;
+  pinCode: string;
+}): Promise<AccountRecoveryRecord | null> {
+  const cleanId = params.identifier.trim();
+  const cleanPin = params.pinCode.trim();
+  if (!cleanId || !/^\d{4}$/.test(cleanPin)) {
+    return null;
+  }
+
+  const candidateIds: string[] = [];
+  const tradeLookup = await computeTradeRecoveryLookupId(cleanId, cleanPin);
+  if (tradeLookup) candidateIds.push(tradeLookup);
+
+  const codeLookup = await computeCodeRecoveryLookupId(cleanId, cleanPin);
+  if (codeLookup && !candidateIds.includes(codeLookup)) candidateIds.push(codeLookup);
+
+  for (const lookupId of candidateIds) {
+    const path = `accountRecovery/${lookupId}`;
+    try {
+      const snap = await getDoc(doc(db, 'accountRecovery', lookupId));
+      if (snap.exists()) {
+        return snap.data() as AccountRecoveryRecord;
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
+  }
+  return null;
+}
+
+export async function verifyRecoverySecurityAnswers(
+  record: AccountRecoveryRecord,
+  answers: string[]
+): Promise<boolean> {
+  if (!record.hasSecurityQuestions || record.securityQuestions.length < 3) {
+    return true;
+  }
+  if (answers.length < 3) return false;
+
+  for (let i = 0; i < 3; i += 1) {
+    const expected = record.securityQuestions[i]?.answerHash;
+    const actual = await sha256Hex(`cd-sq-v1:${normalizeArabicLookup(answers[i] || '')}`);
+    if (!expected || actual !== expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function activateRecoveredClientKey(recoveredClientKey: string): void {
+  initPromises.clear();
+  recoverySyncedKeys.clear();
+  merchantClientKeyOverride = null;
+  replaceClientKey(recoveredClientKey);
+  try {
+    localStorage.removeItem('cd_blank_workspace_v1');
+  } catch {
+    // Ignore storage error
+  }
+}
 
 export function setMerchantClientKeyOverride(mk: string | null): void {
   if (mk && /^[a-zA-Z0-9_-]{24,64}$/.test(mk)) {
@@ -186,6 +375,16 @@ export async function loadAllLedgerData(): Promise<AllLedgerData> {
       ]);
 
     const accountData = accountSnap.exists() ? (accountSnap.data() as MerchantAccountDoc) : null;
+    if (
+      accountData &&
+      accountData.configured &&
+      accountData.workStarted &&
+      !merchantClientKeyOverride &&
+      !recoverySyncedKeys.has(clientKey)
+    ) {
+      recoverySyncedKeys.add(clientKey);
+      void syncAccountRecoveryIndex(clientKey, accountData).catch(() => {});
+    }
     const settings: AppSettings | null =
       accountData && accountData.configured
         ? {
@@ -284,13 +483,26 @@ export async function saveAppSettings(
   const clientKey = await ensureMerchantInitialized();
   const path = `merchants/${clientKey}`;
   try {
+    let previousAccount: { tradeName?: string; pinCode?: string } | null = null;
+    if (!options?.isFirstOnboarding) {
+      const prevSnap = await getDoc(merchantRef(clientKey)).catch(() => null);
+      if (prevSnap?.exists()) {
+        const d = prevSnap.data() as MerchantAccountDoc;
+        previousAccount = { tradeName: d.tradeName, pinCode: d.pinCode };
+      }
+    }
+
+    const cleanTrade = settings.tradeName.trim().slice(0, 120);
+    const cleanPin = settings.pinCode.trim().slice(0, 12);
+    const cleanQuestions = settings.securityQuestions.slice(0, 3);
+
     if (options?.isFirstOnboarding) {
       await wipeAllMerchantSubcollections(clientKey, true);
       await updateDoc(merchantRef(clientKey), {
         configured: true,
-        tradeName: settings.tradeName.trim().slice(0, 120),
-        pinCode: settings.pinCode.trim().slice(0, 12),
-        securityQuestions: settings.securityQuestions.slice(0, 3),
+        tradeName: cleanTrade,
+        pinCode: cleanPin,
+        securityQuestions: cleanQuestions,
         nextInvoiceNumber: 1001,
         workStarted: true,
         updatedAt: settings.updatedAt.slice(0, 40),
@@ -298,13 +510,26 @@ export async function saveAppSettings(
     } else {
       await updateDoc(merchantRef(clientKey), {
         configured: true,
-        tradeName: settings.tradeName.trim().slice(0, 120),
-        pinCode: settings.pinCode.trim().slice(0, 12),
-        securityQuestions: settings.securityQuestions.slice(0, 3),
+        tradeName: cleanTrade,
+        pinCode: cleanPin,
+        securityQuestions: cleanQuestions,
         workStarted: Boolean(settings.workStarted),
         updatedAt: settings.updatedAt.slice(0, 40),
       });
     }
+
+    recoverySyncedKeys.add(clientKey);
+    void syncAccountRecoveryIndex(
+      clientKey,
+      {
+        configured: true,
+        workStarted: options?.isFirstOnboarding ? true : Boolean(settings.workStarted),
+        tradeName: cleanTrade,
+        pinCode: cleanPin,
+        securityQuestions: cleanQuestions,
+      },
+      previousAccount
+    ).catch(() => {});
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -317,10 +542,24 @@ export async function resetMerchantLedgerData(
   const basePath = `merchants/${clientKey}`;
 
   try {
+    const prevSnap = await getDoc(merchantRef(clientKey)).catch(() => null);
+    const prevData = prevSnap?.exists() ? (prevSnap.data() as MerchantAccountDoc) : null;
+
     await wipeAllMerchantSubcollections(clientKey, mode === 'reset_full_account');
 
     const nowIso = new Date().toISOString();
     if (mode === 'reset_full_account') {
+      recoverySyncedKeys.delete(clientKey);
+      if (prevData?.tradeName && prevData?.pinCode) {
+        const recoveryCode = await getAccountRecoveryCode(clientKey);
+        const prevTradeId = await computeTradeRecoveryLookupId(prevData.tradeName, prevData.pinCode);
+        const prevCodeId = await computeCodeRecoveryLookupId(recoveryCode, prevData.pinCode);
+        await Promise.all(
+          [prevTradeId, prevCodeId]
+            .filter((id): id is string => Boolean(id))
+            .map((id) => deleteDoc(doc(db, 'accountRecovery', id)).catch(() => {}))
+        );
+      }
       await updateDoc(merchantRef(clientKey), {
         configured: false,
         tradeName: '',
@@ -750,12 +989,19 @@ export async function saveSalesRep(rep: SalesRep): Promise<void> {
   const id = sanitizeId(rep.id, 'rep');
   const path = `merchants/${clientKey}/salesReps/${id}`;
   const ref = merchantSubDoc(clientKey, 'salesReps', id);
-  const payload = {
+  const clampedRate =
+    typeof rep.commissionRate === 'number' && Number.isFinite(rep.commissionRate)
+      ? Math.min(100, Math.max(0, Math.round(rep.commissionRate * 100) / 100))
+      : undefined;
+  const payload: Record<string, unknown> = {
     name: rep.name.trim().slice(0, 120),
     phone: rep.phone.trim().slice(0, 40),
     notes: rep.notes.trim().slice(0, 300),
     active: Boolean(rep.active),
   };
+  if (clampedRate !== undefined) {
+    payload.commissionRate = clampedRate;
+  }
   try {
     const snap = await getDoc(ref);
     if (snap.exists()) {

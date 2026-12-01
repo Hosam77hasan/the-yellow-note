@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Check, Delete, KeyRound, Lock, Share2, ShieldCheck, Store } from 'lucide-react';
+import { Check, CloudDownload, Delete, KeyRound, Lock, Share2, ShieldCheck, Store } from 'lucide-react';
 import type { AppSettings } from '../types/ledger';
 import { DEFAULT_SECURITY_QUESTIONS } from '../types/ledger';
 import { saveAppSettings } from '../db/ledgerDb';
 import { PWAInstallButton } from './PWAInstallButton';
 import { shareCashDashApp, tryEnterFullscreen } from '../utils/fullscreen';
+import { RecoverAccountModal } from './RecoverAccountModal';
 
 interface AuthGateProps {
   settings: AppSettings | null;
   onUnlocked: (updatedSettings: AppSettings) => Promise<void>;
+  onAccountRecovered?: () => Promise<void>;
 }
 
-export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
+export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked, onAccountRecovered }) => {
   const isFirstTime = !settings;
 
   // Onboarding state
@@ -29,6 +31,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
   const [errorText, setErrorText] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
   const [shareMsg, setShareMsg] = useState<string | null>(null);
+  const [showRecoverModal, setShowRecoverModal] = useState(false);
 
   // Forgot PIN recovery flow
   const [forgotMode, setForgotMode] = useState<'none' | 'questions' | 'new_pin'>('none');
@@ -563,6 +566,16 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
         <PWAInstallButton />
 
         <div className="flex flex-col items-center gap-1 pt-0.5">
+          {onAccountRecovered && (
+            <button
+              type="button"
+              onClick={() => setShowRecoverModal(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#6CC497] hover:text-white py-1.5 px-3 rounded-xl"
+            >
+              <CloudDownload className="h-3.5 w-3.5" />
+              <span>لدي حساب سابق (استرجاع من جهاز آخر)</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={async () => {
@@ -582,6 +595,16 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked }) => {
           )}
         </div>
       </motion.div>
+
+      {showRecoverModal && onAccountRecovered && (
+        <RecoverAccountModal
+          onRecovered={async () => {
+            await onAccountRecovered();
+            setShowRecoverModal(false);
+          }}
+          onClose={() => setShowRecoverModal(false)}
+        />
+      )}
     </div>
   );
 };

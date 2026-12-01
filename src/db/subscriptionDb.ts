@@ -111,10 +111,14 @@ export interface UserSubscriptionRecord {
   adminNote: string;
 }
 
+export function isValidClientKeyFormat(key: string): boolean {
+  return /^[a-zA-Z0-9_-]{24,64}$/.test(key);
+}
+
 export function getOrCreateClientKey(): string {
   try {
     const existing = localStorage.getItem(CLIENT_KEY_STORAGE);
-    if (existing && /^[a-zA-Z0-9_-]{24,64}$/.test(existing)) {
+    if (existing && isValidClientKeyFormat(existing)) {
       return existing;
     }
     const bytes = new Uint8Array(20);
@@ -125,6 +129,18 @@ export function getOrCreateClientKey(): string {
     return key;
   } catch {
     return `ck_${Date.now()}_${Math.random().toString(36).slice(2, 16)}_${Math.random().toString(36).slice(2, 12)}`;
+  }
+}
+
+export function replaceClientKey(newClientKey: string): void {
+  if (!isValidClientKeyFormat(newClientKey)) {
+    throw new Error('معرّف الحساب غير صالح.');
+  }
+  try {
+    localStorage.setItem(CLIENT_KEY_STORAGE, newClientKey);
+    localStorage.removeItem(PENDING_REQ_STORAGE);
+  } catch {
+    // Ignore storage error
   }
 }
 

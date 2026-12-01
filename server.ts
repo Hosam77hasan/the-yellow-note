@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs';
+import http from 'http';
 import { createRequire } from 'module';
 import express from 'express';
 import path from 'path';
@@ -159,6 +160,7 @@ async function sendPushBatch(
 
 async function startServer() {
   const app = express();
+  const httpServer = http.createServer(app);
   app.set('trust proxy', true);
   const vapid = initVapid();
   app.use(express.json({ limit: '20mb' }));
@@ -459,8 +461,14 @@ async function startServer() {
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        ws: hmrDisabled ? false : { server: httpServer },
+        hmr: hmrDisabled ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
 
@@ -473,6 +481,25 @@ async function startServer() {
         next(err);
       }
     });
+
+    if (hmrDisabled) {
+      app.get('/@vite/client', async (_req, res, next) => {
+        try {
+          const result = await vite.transformRequest('/@vite/client');
+          if (!result) return next();
+          const patchedCode = result.code.replace(
+            /let wsTransport = createWebSocketModuleRunnerTransport\([\s\S]*?\}\);/,
+            'let wsTransport = { connect: async () => {}, disconnect: async () => {}, send: () => {} };'
+          );
+          res
+            .status(200)
+            .set({ 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' })
+            .end(patchedCode);
+        } catch (err) {
+          next(err);
+        }
+      });
+    }
 
     app.use(vite.middlewares);
   } else {
@@ -489,7 +516,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Cash Dash server running at http://0.0.0.0:${PORT}`);
   });
 }

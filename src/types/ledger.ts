@@ -100,6 +100,7 @@ export interface SalesRep {
   phone: string;
   notes: string;
   active: boolean;
+  commissionRate?: number;
   createdAt: string;
 }
 
