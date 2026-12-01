@@ -67,8 +67,6 @@ const PERIOD_LABELS: Record<RepPeriod, string> = {
   all: 'الكل',
 };
 
-const COMMISSION_PRESETS = [1, 2, 3, 5, 10];
-
 interface RepPeriodStats {
   invoices: Invoice[];
   count: number;
@@ -122,6 +120,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
   const [detailSubTab, setDetailSubTab] = useState<DetailSubTab>('invoices');
   const [commissionBasis, setCommissionBasis] = useState<CommissionBasis>('total');
   const [commissionDraft, setCommissionDraft] = useState<string>('0');
+  const [showCommissionEditor, setShowCommissionEditor] = useState(false);
   const [savingCommission, setSavingCommission] = useState(false);
   const [commissionSavedId, setCommissionSavedId] = useState<string | null>(null);
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
@@ -257,10 +256,12 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
   );
 
   const openRepDetails = (rep: SalesRep, period: RepPeriod, subTab: DetailSubTab = 'invoices') => {
+    const rate = rep.commissionRate ?? 0;
     setDetailRepId(rep.id);
     setDetailPeriod(period);
     setDetailSubTab(subTab);
-    setCommissionDraft(String(rep.commissionRate ?? 0));
+    setCommissionDraft(rate > 0 ? String(rate) : '');
+    setShowCommissionEditor(rate > 0);
     setCommissionSavedId(null);
   };
 
@@ -737,7 +738,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                     className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
                   >
                     <span className="block text-[10px] font-bold text-[#8EA698]">
-                      المبيعات ({PERIOD_LABELS[activePeriod]})
+                      إجمالي المبيعات
                     </span>
                     <strong className="font-num text-sm font-extrabold text-[#6CC497] tabular-nums mt-0.5 block truncate">
                       {formatMoney(st.totalSales)} ج.م
@@ -750,7 +751,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                     className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
                   >
                     <span className="block text-[10px] font-bold text-[#8EA698]">
-                      المحصّل (جابهم)
+                      تحصيل المندوب
                     </span>
                     <strong className="font-num text-sm font-extrabold text-white tabular-nums mt-0.5 block truncate">
                       {formatMoney(st.collectedAmount)} ج.م
@@ -763,7 +764,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                     className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
                   >
                     <span className="block text-[10px] font-bold text-[#8EA698]">
-                      المتبقي عند الناس
+                      المديونية
                     </span>
                     <strong
                       className={`font-num text-sm font-extrabold tabular-nums mt-0.5 block truncate ${
@@ -783,7 +784,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <Calculator className="h-4 w-4 text-[#A7F3D0]" />
-                    <span>عرض الفواتير والتفاصيل وحساب العمولة (%)</span>
+                    <span>تفاصيل المندوب والفواتير</span>
                   </span>
                   <ChevronLeft className="h-4 w-4 text-white shrink-0" />
                 </button>
@@ -849,10 +850,10 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
-                    تقرير شغل المندوب: {detailRep.name}
+                    تفاصيل المندوب
                   </h3>
-                  <p className="text-[11px] font-bold text-[#8EA698]">
-                    {detailRep.active ? 'نشط' : 'موقوف مؤقتاً'}
+                  <p className="text-[11px] font-bold text-[#8EA698] truncate">
+                    {detailRep.name} · {detailRep.active ? 'نشط' : 'موقوف مؤقتاً'}
                     {detailRep.phone ? ` · ${detailRep.phone}` : ''}
                   </p>
                 </div>
@@ -904,130 +905,126 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 </div>
 
                 <div className="rounded-xl border border-white/10 bg-black/30 p-3">
-                  <span className="block text-[10px] font-bold text-[#8EA698]">المحصّل (الكاش)</span>
+                  <span className="block text-[10px] font-bold text-[#8EA698]">تحصيل المندوب</span>
                   <strong className="font-num text-base sm:text-lg font-extrabold text-white tabular-nums mt-0.5 block">
                     {formatMoney(detailStats.collectedAmount)} ج.م
                   </strong>
                 </div>
 
                 <div className="rounded-xl border border-rose-400/25 bg-rose-950/20 p-3">
-                  <span className="block text-[10px] font-bold text-rose-200">المتبقي عند العملاء</span>
+                  <span className="block text-[10px] font-bold text-rose-200">المديونية</span>
                   <strong className="font-num text-base sm:text-lg font-extrabold text-rose-300 tabular-nums mt-0.5 block">
                     {formatMoney(detailStats.remainingAmount)} ج.م
                   </strong>
                 </div>
               </div>
 
-              {/* Interactive Commission Calculator */}
-              <div className="rounded-2xl border border-[#EAB308]/35 bg-[#121D16] p-3.5 sm:p-4 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h4 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
-                      <Calculator className="h-4 w-4 text-[#EAB308]" />
-                      <span>حاسبة عمولة المندوب ({PERIOD_LABELS[detailPeriod]})</span>
-                    </h4>
-                    <p className="text-[11px] text-[#9BB3A4] mt-0.5">
-                      احسب العمولة تلقائياً على إجمالي المبيعات أو على المبالغ المحصّلة فعلياً
-                    </p>
+              {/* Compact Commission Card */}
+              <div className="rounded-2xl border border-[#EAB308]/30 bg-[#121D16] p-3 sm:p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EAB308]/15 text-[#EAB308]">
+                      <Calculator className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xs sm:text-sm font-extrabold text-white truncate">
+                        احسب نسبة مندوبك بسهولة
+                      </h4>
+                      {parsedCommissionRate > 0 ? (
+                        <p className="text-[11px] font-bold text-[#EAB308] font-num tabular-nums truncate">
+                          العمولة المستحقة ({parsedCommissionRate}%): {formatMoney(calculatedCommission)} ج.م
+                        </p>
+                      ) : (
+                        <p className="text-[10.5px] text-[#9BB3A4] truncate">
+                          أضف نسبة العمولة على المبيعات أو التحصيل
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Basis Segmented Toggle */}
-                  <div className="flex items-center gap-1 rounded-xl bg-black/40 p-1 border border-white/10 self-start sm:self-auto">
-                    <button
-                      type="button"
-                      onClick={() => setCommissionBasis('total')}
-                      className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-extrabold whitespace-nowrap transition ${
-                        commissionBasis === 'total'
-                          ? 'bg-white text-[#0B1610]'
-                          : 'text-[#9BB3A4] hover:text-white'
-                      }`}
-                    >
-                      على إجمالي المبيعات
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCommissionBasis('collected')}
-                      className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-extrabold whitespace-nowrap transition ${
-                        commissionBasis === 'collected'
-                          ? 'bg-white text-[#0B1610]'
-                          : 'text-[#9BB3A4] hover:text-white'
-                      }`}
-                    >
-                      على المحصّل فقط
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCommissionEditor((v) => !v)}
+                    className={`min-h-[36px] rounded-xl px-3 text-xs font-extrabold whitespace-nowrap shrink-0 transition ${
+                      showCommissionEditor
+                        ? 'glass-key text-[#DCE9E1]'
+                        : 'white-key text-[#0B1610]'
+                    }`}
+                  >
+                    {showCommissionEditor
+                      ? 'إخفاء'
+                      : parsedCommissionRate > 0
+                        ? 'تعديل النسبة'
+                        : 'أضف نسبة'}
+                  </button>
                 </div>
 
-                {/* Percentage Input & Quick Presets */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {COMMISSION_PRESETS.map((pct) => (
+                {showCommissionEditor && (
+                  <div className="space-y-2.5 border-t border-white/10 pt-2.5">
+                    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-black/40 p-1 border border-white/10">
                       <button
-                        key={pct}
                         type="button"
-                        onClick={() => setCommissionDraft(String(pct))}
-                        className={`min-h-[34px] rounded-lg px-2.5 font-num text-xs font-extrabold border transition ${
-                          parsedCommissionRate === pct
-                            ? 'border-[#EAB308] bg-[#EAB308] text-[#0B1610]'
-                            : 'border-white/15 bg-black/30 text-[#DCE9E1] hover:border-white/30'
+                        onClick={() => setCommissionBasis('total')}
+                        className={`min-h-[34px] rounded-lg px-2 text-[11px] font-extrabold whitespace-nowrap transition ${
+                          commissionBasis === 'total'
+                            ? 'bg-white text-[#0B1610]'
+                            : 'text-[#9BB3A4] hover:text-white'
                         }`}
                       >
-                        {pct}%
+                        من إجمالي المبيعات
                       </button>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-1">
-                    <div className="relative flex-1 min-w-[100px]">
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        value={commissionDraft}
-                        onChange={(e) => setCommissionDraft(e.target.value)}
-                        placeholder="النسبة %"
-                        className="w-full min-h-[38px] rounded-xl border border-white/20 bg-black/45 px-3 font-num text-xs sm:text-sm font-extrabold text-white outline-none focus:border-[#EAB308]"
-                      />
-                      <span className="absolute left-3 top-2.5 font-num text-xs font-bold text-[#8EA698]">
-                        %
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCommissionBasis('collected')}
+                        className={`min-h-[34px] rounded-lg px-2 text-[11px] font-extrabold whitespace-nowrap transition ${
+                          commissionBasis === 'collected'
+                            ? 'bg-white text-[#0B1610]'
+                            : 'text-[#9BB3A4] hover:text-white'
+                        }`}
+                      >
+                        من التحصيل
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={savingCommission}
-                      onClick={handleSaveCommissionRate}
-                      className="white-key min-h-[38px] rounded-xl px-3.5 text-xs font-extrabold whitespace-nowrap disabled:opacity-50"
-                    >
-                      {commissionSavedId === detailRep.id
-                        ? 'تم الحفظ ✓'
-                        : savingCommission
-                          ? 'جاري الحفظ...'
-                          : 'حفظ النسبة'}
-                    </button>
-                  </div>
-                </div>
+                    <div className="flex items-center gap-2">
+                      <div className="relative flex-1">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={commissionDraft}
+                          onChange={(e) => setCommissionDraft(e.target.value)}
+                          placeholder="أدخل النسبة % مثلاً 5"
+                          className="w-full min-h-[40px] rounded-xl border border-white/20 bg-black/45 px-3 font-num text-xs sm:text-sm font-extrabold text-white outline-none focus:border-[#EAB308]"
+                        />
+                        <span className="absolute left-3 top-3 font-num text-xs font-bold text-[#8EA698]">
+                          %
+                        </span>
+                      </div>
 
-                {/* Commission Output Readout */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5">
-                  <div className="text-[11px] text-[#B6C9BD]">
-                    <span>المبلغ المحتسب: </span>
-                    <strong className="font-num text-white tabular-nums">
-                      {formatMoney(commissionBaseAmount)} ج.م
-                    </strong>
-                    <span className="mx-1.5 text-[#6F887A]" aria-hidden="true">×</span>
-                    <strong className="font-num text-[#EAB308] tabular-nums">
-                      {parsedCommissionRate}%
-                    </strong>
+                      <button
+                        type="button"
+                        disabled={savingCommission}
+                        onClick={handleSaveCommissionRate}
+                        className="white-key min-h-[40px] rounded-xl px-4 text-xs font-extrabold whitespace-nowrap disabled:opacity-50"
+                      >
+                        {commissionSavedId === detailRep.id
+                          ? 'تم الحفظ ✓'
+                          : savingCommission
+                            ? 'جاري الحفظ...'
+                            : 'حفظ النسبة'}
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-[11px]">
+                      <span className="text-[#B6C9BD] font-num tabular-nums">
+                        {formatMoney(commissionBaseAmount)} ج.م × {parsedCommissionRate}%
+                      </span>
+                      <span className="font-num font-extrabold text-[#EAB308] tabular-nums">
+                        العمولة: {formatMoney(calculatedCommission)} ج.م
+                      </span>
+                    </div>
                   </div>
-                  <div className="text-left">
-                    <span className="text-[10px] font-bold text-[#9BB3A4] ml-1.5">
-                      العمولة المستحقة:
-                    </span>
-                    <strong className="font-num text-base sm:text-lg font-extrabold text-[#EAB308] tabular-nums">
-                      {formatMoney(calculatedCommission)} ج.م
-                    </strong>
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* Sub-tabs: Invoices vs Customers Breakdown */}
@@ -1054,7 +1051,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   }`}
                 >
                   <Users className="h-3.5 w-3.5" />
-                  <span>العملاء والمتبقي ({detailCustomerBreakdown.length})</span>
+                  <span>العملاء والمديونية ({detailCustomerBreakdown.length})</span>
                 </button>
               </div>
 
@@ -1136,11 +1133,11 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                         </p>
                         <p className="font-num text-[10px] font-bold tabular-nums">
                           <span className="text-[#B6C9BD]">
-                            محصّل {formatMoney(cust.paidAtSale)}
+                            تحصيل {formatMoney(cust.paidAtSale)}
                           </span>
                           {cust.remainingOnInvoices > 0 && (
                             <span className="text-rose-300 mr-1.5">
-                              · متبقي {formatMoney(cust.remainingOnInvoices)}
+                              · مديونية {formatMoney(cust.remainingOnInvoices)}
                             </span>
                           )}
                         </p>

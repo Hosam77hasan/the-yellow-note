@@ -207,11 +207,11 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
 
       <OfflineIndicator />
 
-      {/* Restricted Rep Top Bar (White Emblem + Rep Name + Trade Name — NO Settings / HomeHub) */}
+      {/* Restricted Rep Top Bar (White Emblem + Rep Name + Today Sales + Install Now) */}
       <header className="shrink-0 z-30 border-b border-white/10 bg-[#0A110D]/95 backdrop-blur-xl pt-safe">
-        <div className="mx-auto max-w-4xl px-3.5 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white p-1 shadow-sm shrink-0 flex items-center justify-center">
+        <div className="mx-auto max-w-4xl px-2.5 sm:px-6 min-h-14 py-1.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-white p-1 shadow-sm shrink-0 flex items-center justify-center">
               <img
                 src="./rep-emblem-192.png"
                 alt="Cash Dash"
@@ -219,23 +219,49 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
               />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs sm:text-sm font-extrabold text-white truncate">
-                  مندوب: {repDisplayName}
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] sm:text-sm font-extrabold text-white truncate">
+                  {repDisplayName}
                 </span>
                 <BadgeCheck className="h-3.5 w-3.5 text-[#6CC497] shrink-0" />
               </div>
-              <p className="text-[10px] sm:text-[11px] font-bold text-[#8AB89E] truncate">
+              <p className="text-[9.5px] sm:text-[11px] font-bold text-[#8AB89E] truncate">
                 {tradeDisplayName} · Cash Dash
               </p>
             </div>
           </div>
 
-          <div className="text-left shrink-0 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1">
-            <span className="block text-[9px] text-[#8EA698]">مبيعاتي اليوم</span>
-            <span className="font-num text-xs font-extrabold text-[#6CC497]">
-              {formatMoney(myTodayStats.total)} ج.م
-            </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="text-left rounded-xl border border-white/10 bg-white/5 px-2 sm:px-2.5 py-1">
+              <span className="block text-[8.5px] sm:text-[9.5px] text-[#8EA698] whitespace-nowrap">
+                مبيعاتي اليوم
+              </span>
+              <span className="font-num text-[11px] sm:text-xs font-extrabold text-[#6CC497] whitespace-nowrap">
+                {formatMoney(myTodayStats.total)} ج.م
+              </span>
+            </div>
+
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isInstallable) {
+                    install();
+                  } else {
+                    setShowIOSGuide(true);
+                  }
+                }}
+                className="white-key rounded-xl px-2 sm:px-3 py-1 min-h-[38px] text-right flex flex-col justify-center shrink-0"
+              >
+                <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-extrabold text-[#0B1610] whitespace-nowrap leading-tight">
+                  <Download className="h-3 w-3 text-[#1E4D36] shrink-0" />
+                  <span>تثبيت الآن</span>
+                </span>
+                <span className="block text-[8px] sm:text-[9.5px] font-bold text-neutral-700 whitespace-nowrap leading-tight mt-0.5">
+                  أضف التطبيق إلى الشاشة الرئيسية
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -243,45 +269,7 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-4xl px-3 sm:px-6 py-3 sm:py-4 pb-10 space-y-4">
-          {/* Custom Rep PWA Install Banner */}
-          {!isInstalled && (isInstallable || isIOS) && (
-            <div className="white-key rounded-2xl p-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <img
-                  src="./rep-emblem-192.png"
-                  alt="تثبيت التطبيق"
-                  className="h-10 w-10 rounded-xl border border-black/10 object-contain shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-extrabold text-[#0B1610] truncate">
-                    ثبّت تطبيق «Cash Dash · {repDisplayName}»
-                  </p>
-                  <p className="text-[10px] sm:text-[11px] font-bold text-neutral-600 truncate">
-                    يظهر على شاشتك الرئيسية بالأيقونة البيضاء وباسم Cash Dash واسمك
-                  </p>
-                </div>
-              </div>
-              {isInstallable ? (
-                <button
-                  type="button"
-                  onClick={install}
-                  className="emerald-key min-h-[36px] inline-flex items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-white shrink-0"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>تثبيت</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowIOSGuide(true)}
-                  className="emerald-key min-h-[36px] inline-flex items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-white shrink-0"
-                >
-                  <Smartphone className="h-3.5 w-3.5" />
-                  <span>إضافة للشاشة</span>
-                </button>
-              )}
-            </div>
-          )}
+          {/* Custom Rep PWA Install Banner removed in favor of compact header Install Now card */}
 
           {/* Invoice Creation Paper Sheet */}
           <NewSaleTab
@@ -380,7 +368,7 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
               <h3 className="text-base font-extrabold text-white">
-                تثبيت تطبيق المندوب على آيفون
+                تثبيت تطبيق المندوب على الشاشة الرئيسية
               </h3>
               <button
                 type="button"
@@ -391,17 +379,35 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
               </button>
             </div>
             <div className="space-y-2.5 rounded-2xl border border-white/10 bg-black/35 p-3.5 text-xs leading-relaxed text-[#B6C9BD]">
-              <p className="font-bold text-[#6CC497]">خطوات التثبيت على Safari:</p>
-              <div className="flex items-start gap-2">
-                <Share className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
-                <span>١. اضغط على زر <strong>المشاركة</strong> أسفل المتصفح.</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <PlusSquare className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
-                <span>
-                  ٢. اختر <strong>إضافة إلى الشاشة الرئيسية</strong> ليظهر بالأيقونة البيضاء وباسم «Cash Dash · {repDisplayName}».
-                </span>
-              </div>
+              {isIOS ? (
+                <>
+                  <p className="font-bold text-[#6CC497]">خطوات التثبيت على آيفون (Safari):</p>
+                  <div className="flex items-start gap-2">
+                    <Share className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
+                    <span>١. اضغط على زر <strong>المشاركة</strong> أسفل المتصفح.</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <PlusSquare className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
+                    <span>
+                      ٢. اختر <strong>إضافة إلى الشاشة الرئيسية</strong> ليظهر بالأيقونة البيضاء وباسم «Cash Dash · {repDisplayName}».
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="font-bold text-[#6CC497]">خطوات التثبيت على أندرويد (Chrome):</p>
+                  <div className="flex items-start gap-2">
+                    <Smartphone className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
+                    <span>١. افتح قائمة المتصفح (⋮) بالأعلى.</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <PlusSquare className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
+                    <span>
+                      ٢. اختر <strong>تثبيت التطبيق</strong> أو <strong>الإضافة إلى الشاشة الرئيسية</strong> ليظهر بالأيقونة البيضاء وباسم «Cash Dash · {repDisplayName}».
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
             <button
               type="button"

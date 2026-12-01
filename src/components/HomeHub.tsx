@@ -515,7 +515,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         {/* Top Row: White Analytics Header Shoulder (Right in RTL) + Cutout Quarter Sales Reps Card (Left in RTL) */}
         <div className="flex items-stretch">
           {/* Top-Right Shoulder of the White Analytics Card */}
-          <div className="relative flex-1 min-w-0 bg-[#F4F6F5] text-[#0B1610] rounded-tr-[26px] sm:rounded-tr-[28px] rounded-tl-[22px] p-3.5 sm:p-5 pb-3 sm:pb-4 flex flex-col justify-between gap-2.5">
+          <div className="relative flex-1 min-w-0 bg-[#F4F6F5] text-[#0B1610] rounded-tr-[24px] sm:rounded-tr-[28px] rounded-tl-[20px] p-3 sm:p-5 pb-3 sm:pb-4 flex flex-col justify-between gap-2.5">
             <div className="min-w-0">
               <h2 className="text-[13px] sm:text-base font-extrabold text-[#0B1610] leading-snug">
                 مؤشرات النشاط والنسب
@@ -555,29 +555,33 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               ))}
             </div>
 
-            {/* Smooth Concave Inner Corner Fillet joining the White Top Shoulder to the Full-Width White Body */}
+            {/* Seamless Concave Corner Fillet (2px overlap into both white surfaces prevents any hairline seam) */}
             <svg
               aria-hidden="true"
-              viewBox="0 0 20 20"
-              className="pointer-events-none absolute bottom-0 -left-2.5 sm:-left-3.5 h-2.5 w-2.5 sm:h-3.5 sm:w-3.5"
+              viewBox="0 0 24 24"
+              shapeRendering="geometricPrecision"
+              className="pointer-events-none absolute bottom-[-1px] left-[-22px] z-10 h-6 w-6 text-[#F4F6F5]"
             >
-              <path d="M 20 0 A 20 20 0 0 1 0 20 L 20 20 Z" fill="#F4F6F5" />
+              <path
+                fill="currentColor"
+                d="M 22 0 L 24 0 L 24 24 L 0 24 L 0 22 A 22 22 0 0 0 22 0 Z"
+              />
             </svg>
           </div>
 
-          {/* Transparent Horizontal Cutout Gap */}
+          {/* Transparent Horizontal Cutout Gap (exact match to grid gap-2.5 / sm:gap-3.5) */}
           <div className="w-2.5 sm:w-3.5 shrink-0" aria-hidden="true" />
 
-          {/* Top-Left Quarter Card: Sales Reps (مناديب البيع) — Compact Quarter Corner Only */}
-          <div className="w-[41%] sm:w-[32%] lg:w-[27%] shrink-0 pb-2.5 sm:pb-3.5">
+          {/* Top-Left Quarter Card: Sales Reps (مناديب البيع) — Exact same width & height as الاشتراكات card above */}
+          <div className="w-[calc((100%-0.625rem)/2)] sm:w-[calc((100%-0.875rem)/2)] lg:w-[calc((100%-1.75rem)/3)] shrink-0 pb-2.5 sm:pb-3.5">
             <motion.button
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={onOpenReps}
-              className="glass-key h-full w-full rounded-[22px] sm:rounded-[26px] p-2.5 sm:p-3.5 text-right flex flex-col justify-between gap-1.5 hover:border-white/30"
+              className="glass-key h-full w-full min-h-[104px] sm:min-h-[140px] rounded-2xl p-3 sm:p-4 text-right flex flex-col justify-between gap-2 sm:gap-3 hover:border-white/30"
             >
-              <div className="flex items-start justify-between gap-1">
-                <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl bg-white p-1 shadow-sm shrink-0 flex items-center justify-center">
+              <div className="flex items-start justify-between gap-2">
+                <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl bg-white p-1 shadow-sm shrink-0 flex items-center justify-center">
                   <img
                     src="./rep-emblem-192.png"
                     alt="مناديب البيع"
@@ -585,19 +589,19 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                     className="h-full w-full object-contain rounded-lg"
                   />
                 </div>
-                <ChevronLeft className="h-4 w-4 text-[#8CA697] shrink-0" />
+                <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 text-[#8CA697] shrink-0" />
               </div>
 
               <div className="min-w-0">
-                <h2 className="text-[12px] sm:text-sm font-extrabold text-white leading-tight truncate">
+                <h2 className="text-[13px] sm:text-base font-extrabold text-white leading-snug truncate">
                   مناديب البيع
                 </h2>
-                <p className="text-[9.5px] sm:text-[10.5px] text-[#9BB3A4] leading-snug mt-0.5 truncate">
+                <p className="hidden sm:block text-[11px] text-[#9BB3A4] mt-0.5 truncate">
                   فواتير وعمولات المناديب
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-1.5 text-[10px] sm:text-[11px] font-bold">
+              <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-1.5 text-[10px] sm:text-xs font-bold">
                 <span className="text-[#B6C9BD] whitespace-nowrap">
                   <span className="font-num text-white">{salesReps.length}</span> مندوب
                 </span>
@@ -609,8 +613,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           </div>
         </div>
 
-        {/* Full-Width Bottom Body of the White Analytics Card */}
-        <div className="bg-[#F4F6F5] text-[#0B1610] rounded-b-[26px] sm:rounded-b-[28px] rounded-tl-[22px] p-3.5 sm:p-5 pt-2 sm:pt-3 space-y-3 sm:space-y-4">
+        {/* Full-Width Bottom Body of the White Analytics Card (-mt-px prevents any horizontal subpixel hairline) */}
+        <div className="-mt-px bg-[#F4F6F5] text-[#0B1610] rounded-b-[24px] sm:rounded-b-[28px] rounded-tl-[20px] p-3.5 sm:p-5 pt-2.5 sm:pt-3.5 space-y-3 sm:space-y-4">
           {/* Circular Donut Chart + Breakdown Legend (Full Width!) */}
           <div className="grid grid-cols-12 gap-3 sm:gap-5 items-center">
             {/* SVG Donut Chart */}
