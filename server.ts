@@ -318,7 +318,7 @@ async function startServer() {
     const tn = safeQueryStr(req.query.tn, 80);
 
     const repTitle = rn ? `Cash Dash · ${rn}` : 'Cash Dash · مندوب مبيعات';
-    const shortName = rn ? `Cash Dash · ${rn}`.slice(0, 26) : 'Cash Dash · مندوب';
+    const shortName = rn ? rn.slice(0, 12) : 'Cash Dash';
     const qs = new URLSearchParams({ rep: '1' });
     if (mk) qs.set('mk', mk);
     if (rid) qs.set('rid', rid);
@@ -343,8 +343,8 @@ async function startServer() {
           : 'تطبيق مناديب المبيعات لإصدار الفواتير — Cash Dash',
         theme_color: '#FFFFFF',
         background_color: '#FFFFFF',
-        display: 'fullscreen',
-        display_override: ['fullscreen', 'standalone'],
+        display: 'standalone',
+        display_override: ['standalone', 'fullscreen'],
         orientation: 'portrait',
         start_url: startUrl,
         scope: '/',

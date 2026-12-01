@@ -85,14 +85,14 @@
               var repManifestObj = {
                 id: baseHref + '?rep=1&rid=' + encodeURIComponent(params.get('rid') || 'rep'),
                 name: repTitle,
-                short_name: repTitle.slice(0, 26),
+                short_name: rn ? rn.slice(0, 12) : 'Cash Dash',
                 description: tn
                   ? 'تطبيق مناديب مبيعات ' + tn + ' — إصدار الفواتير عبر Cash Dash'
                   : 'تطبيق مناديب المبيعات لإصدار الفواتير — Cash Dash',
                 theme_color: '#FFFFFF',
                 background_color: '#FFFFFF',
-                display: 'fullscreen',
-                display_override: ['fullscreen', 'standalone'],
+                display: 'standalone',
+                display_override: ['standalone', 'fullscreen'],
                 orientation: 'portrait',
                 start_url: window.location.href,
                 scope: baseHref,

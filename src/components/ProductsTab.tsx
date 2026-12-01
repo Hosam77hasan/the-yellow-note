@@ -3,8 +3,10 @@ import { motion } from 'motion/react';
 import {
   Edit3,
   FolderPlus,
+  Minus,
   Package,
   PackagePlus,
+  Plus,
   RotateCcw,
   Search,
   Trash2,
@@ -73,6 +75,12 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   const [retQty, setRetQty] = useState('1');
   const [retPrice, setRetPrice] = useState('');
   const [retReason, setRetReason] = useState('');
+
+  // Flexible warehouse stock adjustment modal (replaces rigid +5 / +10 buttons)
+  const [stockAdjustProd, setStockAdjustProd] = useState<Product | null>(null);
+  const [stockAdjustOp, setStockAdjustOp] = useState<'add' | 'sub'>('add');
+  const [stockAdjustInput, setStockAdjustInput] = useState('');
+  const [savingStockAdjust, setSavingStockAdjust] = useState(false);
 
   const openNewProductModal = () => {
     if (isPreviewMode) {
@@ -178,18 +186,49 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
     setShowCatModal(false);
   };
 
-  const handleQuickRestock = async (prod: Product, delta: number) => {
+  const openStockAdjustModal = (prod: Product, op: 'add' | 'sub' = 'add') => {
     if (isPreviewMode) {
       onPromptRealSetup?.('تعديل كمية المخزن');
       return;
     }
-    const updated: Product = {
-      ...prod,
-      stockQty: Math.max(0, Math.round((prod.stockQty + delta) * 1000) / 1000),
-      updatedAt: new Date().toISOString(),
-    };
-    await saveProduct(updated);
-    await onDataChanged();
+    setStockAdjustProd(prod);
+    setStockAdjustOp(op);
+    setStockAdjustInput('');
+  };
+
+  const parsedStockAdjustDelta = useMemo(() => {
+    const clean = normalizeNumericInput(stockAdjustInput).replace(/[^0-9.]/g, '');
+    const num = parseFloat(clean);
+    if (Number.isNaN(num) || num <= 0) return 0;
+    return Math.round(num * 1000) / 1000;
+  }, [stockAdjustInput]);
+
+  const previewAdjustedStock = useMemo(() => {
+    if (!stockAdjustProd) return 0;
+    const raw =
+      stockAdjustOp === 'add'
+        ? stockAdjustProd.stockQty + parsedStockAdjustDelta
+        : stockAdjustProd.stockQty - parsedStockAdjustDelta;
+    return Math.max(0, Math.round(raw * 1000) / 1000);
+  }, [stockAdjustProd, stockAdjustOp, parsedStockAdjustDelta]);
+
+  const handleConfirmStockAdjust = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!stockAdjustProd || parsedStockAdjustDelta <= 0 || savingStockAdjust) return;
+    setSavingStockAdjust(true);
+    try {
+      const updated: Product = {
+        ...stockAdjustProd,
+        stockQty: previewAdjustedStock,
+        updatedAt: new Date().toISOString(),
+      };
+      await saveProduct(updated);
+      await onDataChanged();
+      setStockAdjustProd(null);
+      setStockAdjustInput('');
+    } finally {
+      setSavingStockAdjust(false);
+    }
   };
 
   const openNewReturnModal = () => {
@@ -430,57 +469,67 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
       {/* Warehouse View */}
       {subView === 'warehouse' && (
         <div className="glass-panel rounded-2xl overflow-hidden">
-          <div className="bg-[#1B3728] border-b border-white/10 text-[#E8F0EC] px-3.5 py-2.5 flex items-center justify-between">
+          <div className="bg-[#1B3728] border-b border-white/10 text-[#E8F0EC] px-3.5 py-2.5 flex items-center justify-between gap-2">
             <h3 className="text-xs sm:text-sm font-extrabold">المخزن والكميات المتبقية</h3>
             <span className="text-[11px] font-bold text-[#9BB3A4]">يتحدث تلقائياً مع كل بيع أو مرتجع</span>
           </div>
-          <div className="divide-y divide-white/10">
-            {filteredProducts.map((prod) => (
-              <div
-                key={prod.id}
-                className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-              >
-                <div>
-                  <p className="font-extrabold text-xs sm:text-sm text-[#E8F0EC]">{prod.name}</p>
-                  <p className="text-[11px] text-[#8CA697]">
-                    {categoryMap.get(prod.categoryId) || 'عام'} · السعر:{' '}
-                    <span className="font-num font-bold text-[#6CC497]">
-                      {formatMoney(prod.defaultPrice)}
-                    </span>{' '}
-                    ج.م
-                  </p>
-                </div>
-                <div className="flex items-center justify-between sm:justify-end gap-2.5">
-                  <div className="text-right">
-                    <span className="block text-[10px] text-[#8CA697]">المتبقي بالمخزن</span>
-                    <span
-                      className={`font-num text-sm font-extrabold ${
-                        prod.stockQty <= 5 ? 'text-rose-300' : 'text-[#6CC497]'
-                      }`}
-                    >
-                      {prod.stockQty} {UNIT_SHORT_LABELS[prod.unit]}
-                    </span>
+          {filteredProducts.length === 0 ? (
+            <div className="p-6 text-center text-xs text-[#8CA697]">
+              لا توجد منتجات مطابقة للعرض في المخزن حالياً.
+            </div>
+          ) : (
+            <div className="divide-y divide-white/10">
+              {filteredProducts.map((prod) => (
+                <div
+                  key={prod.id}
+                  className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="font-extrabold text-xs sm:text-sm text-[#E8F0EC] truncate">
+                      {prod.name}
+                    </p>
+                    <p className="text-[11px] text-[#8CA697]">
+                      {categoryMap.get(prod.categoryId) || 'عام'} · {UNIT_LABELS[prod.unit]} · السعر:{' '}
+                      <span className="font-num font-bold text-[#6CC497]">
+                        {formatMoney(prod.defaultPrice)}
+                      </span>{' '}
+                      ج.م
+                    </p>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleQuickRestock(prod, 5)}
-                      className="glass-key min-h-[34px] rounded-lg px-2.5 text-xs font-num font-extrabold text-[#6CC497]"
-                    >
-                      +5
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickRestock(prod, 10)}
-                      className="glass-key min-h-[34px] rounded-lg px-2.5 text-xs font-num font-extrabold text-[#6CC497]"
-                    >
-                      +10
-                    </button>
+                  <div className="flex items-center justify-between sm:justify-end gap-2.5">
+                    <div className="text-right">
+                      <span className="block text-[10px] text-[#8CA697]">المتبقي بالمخزن</span>
+                      <span
+                        className={`font-num text-sm font-extrabold tabular-nums ${
+                          prod.stockQty <= 5 ? 'text-rose-300' : 'text-[#6CC497]'
+                        }`}
+                      >
+                        {prod.stockQty} {UNIT_SHORT_LABELS[prod.unit]}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openStockAdjustModal(prod, 'add')}
+                        className="glass-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold text-[#6CC497] whitespace-nowrap"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>إضافة / خصم</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditProductModal(prod)}
+                        className="emerald-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold whitespace-nowrap"
+                      >
+                        <Edit3 className="h-3 w-3" />
+                        <span>تعديل</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -809,6 +858,107 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
               className="white-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold"
             >
               تأكيد المرتجع وإرجاعه للمخزن
+            </button>
+          </form>
+        </div>
+      )}
+      {/* Flexible Warehouse Stock Adjustment Modal */}
+      {stockAdjustProd && (
+        <div
+          className="fixed inset-0 z-[65] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+          onClick={() => !savingStockAdjust && setStockAdjustProd(null)}
+        >
+          <form
+            onSubmit={handleConfirmStockAdjust}
+            onClick={(e) => e.stopPropagation()}
+            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3.5 text-[#E8F0EC]"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
+                  تعديل رصيد المخزن
+                </h3>
+                <p className="text-[11px] font-bold text-[#8CA697] truncate">
+                  {stockAdjustProd.name} · الحالي:{' '}
+                  <span className="font-num text-[#6CC497]">
+                    {stockAdjustProd.stockQty} {UNIT_SHORT_LABELS[stockAdjustProd.unit]}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingStockAdjust}
+                onClick={() => setStockAdjustProd(null)}
+                className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-black/40 p-1 border border-white/10">
+              <button
+                type="button"
+                onClick={() => setStockAdjustOp('add')}
+                className={`min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
+                  stockAdjustOp === 'add'
+                    ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
+                    : 'text-[#9BB3A4] hover:text-white'
+                }`}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>إضافة للمخزن (+)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStockAdjustOp('sub')}
+                className={`min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
+                  stockAdjustOp === 'sub'
+                    ? 'bg-rose-900/70 text-rose-100 border border-rose-400/35'
+                    : 'text-[#9BB3A4] hover:text-white'
+                }`}
+              >
+                <Minus className="h-3.5 w-3.5" />
+                <span>خصم من المخزن (-)</span>
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                الكمية المطلوب {stockAdjustOp === 'add' ? 'إضافتها' : 'خصمها'} ({UNIT_LABELS[stockAdjustProd.unit]})
+              </label>
+              <input
+                required
+                autoFocus
+                type="text"
+                inputMode="decimal"
+                value={stockAdjustInput}
+                onChange={(e) =>
+                  setStockAdjustInput(normalizeNumericInput(e.target.value).replace(/[^0-9.]/g, ''))
+                }
+                placeholder={
+                  stockAdjustProd.unit === 'weight' ? 'مثال: 23 أو 12.5' : 'مثال: 20'
+                }
+                className="w-full min-h-[44px] rounded-xl border border-white/20 bg-[#0C1510] px-3 font-num text-base font-extrabold text-white outline-none focus:border-[#6CC497]"
+              />
+            </div>
+
+            <div className="flex items-center justify-between rounded-xl bg-black/35 border border-white/10 px-3 py-2.5 text-xs">
+              <span className="text-[#9BB3A4] font-bold">الرصيد الجديد بالمخزن:</span>
+              <strong
+                className={`font-num text-sm font-extrabold tabular-nums ${
+                  previewAdjustedStock <= 5 ? 'text-rose-300' : 'text-[#6CC497]'
+                }`}
+              >
+                {previewAdjustedStock} {UNIT_SHORT_LABELS[stockAdjustProd.unit]}
+              </strong>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingStockAdjust || parsedStockAdjustDelta <= 0}
+              className="white-key w-full min-h-[44px] rounded-2xl text-xs sm:text-sm font-extrabold disabled:opacity-45"
+            >
+              {savingStockAdjust ? 'جاري التحديث...' : 'حفظ الكمية الجديدة'}
             </button>
           </form>
         </div>

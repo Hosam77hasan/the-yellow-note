@@ -94,21 +94,23 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
     return init;
   });
 
+  const maxKnownInvoiceNum = useMemo(
+    () => invoices.reduce((m, i) => Math.max(m, i.invoiceNumber || 0), 1000),
+    [invoices]
+  );
+
   // Preview of next invoice number for the paper header
-  const [previewInvNum, setPreviewInvNum] = useState<number>(() => {
-    const maxNum = invoices.reduce((m, i) => Math.max(m, i.invoiceNumber || 0), 1000);
-    return maxNum + 1;
-  });
+  const [previewInvNum, setPreviewInvNum] = useState<number>(() => maxKnownInvoiceNum + 1);
 
   useEffect(() => {
     if (isPreviewMode) {
       setPreviewInvNum(1003);
     } else {
-      peekNextInvoiceNumber()
+      peekNextInvoiceNumber(maxKnownInvoiceNum)
         .then(setPreviewInvNum)
-        .catch(() => {});
+        .catch(() => setPreviewInvNum((prev) => Math.max(prev, maxKnownInvoiceNum + 1)));
     }
-  }, [isPreviewMode, invoices.length]);
+  }, [isPreviewMode, maxKnownInvoiceNum]);
 
   // Selected items on the paper invoice keyed by product.id
   const [selectedMap, setSelectedMap] = useState<Record<string, SelectedSaleEntry>>({});
@@ -283,7 +285,12 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
     const validEntries = selectedList.filter((e) => e.qty > 0);
     if (validEntries.length === 0) return;
 
-    const invoiceNumber = isPreviewMode ? 1003 : previewInvNum;
+    const invoiceNumber = isPreviewMode
+      ? 1003
+      : await peekNextInvoiceNumber(maxKnownInvoiceNum).catch(() =>
+          Math.max(previewInvNum, maxKnownInvoiceNum + 1)
+        );
+    setPreviewInvNum(invoiceNumber);
     const nowIso = new Date().toISOString();
 
     const items: InvoiceItem[] = validEntries.map((entry, idx) => {
@@ -1077,9 +1084,10 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
               onPromptRealSetup?.('حفظ وإصدار الفاتورة');
               return;
             }
-            const realInvNumber = await getNextInvoiceNumber();
+            const realInvNumber = await getNextInvoiceNumber(maxKnownInvoiceNum);
             const invToSave: Invoice = { ...finalInv, invoiceNumber: realInvNumber };
             await saveInvoiceWithStock(invToSave, null);
+            setPreviewInvNum(realInvNumber + 1);
             await onDataChanged();
             setSelectedMap({});
             onSelectCustomerId(null);

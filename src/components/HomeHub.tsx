@@ -515,7 +515,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         {/* Top Row: White Analytics Header Shoulder (Right in RTL) + Cutout Quarter Sales Reps Card (Left in RTL) */}
         <div className="flex items-stretch">
           {/* Top-Right Shoulder of the White Analytics Card */}
-          <div className="relative flex-1 min-w-0 bg-[#F4F6F5] text-[#0B1610] rounded-tr-[24px] sm:rounded-tr-[28px] rounded-tl-[20px] p-3 sm:p-5 pb-3 sm:pb-4 flex flex-col justify-between gap-2.5">
+          <div className="relative flex-1 min-w-0 bg-[#F4F6F5] text-[#0B1610] rounded-tr-[24px] sm:rounded-tr-[28px] rounded-tl-[20px] p-2.5 sm:p-5 pb-3 sm:pb-4 flex flex-col justify-between gap-2.5">
             <div className="min-w-0">
               <h2 className="text-[13px] sm:text-base font-extrabold text-[#0B1610] leading-snug">
                 مؤشرات النشاط والنسب
@@ -532,7 +532,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             </div>
 
             {/* Interactive Segmented Switch */}
-            <div className="flex items-center gap-0.5 sm:gap-1 rounded-xl bg-neutral-200/85 p-0.5 sm:p-1 self-start max-w-full">
+            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-grid items-center gap-0.5 sm:gap-1 rounded-xl bg-neutral-200/85 p-0.5 sm:p-1 self-start">
               {(
                 [
                   ['products', 'المنتجات'],
@@ -544,7 +544,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   key={key}
                   type="button"
                   onClick={() => setChartMode(key)}
-                  className={`min-h-[30px] sm:min-h-[34px] rounded-lg px-2 sm:px-3 text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap transition ${
+                  className={`min-h-[32px] sm:min-h-[34px] w-full rounded-lg px-1 sm:px-3 text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap flex items-center justify-center transition ${
                     chartMode === key
                       ? 'bg-[#0B1610] text-white shadow-sm'
                       : 'text-neutral-700 hover:text-[#0B1610]'

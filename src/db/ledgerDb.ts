@@ -3,7 +3,9 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
+  getDocsFromServer,
   onSnapshot,
   runTransaction,
   setDoc,
@@ -752,35 +754,110 @@ export async function deleteInvoiceWithStock(invoice: Invoice): Promise<void> {
   }
 }
 
-export async function peekNextInvoiceNumber(): Promise<number> {
+function readLocalInvoiceFloor(clientKey: string): number {
+  try {
+    const raw = localStorage.getItem(`cd_inv_floor_${clientKey}`);
+    const parsed = raw ? parseInt(raw, 10) : 0;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeLocalInvoiceFloor(clientKey: string, nextNumber: number): void {
+  try {
+    const current = readLocalInvoiceFloor(clientKey);
+    if (nextNumber > current) {
+      localStorage.setItem(`cd_inv_floor_${clientKey}`, String(nextNumber));
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+async function getServerMaxInvoiceNumber(
+  clientKey: string,
+  knownMaxFromMemory = 1000
+): Promise<number> {
+  let maxInv = Math.max(knownMaxFromMemory, 1000);
+  try {
+    const invCol = merchantSubCollection(clientKey, 'invoices');
+    let snap;
+    try {
+      snap = await getDocsFromServer(invCol);
+    } catch {
+      snap = await getDocs(invCol);
+    }
+    for (const d of snap.docs) {
+      const inv = d.data() as { invoiceNumber?: number };
+      if (typeof inv.invoiceNumber === 'number' && Number.isFinite(inv.invoiceNumber)) {
+        if (inv.invoiceNumber > maxInv) {
+          maxInv = inv.invoiceNumber;
+        }
+      }
+    }
+  } catch {
+    // Fallback to memory max
+  }
+  return maxInv;
+}
+
+export async function peekNextInvoiceNumber(knownMaxFromMemory = 1000): Promise<number> {
   const clientKey = await ensureMerchantInitialized();
   const path = `merchants/${clientKey}`;
+  const ref = merchantRef(clientKey);
+  const localFloor = readLocalInvoiceFloor(clientKey);
   try {
-    const snap = await getDoc(merchantRef(clientKey));
+    let snap;
+    try {
+      snap = await getDocFromServer(ref);
+    } catch {
+      snap = await getDoc(ref);
+    }
     const data = snap.exists() ? (snap.data() as MerchantAccountDoc) : null;
-    return data && typeof data.nextInvoiceNumber === 'number' ? data.nextInvoiceNumber : 1001;
+    const docNext = data && typeof data.nextInvoiceNumber === 'number' ? data.nextInvoiceNumber : 1001;
+    return Math.max(docNext, knownMaxFromMemory + 1, localFloor, 1001);
   } catch (error) {
+    if (knownMaxFromMemory > 1000 || localFloor > 1001) {
+      return Math.max(knownMaxFromMemory + 1, localFloor, 1001);
+    }
     handleFirestoreError(error, OperationType.GET, path);
   }
 }
 
-export async function getNextInvoiceNumber(): Promise<number> {
+export async function getNextInvoiceNumber(knownMaxFromMemory = 1000): Promise<number> {
   const clientKey = await ensureMerchantInitialized();
   const path = `merchants/${clientKey}`;
   const ref = merchantRef(clientKey);
+  const serverMaxInv = await getServerMaxInvoiceNumber(clientKey, knownMaxFromMemory);
+  const localFloor = readLocalInvoiceFloor(clientKey);
+
   try {
     const allocated = await runTransaction(db, async (tx) => {
       const snap = await tx.get(ref);
       const data = snap.exists() ? (snap.data() as MerchantAccountDoc) : null;
-      const current = data && typeof data.nextInvoiceNumber === 'number' ? data.nextInvoiceNumber : 1001;
+      const docNext = data && typeof data.nextInvoiceNumber === 'number' ? data.nextInvoiceNumber : 1001;
+      const current = Math.max(docNext, serverMaxInv + 1, localFloor, 1001);
       tx.update(ref, {
         nextInvoiceNumber: current + 1,
         updatedAt: new Date().toISOString(),
       });
       return current;
     });
+    writeLocalInvoiceFloor(clientKey, allocated + 1);
     return allocated;
   } catch (error) {
+    const errText = error instanceof Error ? error.message.toLowerCase() : '';
+    const isOfflineErr =
+      (typeof navigator !== 'undefined' && !navigator.onLine) ||
+      errText.includes('offline') ||
+      errText.includes('unavailable') ||
+      errText.includes('network');
+    if (isOfflineErr) {
+      const offlineAllocated = Math.max(serverMaxInv + 1, localFloor, 1001);
+      writeLocalInvoiceFloor(clientKey, offlineAllocated + 1);
+      return offlineAllocated;
+    }
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }

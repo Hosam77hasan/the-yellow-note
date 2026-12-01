@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BadgeCheck,
+  Check,
+  Copy,
   Download,
+  ExternalLink,
   FileText,
   PlusSquare,
   RefreshCw,
@@ -44,8 +47,38 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
   initialRepName,
   initialTradeName,
 }) => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isInAppBrowser, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const [dismissedBanner, setDismissedBanner] = useState(false);
+  const [copiedRepUrl, setCopiedRepUrl] = useState(false);
+
+  const handleInstallAction = async () => {
+    if (isInstallable) {
+      const ok = await install();
+      if (ok) return;
+    }
+    setShowIOSGuide(true);
+  };
+
+  const handleCopyRepUrl = async () => {
+    try {
+      const url = window.location.href;
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const input = document.createElement('input');
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+      setCopiedRepUrl(true);
+      setTimeout(() => setCopiedRepUrl(false), 2500);
+    } catch {
+      // Ignore clipboard restriction
+    }
+  };
 
   const [accessState, setAccessState] = useState<{
     loaded: boolean;
@@ -244,21 +277,16 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
             {!isInstalled && (
               <button
                 type="button"
-                onClick={() => {
-                  if (isInstallable) {
-                    install();
-                  } else {
-                    setShowIOSGuide(true);
-                  }
-                }}
-                className="white-key rounded-xl px-2 sm:px-3 py-1 min-h-[38px] text-right flex flex-col justify-center shrink-0"
+                onClick={handleInstallAction}
+                className="white-key rounded-xl px-2.5 sm:px-3 py-1 min-h-[38px] text-right flex flex-col justify-center shrink-0"
               >
                 <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-extrabold text-[#0B1610] whitespace-nowrap leading-tight">
                   <Download className="h-3 w-3 text-[#1E4D36] shrink-0" />
                   <span>تثبيت الآن</span>
                 </span>
-                <span className="block text-[8px] sm:text-[9.5px] font-bold text-neutral-700 whitespace-nowrap leading-tight mt-0.5">
-                  أضف التطبيق إلى الشاشة الرئيسية
+                <span className="block text-[8.5px] sm:text-[9.5px] font-bold text-neutral-700 whitespace-nowrap leading-tight mt-0.5">
+                  <span className="sm:hidden">أضف للشاشة</span>
+                  <span className="hidden sm:inline">أضف التطبيق إلى الشاشة الرئيسية</span>
                 </span>
               </button>
             )}
@@ -269,7 +297,47 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-4xl px-3 sm:px-6 py-3 sm:py-4 pb-10 space-y-4">
-          {/* Custom Rep PWA Install Banner removed in favor of compact header Install Now card */}
+          {/* Prominent Rep App Install Card (disappears once installed to Home Screen) */}
+          {!isInstalled && !dismissedBanner && (
+            <div className="rounded-2xl border border-[#6CC497]/35 bg-[#122219] p-3 sm:p-3.5 flex items-center justify-between gap-2.5 shadow-lg">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-10 w-10 rounded-xl bg-white p-1.5 shadow-sm shrink-0 flex items-center justify-center">
+                  <img
+                    src="./rep-emblem-192.png"
+                    alt="Cash Dash"
+                    className="h-full w-full object-contain rounded-lg"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                    أضف التطبيق إلى الشاشة الرئيسية
+                  </p>
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-[#B6C9BD] leading-snug">
+                    ثبّت تطبيق المندوب على هاتفك لتفتحه مباشرة دون الحاجة للرابط كل مرة
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleInstallAction}
+                  className="white-key min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 text-[11px] sm:text-xs font-extrabold whitespace-nowrap"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#1E4D36]" />
+                  <span>تثبيت الآن</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDismissedBanner(true)}
+                  aria-label="إخفاء"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl text-[#8EA698] hover:bg-white/10"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Invoice Creation Paper Sheet */}
           <NewSaleTab
@@ -379,12 +447,47 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
               </button>
             </div>
             <div className="space-y-2.5 rounded-2xl border border-white/10 bg-black/35 p-3.5 text-xs leading-relaxed text-[#B6C9BD]">
-              {isIOS ? (
+              {isInstallable ? (
+                <div className="space-y-2.5 text-center">
+                  <p className="font-bold text-[#6CC497]">
+                    التطبيق جاهز للتثبيت المباشر على الشاشة الرئيسية!
+                  </p>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await install();
+                      if (ok) setShowIOSGuide(false);
+                    }}
+                    className="white-key w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold"
+                  >
+                    <Download className="h-4 w-4 text-[#1E4D36]" />
+                    <span>تثبيت التطبيق الآن</span>
+                  </button>
+                </div>
+              ) : isInAppBrowser ? (
+                <>
+                  <p className="font-bold text-amber-300">
+                    أنت تفتح الرابط من داخل متصفح واتساب أو تطبيق آخر:
+                  </p>
+                  <div className="flex items-start gap-2">
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
+                    <span>
+                      ١. اضغط على القائمة <strong>(⋮)</strong> أعلى الشاشة واختر <strong>الفتح في Chrome</strong> (أو Safari على آيفون).
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <PlusSquare className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
+                    <span>
+                      ٢. بعد الفتح في المتصفح اضغط <strong>تثبيت الآن</strong> أو اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.
+                    </span>
+                  </div>
+                </>
+              ) : isIOS ? (
                 <>
                   <p className="font-bold text-[#6CC497]">خطوات التثبيت على آيفون (Safari):</p>
                   <div className="flex items-start gap-2">
                     <Share className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
-                    <span>١. اضغط على زر <strong>المشاركة</strong> أسفل المتصفح.</span>
+                    <span>١. اضغط على زر <strong>المشاركة</strong> أسفل متصفح Safari.</span>
                   </div>
                   <div className="flex items-start gap-2">
                     <PlusSquare className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
@@ -398,24 +501,44 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
                   <p className="font-bold text-[#6CC497]">خطوات التثبيت على أندرويد (Chrome):</p>
                   <div className="flex items-start gap-2">
                     <Smartphone className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
-                    <span>١. افتح قائمة المتصفح (⋮) بالأعلى.</span>
+                    <span>١. افتح قائمة المتصفح <strong>(⋮)</strong> بالأعلى.</span>
                   </div>
                   <div className="flex items-start gap-2">
                     <PlusSquare className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
                     <span>
-                      ٢. اختر <strong>تثبيت التطبيق</strong> أو <strong>الإضافة إلى الشاشة الرئيسية</strong> ليظهر بالأيقونة البيضاء وباسم «Cash Dash · {repDisplayName}».
+                      ٢. اختر <strong>تثبيت التطبيق</strong> أو <strong>الإضافة إلى الشاشة الرئيسية</strong> ليظهر بالأيقونة البيضاء وباسم «Cash Dash · {repDisplayName}» دون الحاجة للرابط مرة أخرى.
                     </span>
                   </div>
                 </>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => setShowIOSGuide(false)}
-              className="white-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold"
-            >
-              فهمت
-            </button>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyRepUrl}
+                className="glass-key min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-2xl px-3.5 text-xs font-extrabold text-[#DCE9E1] whitespace-nowrap"
+              >
+                {copiedRepUrl ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[#6CC497]" />
+                    <span className="text-[#6CC497]">تم النسخ</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5 text-[#6CC497]" />
+                    <span>نسخ الرابط</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowIOSGuide(false)}
+                className="white-key flex-1 min-h-[42px] rounded-2xl text-xs font-extrabold"
+              >
+                فهمت
+              </button>
+            </div>
           </div>
         </div>
       )}
