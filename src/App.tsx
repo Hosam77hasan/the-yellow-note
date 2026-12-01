@@ -70,7 +70,8 @@ interface RepLaunchParams {
 function readRepLaunchParams(): RepLaunchParams | null {
   try {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('rep') !== '1') return null;
+    const isRepPath = window.location.pathname === '/rep' || window.location.pathname === '/rep/';
+    if (!isRepPath && params.get('rep') !== '1') return null;
     const mk = (params.get('mk') || '').trim();
     const rid = (params.get('rid') || '').trim();
     if (!/^[a-zA-Z0-9_-]{24,64}$/.test(mk) || !/^[a-zA-Z0-9_-]{1,128}$/.test(rid)) {

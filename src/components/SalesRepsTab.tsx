@@ -270,15 +270,23 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
       typeof window !== 'undefined' && window.location.origin
         ? window.location.origin
         : 'https://cashdash.app';
-    let basePath =
-      typeof window !== 'undefined' && window.location.pathname
-        ? window.location.pathname
-        : '/';
-    basePath = basePath.replace(/\/index\.html$/i, '/');
-    if (!basePath.endsWith('/')) {
-      basePath = `${basePath}/`;
+    const isGhPagesHost =
+      typeof window !== 'undefined' && window.location.hostname.includes('github.io');
+
+    let targetPath = '/rep';
+    if (isGhPagesHost) {
+      let basePath =
+        typeof window !== 'undefined' && window.location.pathname
+          ? window.location.pathname
+          : '/';
+      basePath = basePath.replace(/\/index\.html$/i, '/').replace(/\/rep\/?$/i, '/');
+      if (!basePath.endsWith('/')) {
+        basePath = `${basePath}/`;
+      }
+      targetPath = basePath;
     }
-    const url = new URL(basePath, origin);
+
+    const url = new URL(targetPath, origin);
     url.searchParams.set('rep', '1');
     url.searchParams.set('mk', merchantKey);
     url.searchParams.set('rid', rep.id);

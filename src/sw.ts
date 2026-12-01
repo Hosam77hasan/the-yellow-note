@@ -15,7 +15,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.mode === 'navigate') {
     const url = new URL(req.url);
-    if (url.searchParams.get('rep') === '1') {
+    if (url.pathname === '/rep' || url.pathname === '/rep/' || url.searchParams.get('rep') === '1') {
       event.respondWith(
         fetch(req)
           .then((res) => {

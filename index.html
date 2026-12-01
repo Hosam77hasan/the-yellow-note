@@ -57,7 +57,8 @@
       (function () {
         try {
           var params = new URLSearchParams(window.location.search);
-          if (params.get('rep') === '1' && params.get('mk') && params.get('rid')) {
+          var isRepPath = window.location.pathname === '/rep' || window.location.pathname === '/rep/';
+          if ((isRepPath || params.get('rep') === '1') && params.get('mk') && params.get('rid')) {
             var rn = (params.get('rn') || '').trim();
             var tn = (params.get('tn') || '').trim();
             var repTitle = rn ? ('Cash Dash · ' + rn) : 'Cash Dash · مندوب مبيعات';

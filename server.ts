@@ -325,8 +325,8 @@ async function startServer() {
     if (rn) qs.set('rn', rn);
     if (tn) qs.set('tn', tn);
 
-    const startUrl = `/?${qs.toString()}`;
-    const manifestId = `/?rep=1&rid=${encodeURIComponent(rid || 'rep')}`;
+    const startUrl = `/rep?${qs.toString()}`;
+    const manifestId = `/rep?rid=${encodeURIComponent(rid || 'rep')}`;
 
     res
       .status(200)
@@ -347,7 +347,7 @@ async function startServer() {
         display_override: ['standalone', 'fullscreen'],
         orientation: 'portrait',
         start_url: startUrl,
-        scope: '/',
+        scope: '/rep',
         dir: 'rtl',
         lang: 'ar',
         icons: [
@@ -390,7 +390,8 @@ async function startServer() {
           currentOrigin || DEFAULT_PUBLIC_ORIGIN
         );
 
-    if (req.query.rep === '1') {
+    const isRepRequest = req.path === '/rep' || req.path === '/rep/' || req.query.rep === '1';
+    if (isRepRequest) {
       const mk = safeQueryStr(req.query.mk, 64);
       const rid = safeQueryStr(req.query.rid, 128);
       const rn = safeQueryStr(req.query.rn, 80);
@@ -472,7 +473,12 @@ async function startServer() {
       appType: 'spa',
     });
 
-    app.get(['/', '/index.html'], async (req, res, next) => {
+    app.get(['/', '/index.html', '/rep', '/rep/'], async (req, res, next) => {
+      if (req.path === '/rep/') {
+        const qsIdx = req.originalUrl.indexOf('?');
+        const querySuffix = qsIdx >= 0 ? req.originalUrl.slice(qsIdx) : '';
+        return res.redirect(302, `/rep${querySuffix}`);
+      }
       try {
         const rawHtml = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
@@ -506,6 +512,11 @@ async function startServer() {
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath, { index: false }));
     app.get('*', (req, res) => {
+      if (req.path === '/rep/') {
+        const qsIdx = req.originalUrl.indexOf('?');
+        const querySuffix = qsIdx >= 0 ? req.originalUrl.slice(qsIdx) : '';
+        return res.redirect(302, `/rep${querySuffix}`);
+      }
       const indexPath = path.join(distPath, 'index.html');
       try {
         const html = fs.readFileSync(indexPath, 'utf8');
