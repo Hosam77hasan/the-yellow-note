@@ -28,6 +28,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
 }) => {
   const {
     isInstallable,
+    isStandaloneCapturedByOwner,
     justInstalled,
     isIOS,
     isAndroid,
@@ -50,6 +51,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
 
   const isMobile = isAndroid || isIOS;
   const isRep = variant === 'rep';
+  const baseUrl = import.meta.env.BASE_URL || '/';
   const appTitle = isRep
     ? repName
       ? `Cash Dash · ${repName}`
@@ -60,13 +62,13 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
       ? `تطبيق مناديب مبيعات ${tradeName}`
       : 'تطبيق مندوب المبيعات السريع'
     : 'تطبيق إدارة المبيعات والعملاء والمخزن بملء الشاشة';
-  const iconSrc = isRep ? './rep-emblem-192.png' : './cd-emblem-192.png';
+  const iconSrc = isRep ? `${baseUrl}rep-emblem-192.png` : `${baseUrl}cd-emblem-192.png`;
 
   const handleOneTapInstall = async () => {
     setPromptUnavailableNote(false);
 
-    // Inside Android Facebook / WhatsApp / Messenger WebView -> jump directly to Chrome
-    if (isInAppBrowser && isAndroid && chromeIntentUrl) {
+    // Inside Android WebView or captured inside Owner standalone WebAPK -> jump directly to Chrome
+    if ((isInAppBrowser || (isRep && isStandaloneCapturedByOwner)) && isAndroid && chromeIntentUrl) {
       window.location.href = chromeIntentUrl;
       return;
     }
@@ -78,7 +80,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
         return;
       }
 
-      // Wait briefly (up to 1.8s) in case Service Worker finishes activating right after load
+      // Wait briefly (up to 2.4s) in case Service Worker finishes activating right after load
       const ready = await new Promise<boolean>((resolve) => {
         const started = Date.now();
         const check = () => {
@@ -86,7 +88,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
             resolve(true);
             return;
           }
-          if (Date.now() - started >= 1800) {
+          if (Date.now() - started >= 2400) {
             resolve(false);
             return;
           }
@@ -245,9 +247,11 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
                   ثبّت التطبيق لتجربة أفضل بملء الشاشة
                 </h2>
                 <p className="text-xs text-[#B6C9BD] leading-relaxed">
-                  {isInAppBrowser
-                    ? 'افتح عبر Chrome وأضف الأيقونة ليعمل معك فوراً بملء الشاشة بدون شريط المتصفح.'
-                    : 'أضف التطبيق الآن ليعمل معك بشكل أسرع وبملء الشاشة، وبعد التثبيت أغلِق المتصفح وافتحه من الأيقونة.'}
+                  {isRep && isStandaloneCapturedByOwner
+                    ? 'تم فتح رابط المندوب داخل تطبيق المالك المثبّت على هذا الهاتف — افتحه في Chrome أو أرسله لهاتف المندوب ليظهر التثبيت بملء الشاشة.'
+                    : isInAppBrowser
+                      ? 'افتح عبر Chrome وأضف الأيقونة ليعمل معك فوراً بملء الشاشة بدون شريط المتصفح.'
+                      : 'أضف التطبيق الآن ليعمل معك بشكل أسرع وبملء الشاشة، وبعد التثبيت أغلِق المتصفح وافتحه من الأيقونة.'}
                 </p>
               </div>
 
@@ -270,7 +274,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
                 )}
               </button>
 
-              {isInAppBrowser && (
+              {(isInAppBrowser || (isRep && isStandaloneCapturedByOwner)) && (
                 <button
                   type="button"
                   onClick={handleCopyUrl}
@@ -308,10 +312,26 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
                       </a>
                     </>
                   ) : (
-                    <p className="text-xs font-semibold text-[#FDE047] leading-relaxed">
-                      إذا كان التطبيق مثبتاً بالفعل على جهازك، أغلِق المتصفح الآن وافتحه مباشرة من الأيقونة على{' '}
-                      {isMobile ? 'شاشة موبايلك الرئيسية' : 'سطح المكتب'} — أو اضغط أيقونة التثبيت بجوار شريط العنوان بالأعلى.
-                    </p>
+                    <>
+                      <p className="text-xs font-semibold text-[#FDE047] leading-relaxed">
+                        {isRep
+                          ? isMobile
+                            ? 'إذا لم يظهر مربع التثبيت تلقائياً: افتح قائمة المتصفح (⋮) بالأعلى واضغط «الإضافة إلى الشاشة الرئيسية». وإن كنت تجرّب على نفس هاتف المالك المثبّت عليه Cash Dash، أرسله لهاتف المندوب وسيظهر له التثبيت المباشر فوراً.'
+                            : 'إذا كان التطبيق مثبتاً بالفعل، أغلِق المتصفح وافتحه من الأيقونة — أو اضغط أيقونة التثبيت بجوار شريط العنوان بالأعلى.'
+                          : isMobile
+                            ? 'لإتمام التثبيت: افتح قائمة المتصفح (⋮) بالأعلى واضغط «الإضافة إلى الشاشة الرئيسية» — أو إذا كان مثبتاً بالفعل أغلِق المتصفح وافتحه من الأيقونة.'
+                            : 'لإتمام التثبيت اضغط أيقونة التثبيت بجوار شريط العنوان بالأعلى — أو إذا كان مثبتاً بالفعل أغلِق المتصفح وافتحه من الأيقونة.'}
+                      </p>
+                      {isAndroid && chromeIntentUrl && (
+                        <a
+                          href={chromeIntentUrl}
+                          className="emerald-key w-full min-h-[40px] rounded-xl text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          <span>فتح في متصفح Chrome للتثبيت</span>
+                        </a>
+                      )}
+                    </>
                   )}
                 </div>
               )}

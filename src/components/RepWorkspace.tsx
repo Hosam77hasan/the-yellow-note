@@ -196,7 +196,7 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
       <div className="min-h-[100dvh] bg-[#0A110D] text-[#E8F0EC] flex flex-col items-center justify-center gap-3 p-6">
         <div className="h-14 w-14 rounded-2xl bg-white p-2 shadow-xl flex items-center justify-center">
           <img
-            src="./rep-emblem-192.png"
+            src={`${import.meta.env.BASE_URL || '/'}rep-emblem-192.png`}
             alt="Cash Dash"
             className="h-full w-full object-contain rounded-lg"
           />
@@ -239,7 +239,7 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-white p-1 shadow-sm shrink-0 flex items-center justify-center">
               <img
-                src="./rep-emblem-192.png"
+                src={`${import.meta.env.BASE_URL || '/'}rep-emblem-192.png`}
                 alt="Cash Dash"
                 className="h-full w-full object-contain rounded-lg"
               />

@@ -11,7 +11,14 @@ declare global {
   }
 }
 
-const INSTALL_FLAG_PREFIX = 'cd_pwa_installed_v1_';
+const OWNER_INSTALL_FLAG_PREFIX = 'cd_pwa_installed_v1_';
+const REP_INSTALL_FLAG_PREFIX = 'cd_rep_pwa_installed_v2_';
+
+function resolveInstallStorageKey(scope: string): string {
+  return scope.startsWith('rep_')
+    ? `${REP_INSTALL_FLAG_PREFIX}${scope}`
+    : `${OWNER_INSTALL_FLAG_PREFIX}${scope}`;
+}
 
 function readPersistedInstall(key: string): boolean {
   try {
@@ -42,17 +49,29 @@ function checkStandaloneMode(): boolean {
   );
 }
 
+function checkLaunchedAsRepPwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('pwa') === 'rep';
+  } catch {
+    return false;
+  }
+}
+
 export function usePWAInstall(scope: string = 'owner') {
-  const storageKey = `${INSTALL_FLAG_PREFIX}${scope}`;
+  const isRepScope = scope.startsWith('rep_');
+  const storageKey = resolveInstallStorageKey(scope);
+  const launchedAsRepPwa = checkLaunchedAsRepPwa();
 
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(() =>
     typeof window !== 'undefined' && window.__cdDeferredPrompt ? window.__cdDeferredPrompt : null
   );
-  const [isStandalone, setIsStandalone] = useState<boolean>(() => checkStandaloneMode());
+  const [rawStandalone, setRawStandalone] = useState<boolean>(() => checkStandaloneMode());
   const [persistedInstalled, setPersistedInstalled] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     // If the browser already fired beforeinstallprompt, the app is definitely not currently installed.
     if (window.__cdDeferredPrompt) return false;
+    if (isRepScope && launchedAsRepPwa) return true;
     return readPersistedInstall(storageKey);
   });
   const [justInstalled, setJustInstalled] = useState(false);
@@ -62,8 +81,16 @@ export function usePWAInstall(scope: string = 'owner') {
 
   useEffect(() => {
     const standaloneNow = checkStandaloneMode();
-    setIsStandalone(standaloneNow);
-    if (standaloneNow) {
+    const repIconLaunchNow = checkLaunchedAsRepPwa();
+    setRawStandalone(standaloneNow);
+
+    // Owner PWA has scope '/', so clicking a /rep link on the Owner's phone can open inside
+    // the Owner's standalone WebAPK window without pwa=rep. Only trust standalone for Rep when pwa=rep!
+    const genuinelyStandaloneForScope = isRepScope
+      ? standaloneNow && repIconLaunchNow
+      : standaloneNow;
+
+    if (genuinelyStandaloneForScope || (isRepScope && repIconLaunchNow)) {
       writePersistedInstall(storageKey, true);
       setPersistedInstalled(true);
     } else if (window.__cdDeferredPrompt) {
@@ -136,8 +163,9 @@ export function usePWAInstall(scope: string = 'owner') {
     const standaloneMq = window.matchMedia('(display-mode: standalone)');
     const onDisplayChange = () => {
       const nowStandalone = checkStandaloneMode();
-      setIsStandalone(nowStandalone);
-      if (nowStandalone) {
+      setRawStandalone(nowStandalone);
+      const validStandalone = isRepScope ? nowStandalone && checkLaunchedAsRepPwa() : nowStandalone;
+      if (validStandalone) {
         writePersistedInstall(storageKey, true);
         setPersistedInstalled(true);
       }
@@ -160,7 +188,7 @@ export function usePWAInstall(scope: string = 'owner') {
         standaloneMq.removeEventListener('change', onDisplayChange);
       }
     };
-  }, [storageKey]);
+  }, [storageKey, scope, isRepScope]);
 
   const chromeIntentUrl = useMemo(() => {
     if (typeof window === 'undefined' || !isAndroid) return '';
@@ -193,10 +221,14 @@ export function usePWAInstall(scope: string = 'owner') {
     return false;
   };
 
+  const isStandaloneCapturedByOwner = isRepScope && rawStandalone && !launchedAsRepPwa;
+  const isStandalone = isRepScope ? rawStandalone && launchedAsRepPwa : rawStandalone;
+
   return {
     isInstallable: Boolean(deferredPrompt),
     isStandalone,
-    isInstalled: isStandalone || persistedInstalled,
+    isStandaloneCapturedByOwner,
+    isInstalled: isStandalone || (isRepScope && launchedAsRepPwa) || persistedInstalled,
     justInstalled,
     isIOS,
     isAndroid,

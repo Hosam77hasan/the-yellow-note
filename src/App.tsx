@@ -422,7 +422,9 @@ function MerchantOwnerApp() {
     const prev = lastEffectiveStatusRef.current;
     const nextStatus = effectiveSub ? effectiveSub.status : 'none';
     const subSig = effectiveSub
-      ? `${effectiveSub.status}:${effectiveSub.endDate || ''}:${effectiveSub.lastRequestId || ''}`
+      ? effectiveSub.status === 'active'
+        ? `active:${effectiveSub.endDate || ''}`
+        : `${effectiveSub.status}:${effectiveSub.endDate || ''}:${effectiveSub.lastRequestId || ''}`
       : 'none';
 
     let lastNotifiedSig = '';

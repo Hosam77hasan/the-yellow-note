@@ -62,13 +62,16 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => undefined);
 
-      // Avoid hanging on splash screen when mobile network is slow or offline
+      // Avoid hanging on splash screen when mobile network is slow or offline,
+      // while allowing server 302 redirects (e.g. /?rep=1 -> /rep) to complete immediately.
       if (cachedFallback) {
         const fastNetwork = await Promise.race<Response | undefined>([
           networkPromise,
           new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 4000)),
         ]);
-        if (fastNetwork && fastNetwork.ok) return fastNetwork;
+        if (fastNetwork && (fastNetwork.ok || fastNetwork.type === 'opaqueredirect')) {
+          return fastNetwork;
+        }
         return cachedFallback;
       }
 

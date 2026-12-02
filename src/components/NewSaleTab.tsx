@@ -722,7 +722,7 @@ export const NewSaleTab: React.FC<NewSaleTabProps> = ({
         <div className="px-4 sm:px-6 pt-4 pb-3 flex items-start justify-between gap-3 border-b-2 border-dashed border-neutral-300">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src={repMode ? './rep-emblem-192.png' : './cd-emblem-192.png'}
+              src={`${import.meta.env.BASE_URL || '/'}${repMode ? 'rep-emblem-192.png' : 'cd-emblem-192.png'}`}
               alt="Cash Dash"
               referrerPolicy="no-referrer"
               className="h-10 w-10 rounded-xl object-contain shrink-0"

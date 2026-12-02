@@ -125,7 +125,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
   const [commissionSavedId, setCommissionSavedId] = useState<string | null>(null);
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
 
-  const merchantKey = useMemo(() => getEffectiveMerchantClientKey(), []);
+  const buildRepMerchantKey = () => getEffectiveMerchantClientKey();
 
   const dateBoundaries = useMemo(() => {
     const now = new Date();
@@ -288,7 +288,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
 
     const url = new URL(targetPath, origin);
     url.searchParams.set('rep', '1');
-    url.searchParams.set('mk', merchantKey);
+    url.searchParams.set('mk', buildRepMerchantKey());
     url.searchParams.set('rid', rep.id);
     url.searchParams.set('rn', rep.name);
     if (tradeName && !tradeName.includes('معاينة')) {
