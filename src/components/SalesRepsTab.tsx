@@ -299,7 +299,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
 
   const buildRepShareMessage = (rep: SalesRep): string => {
     const storeLabel = tradeName && !tradeName.includes('معاينة') ? tradeName : 'المتجر';
-    return `مرحباً ${rep.name}، هذا رابط تطبيق المندوب الخاص بك للعمل مع «${storeLabel}» عبر Cash Dash — افتح الرابط ثم اضغط «تثبيت التطبيق على الشاشة الرئيسية»:`;
+    return `مرحباً ${rep.name}، هذا رابط تطبيق المندوب الخاص بك للعمل مع «${storeLabel}» عبر Cash Dash — افتح الرابط ثم اضغط «أضف إلى الشاشة الرئيسية»:`;
   };
 
   const handleAddRep = async (e: React.FormEvent) => {

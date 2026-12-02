@@ -242,12 +242,12 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
             <div className="space-y-4">
               <div className="space-y-1 text-center">
                 <h2 className="text-base sm:text-lg font-extrabold text-[#FDE047]">
-                  أضف التطبيق إلى الشاشة الرئيسية
+                  ثبّت التطبيق لتجربة أفضل بملء الشاشة
                 </h2>
                 <p className="text-xs text-[#B6C9BD] leading-relaxed">
                   {isInAppBrowser
-                    ? 'افتح التطبيق عبر Chrome وأضفه للشاشة الرئيسية بضغطة واحدة ليعمل بملء الشاشة بدون شريط الرابط.'
-                    : 'اضغط على الزر بالأسفل لتثبيت التطبيق فوراً، وبعدها أغلِق المتصفح وافتحه من الأيقونة على شاشتك.'}
+                    ? 'افتح عبر Chrome وأضف الأيقونة ليعمل معك فوراً بملء الشاشة بدون شريط المتصفح.'
+                    : 'أضف التطبيق الآن ليعمل معك بشكل أسرع وبملء الشاشة، وبعد التثبيت أغلِق المتصفح وافتحه من الأيقونة.'}
                 </p>
               </div>
 
@@ -265,7 +265,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
                 ) : (
                   <>
                     <Download className="h-4.5 w-4.5 text-[#1A422E] shrink-0" />
-                    <span>ثبت التطبيق إلى الشاشة الرئيسية</span>
+                    <span>أضف إلى الشاشة الرئيسية</span>
                   </>
                 )}
               </button>
@@ -327,7 +327,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
               onClick={onContinueInBrowser}
               className="min-h-[40px] px-4 py-2 text-xs font-bold text-[#8CA697] hover:text-white underline transition"
             >
-              متابعة الدخول من المتصفح الآن
+              تخطي والدخول مؤقتاً
             </button>
           </div>
         )}
