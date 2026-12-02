@@ -109,18 +109,25 @@
                   { src: baseHref + 'rep-emblem-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
                 ]
               };
-              manifestHref = URL.createObjectURL(
-                new Blob([JSON.stringify(repManifestObj)], { type: 'application/manifest+json' })
-              );
+              manifestHref =
+                'data:application/manifest+json;charset=utf-8,' +
+                encodeURIComponent(JSON.stringify(repManifestObj));
             }
-            var manifestEl = document.querySelector('link[rel="manifest"]');
-            if (manifestEl) {
-              manifestEl.setAttribute('href', manifestHref);
+            var applyRepManifest = function () {
+              var manifestEl = document.querySelector('link[rel="manifest"]');
+              if (manifestEl) {
+                manifestEl.setAttribute('href', manifestHref);
+              } else {
+                var newManifest = document.createElement('link');
+                newManifest.rel = 'manifest';
+                newManifest.href = manifestHref;
+                document.head.appendChild(newManifest);
+              }
+            };
+            if (document.querySelector('link[rel="manifest"]')) {
+              applyRepManifest();
             } else {
-              var newManifest = document.createElement('link');
-              newManifest.rel = 'manifest';
-              newManifest.href = manifestHref;
-              document.head.appendChild(newManifest);
+              document.addEventListener('DOMContentLoaded', applyRepManifest, { once: true });
             }
           }
         } catch (err) {

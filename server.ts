@@ -169,6 +169,169 @@ async function startServer() {
     res.json({ ok: true, hasGeminiKey: Boolean(process.env.GEMINI_API_KEY) });
   });
 
+  // External License Server Proxy (Cash Dash <-> Railway + Telegram Bot)
+  const LICENSE_SERVER_BASE = 'https://raseed-production-62fdff19.up.railway.app';
+  const LICENSE_APP_ID = 'cashdash';
+  const DEVICE_ID_REGEX = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  const ORDER_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
+  const PLAN_AMOUNTS: Record<string, number> = {
+    '1m': 50,
+    '3m': 150,
+    '6m': 300,
+    '12m': 600,
+  };
+  const PAYMENT_METHOD_LABELS: Record<string, string> = {
+    vodafone_cash: 'فودافون كاش',
+    instapay: 'إنستا باي',
+  };
+
+  app.post('/api/license/subscription-request', async (req, res) => {
+    try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const device = typeof body.device === 'string' ? body.device.trim().toUpperCase() : '';
+      const merchantName =
+        typeof body.merchantName === 'string' ? body.merchantName.trim().slice(0, 120) : '';
+      const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 30) : '';
+      const plan = typeof body.plan === 'string' ? body.plan.trim() : '';
+      const methodRaw = typeof body.method === 'string' ? body.method.trim() : 'vodafone_cash';
+      const method = PAYMENT_METHOD_LABELS[methodRaw] ? methodRaw : 'vodafone_cash';
+      const receiptDataUrl =
+        typeof body.receiptDataUrl === 'string' ? body.receiptDataUrl.trim() : '';
+
+      if (!DEVICE_ID_REGEX.test(device)) {
+        res.status(400).json({ ok: false, error: 'معرّف الجهاز غير صالح.' });
+        return;
+      }
+      if (!merchantName) {
+        res.status(400).json({ ok: false, error: 'اسم التاجر أو المحل مطلوب.' });
+        return;
+      }
+      if (phone.length < 8) {
+        res.status(400).json({ ok: false, error: 'رقم الهاتف مطلوب بشكل صحيح.' });
+        return;
+      }
+      if (!Object.prototype.hasOwnProperty.call(PLAN_AMOUNTS, plan)) {
+        res.status(400).json({ ok: false, error: 'الباقة المختارة غير مدعومة.' });
+        return;
+      }
+      if (
+        !/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(receiptDataUrl) ||
+        receiptDataUrl.length > 2_500_000
+      ) {
+        res.status(400).json({
+          ok: false,
+          error: 'يرجى رفع صورة إيصال صالحة (PNG أو JPG أو WEBP).',
+        });
+        return;
+      }
+
+      const amount = PLAN_AMOUNTS[plan];
+      const payload = {
+        device,
+        merchantName,
+        phone,
+        plan,
+        currency: 'EGP',
+        method,
+        methodLabel: PAYMENT_METHOD_LABELS[method],
+        amount,
+        amountLabel: `${amount} ج.م`,
+        receiptDataUrl,
+      };
+
+      const upstream = await fetch(
+        `${LICENSE_SERVER_BASE}/api/apps/${LICENSE_APP_ID}/subscription-request`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(15_000),
+        }
+      );
+
+      const text = await upstream.text();
+      let parsed: unknown = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = { ok: false, error: 'استجابة غير صالحة من خادم التراخيص.' };
+      }
+      res.status(upstream.status).json(parsed);
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'تعذر الاتصال بخادم التراخيص، يرجى المحاولة مرة أخرى.',
+      });
+    }
+  });
+
+  app.post('/api/license/check', async (req, res) => {
+    try {
+      const device =
+        typeof req.body?.device === 'string' ? req.body.device.trim().toUpperCase() : '';
+      if (!DEVICE_ID_REGEX.test(device)) {
+        res.status(400).json({ ok: false, error: 'معرّف الجهاز غير صالح.' });
+        return;
+      }
+
+      const upstream = await fetch(
+        `${LICENSE_SERVER_BASE}/api/apps/${LICENSE_APP_ID}/check`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device }),
+          signal: AbortSignal.timeout(10_000),
+        }
+      );
+
+      const text = await upstream.text();
+      let parsed: unknown = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = { ok: false, error: 'استجابة غير صالحة من خادم التراخيص.' };
+      }
+      res.status(upstream.status).json(parsed);
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'تعذر التحقق من حالة الترخيص حالياً.',
+      });
+    }
+  });
+
+  app.get('/api/license/status/:orderId', async (req, res) => {
+    try {
+      const orderId = typeof req.params.orderId === 'string' ? req.params.orderId.trim() : '';
+      if (!ORDER_ID_REGEX.test(orderId)) {
+        res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح.' });
+        return;
+      }
+
+      const upstream = await fetch(
+        `${LICENSE_SERVER_BASE}/api/apps/${LICENSE_APP_ID}/status/${encodeURIComponent(orderId)}`,
+        {
+          method: 'GET',
+          signal: AbortSignal.timeout(10_000),
+        }
+      );
+
+      const text = await upstream.text();
+      let parsed: unknown = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = { ok: false, error: 'استجابة غير صالحة من خادم التراخيص.' };
+      }
+      res.status(upstream.status).json(parsed);
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'تعذر التحقق من حالة الطلب حالياً.',
+      });
+    }
+  });
+
   // Admin passcode verification (returns in-memory Bearer session token)
   app.post('/api/admin/verify-passcode', (req, res) => {
     const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode : '';

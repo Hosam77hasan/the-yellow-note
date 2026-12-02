@@ -16,10 +16,12 @@ import {
   saveAppSettings,
   saveCategory,
   subscribeMerchantLiveSync,
+  type AllLedgerData,
 } from './db/ledgerDb';
 import { getDemoPreviewData, PREVIEW_CATEGORIES_META } from './db/demoPreviewData';
 import { AppLogo } from './components/AppLogo';
 import { AuthGate } from './components/AuthGate';
+import { InstallFirstScreen } from './components/InstallFirstScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { AdminPanelModal } from './components/AdminPanelModal';
@@ -35,13 +37,22 @@ import { MySalesTab } from './components/MySalesTab';
 import { SalesRepsTab } from './components/SalesRepsTab';
 import { RepWorkspace } from './components/RepWorkspace';
 import {
+  getOrCreateClientKey,
   loadLocalPendingInfo,
   saveLocalPendingInfo,
   subscribeMySubscription,
   subscribePendingRequestStatus,
   type UserSubscriptionRecord,
 } from './db/subscriptionDb';
+import {
+  checkExternalLicenseByDevice,
+  checkExternalOrderStatus,
+  LICENSE_UPDATED_EVENT,
+  loadCachedLicenseRecord,
+  mergeSubscriptionRecords,
+} from './db/licenseApi';
 import { showInstantNotification } from './utils/pushNotifications';
+import { usePWAInstall } from './hooks/usePWAInstall';
 import {
   computeAccessState,
   resolveDeviceTrialAnchor,
@@ -103,11 +114,57 @@ export default function App() {
   return <MerchantOwnerApp />;
 }
 
+const OWNER_INSTALL_GATE_KEY = 'cd_owner_install_gate_skipped_v1';
+const LEDGER_SNAP_PREFIX = 'cd_ledger_snapshot_v1_';
+
+function readLedgerSnapshot(): AllLedgerData | null {
+  try {
+    const key = getOrCreateClientKey();
+    const raw = localStorage.getItem(`${LEDGER_SNAP_PREFIX}${key}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AllLedgerData>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      settings: parsed.settings ?? null,
+      categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+      products: Array.isArray(parsed.products) ? parsed.products : [],
+      customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+      invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+      payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+      returns: Array.isArray(parsed.returns) ? parsed.returns : [],
+      salesReps: Array.isArray(parsed.salesReps) ? parsed.salesReps : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeLedgerSnapshot(data: AllLedgerData): void {
+  try {
+    const key = getOrCreateClientKey();
+    localStorage.setItem(`${LEDGER_SNAP_PREFIX}${key}`, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 function MerchantOwnerApp() {
+  const { isInstalled, justInstalled } = usePWAInstall('owner');
+  const [installGateDismissed, setInstallGateDismissed] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(OWNER_INSTALL_GATE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const initialSnapshot = useMemo(() => readLedgerSnapshot(), []);
+
   const [activeTab, setActiveTab] = useState<AppTab>('home');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !initialSnapshot);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [unlocked, setUnlocked] = useState(false);
+  const [unlocked, setUnlocked] = useState(() =>
+    Boolean(initialSnapshot && (!initialSnapshot.settings || !initialSnapshot.settings.workStarted))
+  );
   const [showSettings, setShowSettings] = useState(false);
   const [showSubscription, setShowSubscription] = useState(false);
   const [showAdminPanel, setShowAdminPanel] = useState(false);
@@ -117,23 +174,26 @@ function MerchantOwnerApp() {
   } | null>(null);
   const secretTapRef = useRef<{ count: number; lastTap: number }>({ count: 0, lastTap: 0 });
 
-  const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [payments, setPayments] = useState<Payment[]>([]);
-  const [returns, setReturns] = useState<ReturnRecord[]>([]);
-  const [salesReps, setSalesReps] = useState<SalesRep[]>([]);
+  const [settings, setSettings] = useState<AppSettings | null>(() => initialSnapshot?.settings ?? null);
+  const [categories, setCategories] = useState<Category[]>(() => initialSnapshot?.categories ?? []);
+  const [products, setProducts] = useState<Product[]>(() => initialSnapshot?.products ?? []);
+  const [customers, setCustomers] = useState<Customer[]>(() => initialSnapshot?.customers ?? []);
+  const [invoices, setInvoices] = useState<Invoice[]>(() => initialSnapshot?.invoices ?? []);
+  const [payments, setPayments] = useState<Payment[]>(() => initialSnapshot?.payments ?? []);
+  const [returns, setReturns] = useState<ReturnRecord[]>(() => initialSnapshot?.returns ?? []);
+  const [salesReps, setSalesReps] = useState<SalesRep[]>(() => initialSnapshot?.salesReps ?? []);
   const [selectedSaleCustomerId, setSelectedSaleCustomerId] = useState<string | null>(null);
 
   // Device 7-day trial & live subscription state
   const [trialFirstSeenMs, setTrialFirstSeenMs] = useState<number | null>(null);
   const [mySub, setMySub] = useState<UserSubscriptionRecord | null>(null);
+  const [externalSub, setExternalSub] = useState<UserSubscriptionRecord | null>(() =>
+    loadCachedLicenseRecord()
+  );
   const [timeTick, setTimeTick] = useState(0);
 
   const [liveAlert, setLiveAlert] = useState<string | null>(null);
-  const lastSubStatusRef = useRef<string | null>(null);
+  const lastEffectiveStatusRef = useRef<string | null>(null);
   const [accountEpoch, setAccountEpoch] = useState(0);
   const [showRecoverModal, setShowRecoverModal] = useState(false);
   const [blankAfterLogout, setBlankAfterLogout] = useState<boolean>(() => {
@@ -144,10 +204,24 @@ function MerchantOwnerApp() {
     }
   });
 
+  const handleDismissInstallGate = useCallback(() => {
+    try {
+      sessionStorage.setItem(OWNER_INSTALL_GATE_KEY, '1');
+    } catch {
+      // Ignore storage restriction
+    }
+    setInstallGateDismissed(true);
+  }, []);
+
   const refreshData = useCallback(async () => {
     try {
       setLoadError(null);
-      const data = await loadAllLedgerData();
+      const data = await Promise.race<AllLedgerData>([
+        loadAllLedgerData(),
+        new Promise<AllLedgerData>((_, reject) =>
+          setTimeout(() => reject(new Error('__STARTUP_TIMEOUT__')), 7_000)
+        ),
+      ]);
       setSettings(data.settings);
       setCategories(data.categories);
       setProducts(data.products);
@@ -156,15 +230,25 @@ function MerchantOwnerApp() {
       setPayments(data.payments);
       setReturns(data.returns);
       setSalesReps(data.salesReps);
+      writeLedgerSnapshot(data);
       // Preview mode when account is unconfigured or workStarted is false
       if (!data.settings || !data.settings.workStarted) {
         setUnlocked(true);
       }
     } catch (err) {
-      console.error('Failed to initialize ledger database:', err);
-      setLoadError(
-        err instanceof Error ? err.message : 'تعذر تحميل بيانات الحساب من السحابة.'
-      );
+      const msg = err instanceof Error ? err.message : '';
+      const hasSnap = Boolean(readLedgerSnapshot());
+      if (msg === '__STARTUP_TIMEOUT__' || hasSnap) {
+        // Offline / slow startup fallback: keep cached data or preview mode without hanging
+        if (!hasSnap) {
+          setUnlocked(true);
+        }
+      } else {
+        console.error('Failed to initialize ledger database:', err);
+        setLoadError(
+          msg || 'تعذر تحميل بيانات الحساب من السحابة.'
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -199,8 +283,8 @@ function MerchantOwnerApp() {
     };
   }, []);
 
+  // Firestore subscription listener
   useEffect(() => {
-    lastSubStatusRef.current = null;
     const unsub = subscribeMySubscription(
       (sub) => {
         setMySub(sub);
@@ -208,28 +292,6 @@ function MerchantOwnerApp() {
         if (sub && pendingLocal && sub.lastRequestId === pendingLocal.requestId) {
           saveLocalPendingInfo(null);
         }
-
-        const prev = lastSubStatusRef.current;
-        const nextStatus = sub ? sub.status : 'none';
-
-        if (prev !== null && prev !== nextStatus) {
-          if (nextStatus === 'active' && sub) {
-            const msg = `تم تفعيل اشتراكك في Cash Dash حتى ${sub.endDate} ✅`;
-            setLiveAlert(msg);
-            showInstantNotification('تم تفعيل اشتراك Cash Dash ✅', msg);
-          } else if (nextStatus === 'canceled') {
-            const msg = 'تم إلغاء الاشتراك من لوحة الإدارة.';
-            setLiveAlert(msg);
-            showInstantNotification('تحديث اشتراك Cash Dash', msg);
-          } else if (nextStatus === 'rejected') {
-            const msg = sub?.adminNote
-              ? `تم رفض طلب الاشتراك: ${sub.adminNote}`
-              : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
-            setLiveAlert(msg);
-            showInstantNotification('تحديث طلب الاشتراك', msg);
-          }
-        }
-        lastSubStatusRef.current = nextStatus;
       },
       () => {
         // Offline safe
@@ -237,6 +299,110 @@ function MerchantOwnerApp() {
     );
     return () => unsub();
   }, [accountEpoch]);
+
+  // External Railway License Server & Telegram sync
+  useEffect(() => {
+    let active = true;
+
+    const syncFromExternal = async () => {
+      if (!active) return;
+      try {
+        const pending = loadLocalPendingInfo();
+        const targetOrderId = pending?.orderId || pending?.requestId || '';
+        if (targetOrderId) {
+          const ord = await checkExternalOrderStatus(targetOrderId);
+          if (active && ord.state === 'rejected') {
+            setExternalSub(loadCachedLicenseRecord());
+            const msg = ord.reason
+              ? `تم رفض طلب الاشتراك: ${ord.reason}`
+              : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
+            setLiveAlert(msg);
+            showInstantNotification('تحديث طلب الاشتراك', msg);
+            return;
+          }
+        }
+        const res = await checkExternalLicenseByDevice();
+        if (active) {
+          setExternalSub(res.record);
+        }
+      } catch {
+        // Offline safe
+      }
+    };
+
+    const onLicenseUpdated = (ev: Event) => {
+      setExternalSub(loadCachedLicenseRecord());
+      const detail = (ev as CustomEvent<{ state?: string; reason?: string }>).detail;
+      if (detail?.state === 'rejected') {
+        const msg = detail.reason
+          ? `تم رفض طلب الاشتراك: ${detail.reason}`
+          : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
+        setLiveAlert(msg);
+        showInstantNotification('تحديث طلب الاشتراك', msg);
+      }
+    };
+
+    window.addEventListener(LICENSE_UPDATED_EVENT, onLicenseUpdated);
+    syncFromExternal();
+
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        syncFromExternal();
+      }
+    };
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+
+    // Fast poll while waiting on payment approval, normal background check otherwise
+    let lastFastCheck = 0;
+    const intervalId = setInterval(() => {
+      const hasPending = Boolean(loadLocalPendingInfo()?.requestId);
+      const now = Date.now();
+      if (hasPending || now - lastFastCheck >= 40_000) {
+        lastFastCheck = now;
+        syncFromExternal();
+      }
+    }, 5_000);
+
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+      window.removeEventListener(LICENSE_UPDATED_EVENT, onLicenseUpdated);
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+    };
+  }, [accountEpoch]);
+
+  // Unified authoritative subscription (Railway external server + Firestore)
+  const effectiveSub = useMemo(
+    () => mergeSubscriptionRecords(externalSub, mySub),
+    [externalSub, mySub]
+  );
+
+  // Trigger instant alert + notification on status transitions (active, canceled, rejected)
+  useEffect(() => {
+    const prev = lastEffectiveStatusRef.current;
+    const nextStatus = effectiveSub ? effectiveSub.status : 'none';
+
+    if (prev !== null && prev !== nextStatus) {
+      if (nextStatus === 'active' && effectiveSub) {
+        const msg = `تم تفعيل اشتراكك في Cash Dash حتى ${effectiveSub.endDate} ✅`;
+        setLiveAlert(msg);
+        showInstantNotification('تم تفعيل اشتراك Cash Dash ✅', msg);
+      } else if (nextStatus === 'canceled') {
+        const msg = effectiveSub?.adminNote || 'تم إلغاء الاشتراك من لوحة الإدارة.';
+        setLiveAlert(msg);
+        showInstantNotification('تحديث اشتراك Cash Dash', msg);
+      } else if (nextStatus === 'rejected') {
+        const msg = effectiveSub?.adminNote
+          ? `تم رفض طلب الاشتراك: ${effectiveSub.adminNote}`
+          : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
+        setLiveAlert(msg);
+        showInstantNotification('تحديث طلب الاشتراك', msg);
+      }
+    }
+    lastEffectiveStatusRef.current = nextStatus;
+  }, [effectiveSub]);
 
   // Automatically clear stale/deleted pending request status in background on app start
   useEffect(() => {
@@ -255,8 +421,8 @@ function MerchantOwnerApp() {
 
   const accessState = useMemo(() => {
     void timeTick;
-    return computeAccessState(trialFirstSeenMs, mySub);
-  }, [trialFirstSeenMs, mySub, timeTick]);
+    return computeAccessState(trialFirstSeenMs, effectiveSub);
+  }, [trialFirstSeenMs, effectiveSub, timeTick]);
 
   // Seed initial history guard once unlocked so hardware Back / edge-swipe stays inside the app
   useEffect(() => {
@@ -470,6 +636,7 @@ function MerchantOwnerApp() {
   const handleLogoutReset = async () => {
     try {
       localStorage.setItem('cd_blank_workspace_v1', '1');
+      localStorage.removeItem(`${LEDGER_SNAP_PREFIX}${getOrCreateClientKey()}`);
     } catch {
       // Ignore storage error
     }
@@ -483,6 +650,16 @@ function MerchantOwnerApp() {
     setLiveAlert('تم تسجيل الخروج ومسح جميع البيانات من الشاشات.');
     setTimeout(() => setLiveAlert(null), 4500);
   };
+
+  if ((!isInstalled || justInstalled) && !installGateDismissed) {
+    return (
+      <InstallFirstScreen
+        variant="owner"
+        installScope="owner"
+        onContinueInBrowser={handleDismissInstallGate}
+      />
+    );
+  }
 
   if (loading) {
     return (

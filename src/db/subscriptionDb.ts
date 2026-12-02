@@ -13,6 +13,11 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+import {
+  submitExternalSubscriptionRequest,
+  syncLicenseDeviceIdForClientKey,
+  type PaymentMethodCode,
+} from './licenseApi';
 
 export type SubscriptionPlanType = 'semi_annual' | 'annual';
 
@@ -139,18 +144,24 @@ export function replaceClientKey(newClientKey: string): void {
   try {
     localStorage.setItem(CLIENT_KEY_STORAGE, newClientKey);
     localStorage.removeItem(PENDING_REQ_STORAGE);
+    syncLicenseDeviceIdForClientKey(newClientKey);
   } catch {
     // Ignore storage error
   }
 }
 
-export function saveLocalPendingInfo(info: {
+export interface LocalPendingSubscriptionInfo {
   requestId: string;
+  orderId?: string;
+  deviceId?: string;
   planType: SubscriptionPlanType;
+  paymentMethod?: PaymentMethodCode;
   tradeName: string;
   customerPhone: string;
   submittedAt: string;
-} | null): void {
+}
+
+export function saveLocalPendingInfo(info: LocalPendingSubscriptionInfo | null): void {
   try {
     if (!info) {
       localStorage.removeItem(PENDING_REQ_STORAGE);
@@ -162,17 +173,11 @@ export function saveLocalPendingInfo(info: {
   }
 }
 
-export function loadLocalPendingInfo(): {
-  requestId: string;
-  planType: SubscriptionPlanType;
-  tradeName: string;
-  customerPhone: string;
-  submittedAt: string;
-} | null {
+export function loadLocalPendingInfo(): LocalPendingSubscriptionInfo | null {
   try {
     const raw = localStorage.getItem(PENDING_REQ_STORAGE);
     if (!raw) return null;
-    return JSON.parse(raw);
+    return JSON.parse(raw) as LocalPendingSubscriptionInfo;
   } catch {
     return null;
   }
@@ -411,78 +416,78 @@ export function subscribePendingRequestStatus(
 
 /**
  * Customer submits payment receipt with name + phone WITHOUT Google Sign-In.
+ * Sends directly to external license server (Telegram bot) and mirrors non-blockingly to Firestore.
  */
 export async function submitSubscriptionRequest(params: {
   tradeName: string;
   customerPhone: string;
   planType: SubscriptionPlanType;
+  paymentMethod?: PaymentMethodCode;
   receiptProof: string;
 }): Promise<string> {
   const clientKey = getOrCreateClientKey();
   const plan = SUBSCRIPTION_PLANS[params.planType];
-  const reqId = `subreq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const path = `subscriptionRequests/${reqId}`;
-
+  const paymentMethod: PaymentMethodCode = params.paymentMethod || 'vodafone_cash';
   const cleanName = params.tradeName.trim().slice(0, 120) || 'تاجر Cash Dash';
   const cleanPhone = params.customerPhone.trim().slice(0, 30);
 
-  const payload = {
-    id: reqId,
-    clientKey,
+  // 1. Primary authoritative submission to Railway License Server & Telegram Bot
+  const { orderId, deviceId } = await submitExternalSubscriptionRequest({
     tradeName: cleanName,
     customerPhone: cleanPhone,
     planType: params.planType,
-    amount: plan.amount,
-    receiptProof: params.receiptProof,
-    status: 'pending' as const,
-    adminNote: '',
-    startDate: '',
-    endDate: '',
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
-
-  const batch = writeBatch(db);
-  batch.set(doc(db, 'subscriptionRequests', reqId), payload);
-  batch.set(doc(db, 'subscriptionStatuses', reqId), {
-    id: reqId,
-    clientKey,
-    status: 'pending' as const,
-    updatedAt: serverTimestamp(),
+    paymentMethod,
+    receiptDataUrl: params.receiptProof,
   });
 
-  try {
-    await batch.commit();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  const reqId =
+    /^[a-zA-Z0-9_-]{4,120}$/.test(orderId)
+      ? orderId
+      : `subreq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
   saveLocalPendingInfo({
     requestId: reqId,
+    orderId,
+    deviceId,
     planType: params.planType,
+    paymentMethod,
     tradeName: cleanName,
     customerPhone: cleanPhone,
     submittedAt: todayDateStr(),
   });
 
-  // Trigger silent Web Push notification to Admin devices
+  // 2. Non-blocking Firestore mirror for admin customers & subscription history
   try {
-    fetch('./api/push/notify-admin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        requestId: reqId,
-        tradeName: cleanName,
-        customerPhone: cleanPhone,
-        planLabel: plan.label,
-        amount: plan.amount,
-      }),
-    }).catch(() => {});
+    const payload = {
+      id: reqId,
+      clientKey,
+      tradeName: cleanName,
+      customerPhone: cleanPhone,
+      planType: params.planType,
+      amount: plan.amount,
+      receiptProof: params.receiptProof,
+      status: 'pending' as const,
+      adminNote: '',
+      startDate: '',
+      endDate: '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'subscriptionRequests', reqId), payload);
+    batch.set(doc(db, 'subscriptionStatuses', reqId), {
+      id: reqId,
+      clientKey,
+      status: 'pending' as const,
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
   } catch {
-    // Non-blocking
+    // Non-blocking: Railway server already registered the request & notified Telegram
   }
 
-  return reqId;
+  return orderId || reqId;
 }
 
 export function subscribeAdminRequests(
@@ -530,6 +535,91 @@ export async function adminFetchAllSubscriptions(): Promise<UserSubscriptionReco
     return snap.docs.map((d) => d.data() as UserSubscriptionRecord);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export interface MerchantSummaryRecord {
+  clientKey: string;
+  tradeName: string;
+  workStarted: boolean;
+  createdAt: string;
+}
+
+export async function adminFetchMerchantDirectory(): Promise<MerchantSummaryRecord[]> {
+  const path = 'merchants';
+  try {
+    const snap = await getDocs(collection(db, path));
+    return snap.docs.map((d) => {
+      const data = d.data() as Record<string, unknown>;
+      return {
+        clientKey: String(data.clientKey || d.id),
+        tradeName: String(data.tradeName || '').trim(),
+        workStarted: Boolean(data.workStarted),
+        createdAt: String(data.createdAt || ''),
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function adminSyncExternalLicenseToFirestore(params: {
+  clientKey: string;
+  tradeName: string;
+  planType: SubscriptionPlanType;
+  amount: number;
+  status: UserSubscriptionRecord['status'];
+  startDate: string;
+  endDate: string;
+  lastRequestId?: string;
+  adminNote?: string;
+  syncRequestId?: string;
+}): Promise<void> {
+  const safeReqId =
+    (params.lastRequestId && /^[a-zA-Z0-9_-]{1,128}$/.test(params.lastRequestId)
+      ? params.lastRequestId
+      : `tg_${params.clientKey.slice(0, 16)}`).slice(0, 128);
+  const subRef = doc(db, 'subscriptions', params.clientKey);
+  const today = todayDateStr();
+  const safeStart =
+    /^\d{4}-\d{2}-\d{2}$/.test(params.startDate) ? params.startDate : today;
+  const safeEnd =
+    /^\d{4}-\d{2}-\d{2}$/.test(params.endDate) ? params.endDate : today;
+
+  try {
+    const batch = writeBatch(db);
+    batch.set(subRef, {
+      clientKey: params.clientKey,
+      tradeName: (params.tradeName || 'تاجر Cash Dash').trim().slice(0, 120),
+      planType: params.planType === 'annual' ? 'annual' : 'semi_annual',
+      amount: params.planType === 'annual' ? 600 : 300,
+      status: params.status,
+      startDate: safeStart,
+      endDate: safeEnd,
+      lastRequestId: safeReqId,
+      adminNote: (params.adminNote || 'مزامنة من بوت التليجرام').slice(0, 300),
+      updatedAt: serverTimestamp(),
+    });
+
+    if (params.syncRequestId && /^[a-zA-Z0-9_-]{1,128}$/.test(params.syncRequestId)) {
+      const reqStatus =
+        params.status === 'active'
+          ? 'active'
+          : params.status === 'rejected'
+            ? 'rejected'
+            : 'canceled';
+      batch.update(doc(db, 'subscriptionRequests', params.syncRequestId), {
+        status: reqStatus,
+        startDate: safeStart,
+        endDate: safeEnd,
+        adminNote: (params.adminNote || 'مزامنة من بوت التليجرام').slice(0, 300),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  } catch {
+    // Best-effort mirror sync; non-fatal in Admin dashboard
   }
 }
 

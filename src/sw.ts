@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
+import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
@@ -11,31 +11,75 @@ declare let self: ServiceWorkerGlobalScope & {
 
 self.skipWaiting();
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.mode === 'navigate') {
-    const url = new URL(req.url);
-    if (url.pathname === '/rep' || url.pathname === '/rep/' || url.searchParams.get('rep') === '1') {
-      event.respondWith(
-        fetch(req)
-          .then((res) => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open('rep-shell-cache').then((cache) => cache.put(req, copy)).catch(() => {});
-            }
-            return res;
-          })
-          .catch(async () => {
-            const cache = await caches.open('rep-shell-cache');
-            return (await cache.match(req)) || (await caches.match('./index.html')) || Response.error();
-          })
-      );
-    }
-  }
-});
-
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
+
+async function getCachedAppShell(req: Request): Promise<Response | undefined> {
+  try {
+    const url = new URL(req.url);
+    if (url.pathname === '/rep' || url.pathname === '/rep/' || url.searchParams.get('rep') === '1') {
+      const repCache = await caches.open('rep-shell-cache');
+      const repHit = await repCache.match(req);
+      if (repHit) return repHit;
+    }
+  } catch {
+    // Ignore URL parse error
+  }
+
+  return (
+    (await matchPrecache('index.html')) ||
+    (await matchPrecache('./index.html')) ||
+    (await matchPrecache('/index.html')) ||
+    (await caches.match('./index.html')) ||
+    (await caches.match('/index.html')) ||
+    (await caches.match('./')) ||
+    (await caches.match('/'))
+  );
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.mode !== 'navigate') return;
+
+  const url = new URL(req.url);
+  if (url.pathname.startsWith('/api/')) return;
+
+  const isRepNav =
+    url.pathname === '/rep' || url.pathname === '/rep/' || url.searchParams.get('rep') === '1';
+
+  event.respondWith(
+    (async () => {
+      const cachedFallback = await getCachedAppShell(req);
+
+      const networkPromise = fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            const targetCache = isRepNav ? 'rep-shell-cache' : 'app-shell-cache';
+            caches.open(targetCache).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => undefined);
+
+      // Avoid hanging on splash screen when mobile network is slow or offline
+      if (cachedFallback) {
+        const fastNetwork = await Promise.race<Response | undefined>([
+          networkPromise,
+          new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 2200)),
+        ]);
+        if (fastNetwork && fastNetwork.ok) return fastNetwork;
+        return cachedFallback;
+      }
+
+      const netRes = await networkPromise;
+      if (netRes) return netRes;
+
+      const lastChance = await caches.match(req);
+      return lastChance || Response.error();
+    })()
+  );
+});
 
 registerRoute(
   /^https:\/\/fonts\.googleapis\.com\/.*/i,

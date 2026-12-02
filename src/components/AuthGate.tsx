@@ -4,7 +4,6 @@ import { Check, CloudDownload, Delete, KeyRound, Lock, Share2, ShieldCheck, Stor
 import type { AppSettings } from '../types/ledger';
 import { DEFAULT_SECURITY_QUESTIONS } from '../types/ledger';
 import { saveAppSettings } from '../db/ledgerDb';
-import { PWAInstallButton } from './PWAInstallButton';
 import { shareCashDashApp, tryEnterFullscreen } from '../utils/fullscreen';
 import { RecoverAccountModal } from './RecoverAccountModal';
 
@@ -561,9 +560,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked, onAcco
             )}
           </AnimatePresence>
         </div>
-
-        {/* Single Install Button + Quick Share Link — ONLY on Lock/Entry Screen */}
-        <PWAInstallButton />
 
         <div className="flex flex-col items-center gap-1 pt-0.5">
           {onAccountRecovered && (

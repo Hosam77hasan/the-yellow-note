@@ -5,7 +5,6 @@ import type { Customer, Invoice, Payment, Product, ReturnRecord, SalesRep } from
 import { computeCustomerBalance } from '../db/ledgerDb';
 import { formatMoney, toLocalYyyyMmDd } from '../utils/formatters';
 import type { AccessState } from '../utils/deviceTrial';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface HomeHubProps {
   products: Product[];
@@ -744,9 +743,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           </div>
         </div>
       </motion.section>
-
-      {/* Direct 1-Tap PWA Install on supported browsers (hidden once installed) */}
-      <PWAInstallButton />
     </div>
   );
 };
