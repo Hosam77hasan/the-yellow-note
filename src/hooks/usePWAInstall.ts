@@ -86,11 +86,15 @@ export function usePWAInstall(scope: string = 'owner') {
       setDeferredPrompt(window.__cdDeferredPrompt);
     }
 
-    // Feature-detect installed related web apps on Chromium/Android
+    // Feature-detect installed related web apps on Chromium/Android (owner app only)
     const navAny = window.navigator as unknown as {
       getInstalledRelatedApps?: () => Promise<Array<{ platform?: string; url?: string }>>;
     };
-    if (!standaloneNow && typeof navAny.getInstalledRelatedApps === 'function') {
+    if (
+      scope === 'owner' &&
+      !standaloneNow &&
+      typeof navAny.getInstalledRelatedApps === 'function'
+    ) {
       navAny
         .getInstalledRelatedApps()
         .then((apps) => {

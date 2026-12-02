@@ -194,6 +194,7 @@ function MerchantOwnerApp() {
 
   const [liveAlert, setLiveAlert] = useState<string | null>(null);
   const lastEffectiveStatusRef = useRef<string | null>(null);
+  const hadPendingInSessionRef = useRef<boolean>(Boolean(loadLocalPendingInfo()?.requestId));
   const [accountEpoch, setAccountEpoch] = useState(0);
   const [showRecoverModal, setShowRecoverModal] = useState(false);
   const [blankAfterLogout, setBlankAfterLogout] = useState<boolean>(() => {
@@ -310,14 +311,30 @@ function MerchantOwnerApp() {
         const pending = loadLocalPendingInfo();
         const targetOrderId = pending?.orderId || pending?.requestId || '';
         if (targetOrderId) {
+          hadPendingInSessionRef.current = true;
           const ord = await checkExternalOrderStatus(targetOrderId);
           if (active && ord.state === 'rejected') {
             setExternalSub(loadCachedLicenseRecord());
-            const msg = ord.reason
-              ? `تم رفض طلب الاشتراك: ${ord.reason}`
-              : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
-            setLiveAlert(msg);
-            showInstantNotification('تحديث طلب الاشتراك', msg);
+            const rejSig = `rejected:${targetOrderId}:${ord.reason || ''}`;
+            let alreadyNotified = '';
+            try {
+              alreadyNotified = localStorage.getItem('cd_notified_sub_sig_v1') || '';
+            } catch {
+              alreadyNotified = '';
+            }
+            if (alreadyNotified !== rejSig) {
+              try {
+                localStorage.setItem('cd_notified_sub_sig_v1', rejSig);
+              } catch {
+                // Ignore
+              }
+              const msg = ord.reason
+                ? `تم رفض طلب الاشتراك: ${ord.reason}`
+                : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
+              setLiveAlert(msg);
+              showInstantNotification('تحديث طلب الاشتراك', msg);
+            }
+            hadPendingInSessionRef.current = false;
             return;
           }
         }
@@ -331,14 +348,32 @@ function MerchantOwnerApp() {
     };
 
     const onLicenseUpdated = (ev: Event) => {
+      if (loadLocalPendingInfo()?.requestId) {
+        hadPendingInSessionRef.current = true;
+      }
       setExternalSub(loadCachedLicenseRecord());
-      const detail = (ev as CustomEvent<{ state?: string; reason?: string }>).detail;
+      const detail = (ev as CustomEvent<{ state?: string; reason?: string; orderId?: string }>).detail;
       if (detail?.state === 'rejected') {
-        const msg = detail.reason
-          ? `تم رفض طلب الاشتراك: ${detail.reason}`
-          : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
-        setLiveAlert(msg);
-        showInstantNotification('تحديث طلب الاشتراك', msg);
+        const rejSig = `rejected:${detail.orderId || ''}:${detail.reason || ''}`;
+        let alreadyNotified = '';
+        try {
+          alreadyNotified = localStorage.getItem('cd_notified_sub_sig_v1') || '';
+        } catch {
+          alreadyNotified = '';
+        }
+        if (alreadyNotified !== rejSig) {
+          try {
+            localStorage.setItem('cd_notified_sub_sig_v1', rejSig);
+          } catch {
+            // Ignore
+          }
+          const msg = detail.reason
+            ? `تم رفض طلب الاشتراك: ${detail.reason}`
+            : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
+          setLiveAlert(msg);
+          showInstantNotification('تحديث طلب الاشتراك', msg);
+        }
+        hadPendingInSessionRef.current = false;
       }
     };
 
@@ -357,6 +392,9 @@ function MerchantOwnerApp() {
     let lastFastCheck = 0;
     const intervalId = setInterval(() => {
       const hasPending = Boolean(loadLocalPendingInfo()?.requestId);
+      if (hasPending) {
+        hadPendingInSessionRef.current = true;
+      }
       const now = Date.now();
       if (hasPending || now - lastFastCheck >= 40_000) {
         lastFastCheck = now;
@@ -379,28 +417,79 @@ function MerchantOwnerApp() {
     [externalSub, mySub]
   );
 
-  // Trigger instant alert + notification on status transitions (active, canceled, rejected)
+  // Trigger instant alert + notification ONLY once per real status transition or pending approval
   useEffect(() => {
     const prev = lastEffectiveStatusRef.current;
     const nextStatus = effectiveSub ? effectiveSub.status : 'none';
+    const subSig = effectiveSub
+      ? `${effectiveSub.status}:${effectiveSub.endDate || ''}:${effectiveSub.lastRequestId || ''}`
+      : 'none';
 
-    if (prev !== null && prev !== nextStatus) {
-      if (nextStatus === 'active' && effectiveSub) {
+    let lastNotifiedSig = '';
+    try {
+      lastNotifiedSig = localStorage.getItem('cd_notified_sub_sig_v1') || '';
+    } catch {
+      lastNotifiedSig = '';
+    }
+
+    const wasWaitingPending =
+      hadPendingInSessionRef.current || Boolean(loadLocalPendingInfo()?.requestId);
+
+    // On initial mount with no pending order, silently record already-active state so app launch never re-notifies
+    if (prev === null) {
+      if (nextStatus === 'active' && !wasWaitingPending && !lastNotifiedSig) {
+        try {
+          localStorage.setItem('cd_notified_sub_sig_v1', subSig);
+        } catch {
+          // Ignore
+        }
+      }
+      lastEffectiveStatusRef.current = nextStatus;
+      return;
+    }
+
+    const isFreshPendingResolution = wasWaitingPending && nextStatus !== 'none';
+    const isGenuineLiveChange = prev !== nextStatus;
+
+    if ((isGenuineLiveChange || isFreshPendingResolution) && subSig !== lastNotifiedSig) {
+      // Do not pop an activation banner if app started with an empty cache and immediately loaded an already-existing active license without a pending request
+      const shouldNotifyActive =
+        nextStatus === 'active' &&
+        Boolean(effectiveSub) &&
+        (wasWaitingPending ||
+          prev === 'canceled' ||
+          prev === 'rejected' ||
+          prev === 'expired' ||
+          Boolean(lastNotifiedSig && lastNotifiedSig !== 'none'));
+
+      if (shouldNotifyActive && effectiveSub) {
         const msg = `تم تفعيل اشتراكك في Cash Dash حتى ${effectiveSub.endDate} ✅`;
         setLiveAlert(msg);
         showInstantNotification('تم تفعيل اشتراك Cash Dash ✅', msg);
+        hadPendingInSessionRef.current = false;
       } else if (nextStatus === 'canceled') {
         const msg = effectiveSub?.adminNote || 'تم إلغاء الاشتراك من لوحة الإدارة.';
         setLiveAlert(msg);
         showInstantNotification('تحديث اشتراك Cash Dash', msg);
+        hadPendingInSessionRef.current = false;
       } else if (nextStatus === 'rejected') {
         const msg = effectiveSub?.adminNote
           ? `تم رفض طلب الاشتراك: ${effectiveSub.adminNote}`
           : 'تم رفض طلب الاشتراك — يرجى مراجعة صورة الدفع.';
         setLiveAlert(msg);
         showInstantNotification('تحديث طلب الاشتراك', msg);
+        hadPendingInSessionRef.current = false;
+      }
+
+      if (nextStatus !== 'none') {
+        try {
+          localStorage.setItem('cd_notified_sub_sig_v1', subSig);
+        } catch {
+          // Ignore
+        }
       }
     }
+
     lastEffectiveStatusRef.current = nextStatus;
   }, [effectiveSub]);
 

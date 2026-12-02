@@ -66,7 +66,7 @@ self.addEventListener('fetch', (event) => {
       if (cachedFallback) {
         const fastNetwork = await Promise.race<Response | undefined>([
           networkPromise,
-          new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 2200)),
+          new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 4000)),
         ]);
         if (fastNetwork && fastNetwork.ok) return fastNetwork;
         return cachedFallback;
@@ -104,7 +104,13 @@ registerRoute(
 );
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    Promise.all([
+      caches.delete('rep-shell-cache'),
+      caches.delete('app-shell-cache'),
+      self.clients.claim(),
+    ])
+  );
 });
 
 interface PushPayload {

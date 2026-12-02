@@ -34,8 +34,6 @@ interface RepWorkspaceProps {
   initialTradeName: string;
 }
 
-const REP_INSTALL_GATE_KEY = 'cd_rep_install_gate_skipped_v1';
-
 export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
   merchantKey,
   repId,
@@ -43,10 +41,11 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
   initialTradeName,
 }) => {
   const repInstallScope = `rep_${repId}`;
+  const repGateSkipKey = `cd_rep_install_gate_skipped_v1_${repId}`;
   const { isInstalled, justInstalled } = usePWAInstall(repInstallScope);
   const [repInstallGateDismissed, setRepInstallGateDismissed] = useState<boolean>(() => {
     try {
-      return sessionStorage.getItem(REP_INSTALL_GATE_KEY) === '1';
+      return sessionStorage.getItem(repGateSkipKey) === '1';
     } catch {
       return false;
     }
@@ -55,7 +54,7 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
 
   const handleDismissInstallGate = () => {
     try {
-      sessionStorage.setItem(REP_INSTALL_GATE_KEY, '1');
+      sessionStorage.setItem(repGateSkipKey, '1');
     } catch {
       // Ignore storage restriction
     }

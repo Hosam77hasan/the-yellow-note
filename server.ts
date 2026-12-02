@@ -637,7 +637,10 @@ async function startServer() {
     });
 
     app.get(['/', '/index.html', '/rep', '/rep/'], async (req, res, next) => {
-      if (req.path === '/rep/') {
+      if (
+        req.path === '/rep/' ||
+        ((req.path === '/' || req.path === '/index.html') && req.query.rep === '1')
+      ) {
         const qsIdx = req.originalUrl.indexOf('?');
         const querySuffix = qsIdx >= 0 ? req.originalUrl.slice(qsIdx) : '';
         return res.redirect(302, `/rep${querySuffix}`);
@@ -675,7 +678,10 @@ async function startServer() {
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath, { index: false }));
     app.get('*', (req, res) => {
-      if (req.path === '/rep/') {
+      if (
+        req.path === '/rep/' ||
+        ((req.path === '/' || req.path === '/index.html') && req.query.rep === '1')
+      ) {
         const qsIdx = req.originalUrl.indexOf('?');
         const querySuffix = qsIdx >= 0 ? req.originalUrl.slice(qsIdx) : '';
         return res.redirect(302, `/rep${querySuffix}`);
