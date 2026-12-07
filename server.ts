@@ -185,6 +185,17 @@ async function startServer() {
     instapay: 'إنستا باي',
   };
 
+  app.use('/api/license', (req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   app.post('/api/license/subscription-request', async (req, res) => {
     try {
       const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -196,7 +207,9 @@ async function startServer() {
       const methodRaw = typeof body.method === 'string' ? body.method.trim() : 'vodafone_cash';
       const method = PAYMENT_METHOD_LABELS[methodRaw] ? methodRaw : 'vodafone_cash';
       const receiptDataUrl =
-        typeof body.receiptDataUrl === 'string' ? body.receiptDataUrl.trim() : '';
+        typeof body.receiptDataUrl === 'string'
+          ? body.receiptDataUrl.trim().replace(/\s+/g, '')
+          : '';
 
       if (!DEVICE_ID_REGEX.test(device)) {
         res.status(400).json({ ok: false, error: 'معرّف الجهاز غير صالح.' });
@@ -245,7 +258,7 @@ async function startServer() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(15_000),
+          signal: AbortSignal.timeout(35_000),
         }
       );
 
@@ -280,7 +293,7 @@ async function startServer() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ device }),
-          signal: AbortSignal.timeout(10_000),
+          signal: AbortSignal.timeout(20_000),
         }
       );
 
@@ -312,7 +325,7 @@ async function startServer() {
         `${LICENSE_SERVER_BASE}/api/apps/${LICENSE_APP_ID}/status/${encodeURIComponent(orderId)}`,
         {
           method: 'GET',
-          signal: AbortSignal.timeout(10_000),
+          signal: AbortSignal.timeout(20_000),
         }
       );
 

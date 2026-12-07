@@ -32,6 +32,7 @@ import {
 import {
   checkExternalLicenseByDevice,
   checkExternalOrderStatus,
+  formatLicenseNetworkError,
   LICENSE_UPDATED_EVENT,
   loadCachedLicenseRecord,
   mergeSubscriptionRecords,
@@ -247,9 +248,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
       setReceiptDataUrl('');
       setInlineError(null);
     } catch (err) {
-      setInlineError(
-        err instanceof Error ? err.message : 'تعذر إرسال الطلب، تأكد من الاتصال بالإنترنت.'
-      );
+      setInlineError(formatLicenseNetworkError(err));
     } finally {
       setSubmitting(false);
     }

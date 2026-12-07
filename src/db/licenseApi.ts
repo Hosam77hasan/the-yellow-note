@@ -214,26 +214,105 @@ function clearPendingLocalStorage(): void {
   }
 }
 
+function resolveProxyUrl(relativeApiPath: string): string {
+  const cleanRel = relativeApiPath.replace(/^\.?\//, '');
+  const base = (import.meta.env.BASE_URL || '/').trim();
+  if (base === './' || base === '.') {
+    return `./${cleanRel}`;
+  }
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${cleanRel}`;
+}
+
+async function fetchWithTimeout(
+  input: string,
+  init: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function formatLicenseNetworkError(err: unknown): string {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return 'لا يوجد اتصال بالإنترنت حالياً. تأكد من الاتصال ثم أعد المحاولة.';
+  }
+  const msg = err instanceof Error ? err.message : '';
+  const name = err instanceof Error ? err.name : '';
+  if (name === 'AbortError' || /timeout|aborted/i.test(msg)) {
+    return 'استغرق الاتصال بسيرفر التراخيص وقتاً طويلاً، يرجى المحاولة مرة أخرى.';
+  }
+  if (
+    !msg ||
+    /failed to fetch|load failed|networkerror|network request failed|cors/i.test(msg)
+  ) {
+    return 'تعذر الاتصال بسيرفر التراخيص حالياً (تحقق من الإنترنت أو افتح التطبيق من رابط السيرفر وتأكد من تفعيل CORS في سيرفر رصيد).';
+  }
+  return msg;
+}
+
 async function fetchProxyWithFallback(
   proxyPath: string,
   directPath: string,
-  init: RequestInit
+  init: RequestInit,
+  timeoutMs = 20_000
 ): Promise<{ res: Response; data: Record<string, unknown> }> {
-  let res: Response | null = null;
+  const resolvedProxy = resolveProxyUrl(proxyPath);
+  let proxyStatus = 0;
+  let proxyWasHtmlOrRedirect = false;
+  let proxyNetworkFailed = false;
+
   try {
-    res = await fetch(proxyPath, init);
-    const ct = res.headers.get('content-type') || '';
+    const res = await fetchWithTimeout(
+      resolvedProxy,
+      { ...init, credentials: 'same-origin' },
+      timeoutMs
+    );
+    proxyStatus = res.status;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
     if (res.status !== 404 && ct.includes('application/json')) {
       const data = (await res.json()) as Record<string, unknown>;
       return { res, data };
     }
+    if (res.redirected || res.type === 'opaqueredirect' || ct.includes('text/html')) {
+      proxyWasHtmlOrRedirect = true;
+    }
   } catch {
-    // Fallback to direct Railway server below if proxy unreachable
+    proxyNetworkFailed = true;
   }
 
-  const directRes = await fetch(`${LICENSE_SERVER_BASE}${directPath}`, init);
-  const directData = (await directRes.json().catch(() => ({}))) as Record<string, unknown>;
-  return { res: directRes, data: directData };
+  try {
+    const directRes = await fetchWithTimeout(
+      `${LICENSE_SERVER_BASE}${directPath}`,
+      { ...init, credentials: 'omit' },
+      timeoutMs
+    );
+    const directData = (await directRes.json().catch(() => ({}))) as Record<string, unknown>;
+    return { res: directRes, data: directData };
+  } catch (directErr) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('لا يوجد اتصال بالإنترنت حالياً. تأكد من الاتصال ثم أعد المحاولة.');
+    }
+    if (proxyStatus === 401 || proxyStatus === 403 || proxyStatus === 302 || proxyWasHtmlOrRedirect) {
+      throw new Error(
+        'انتهت جلسة التطبيق مع السيرفر؛ افتح التطبيق من المتصفح أو حدّث الصفحة ثم أعد إرسال الطلب.'
+      );
+    }
+    if (proxyStatus === 404) {
+      throw new Error(
+        'تعذر إرسال الطلب مباشرة من هذه النسخة لأن سيرفر التراخيص (Railway) لا يدعم CORS حالياً؛ افتح التطبيق من رابط السيرفر أو فعّل CORS في سيرفر رصيد.'
+      );
+    }
+    if (proxyNetworkFailed) {
+      throw new Error(formatLicenseNetworkError(directErr));
+    }
+    throw new Error(formatLicenseNetworkError(directErr));
+  }
 }
 
 export async function submitExternalSubscriptionRequest(params: {
@@ -258,17 +337,18 @@ export async function submitExternalSubscriptionRequest(params: {
     methodLabel,
     amount,
     amountLabel: `${amount} ج.م`,
-    receiptDataUrl: params.receiptDataUrl,
+    receiptDataUrl: params.receiptDataUrl.trim().replace(/\s+/g, ''),
   };
 
   const { res, data } = await fetchProxyWithFallback(
-    './api/license/subscription-request',
+    'api/license/subscription-request',
     `/api/apps/${LICENSE_APP_ID}/subscription-request`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-    }
+    },
+    35_000
   );
 
   if (!res.ok || data.ok === false) {
@@ -294,13 +374,14 @@ export async function checkExternalLicenseByDevice(
   const deviceId = explicitDeviceId || getOrCreateLicenseDeviceId();
 
   const { res, data } = await fetchProxyWithFallback(
-    './api/license/check',
+    'api/license/check',
     `/api/apps/${LICENSE_APP_ID}/check`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ device: deviceId }),
-    }
+    },
+    18_000
   );
 
   if (!res.ok || data.ok === false) {
@@ -460,13 +541,14 @@ export async function fetchExternalLicenseSnapshot(explicitDeviceId: string): Pr
 
   try {
     const { res, data } = await fetchProxyWithFallback(
-      './api/license/check',
+      'api/license/check',
       `/api/apps/${LICENSE_APP_ID}/check`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ device: deviceId }),
-      }
+      },
+      18_000
     );
 
     if (!res.ok || data.ok === false) {
@@ -552,9 +634,10 @@ export async function checkExternalOrderStatus(
   }
 
   const { res, data } = await fetchProxyWithFallback(
-    `./api/license/status/${encodeURIComponent(cleanId)}`,
+    `api/license/status/${encodeURIComponent(cleanId)}`,
     `/api/apps/${LICENSE_APP_ID}/status/${encodeURIComponent(cleanId)}`,
-    { method: 'GET' }
+    { method: 'GET' },
+    18_000
   );
 
   if (!res.ok || data.ok === false) {
