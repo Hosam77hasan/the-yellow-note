@@ -77,23 +77,23 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-md flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
+        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-md flex-col rounded-t-3xl sm:rounded-3xl text-[#111827] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[#111827]/10 px-4 py-3">
           <div className="flex items-center gap-2">
             {mode === 'prompt' ? (
-              <Sparkles className="h-5 w-5 text-[#EAB308]" />
+              <Sparkles className="h-5 w-5 text-amber-700" />
             ) : (
-              <Rocket className="h-5 w-5 text-[#6CC497]" />
+              <Rocket className="h-5 w-5 text-[#15803d]" />
             )}
-            <h2 className="text-sm sm:text-base font-extrabold text-white">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#111827]">
               {mode === 'prompt' ? 'وضع المعاينة والبدء' : 'ابدأ العمل الآن مع Cash Dash'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10"
+            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-[#111827]/[0.06]"
             aria-label="إغلاق"
           >
             <X className="h-4 w-4" />
@@ -103,7 +103,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
           {mode === 'prompt' ? (
             <div className="space-y-4 text-center">
-              <div className="rounded-2xl border border-[#EAB308]/35 bg-[#EAB308]/10 p-3.5 text-xs sm:text-sm text-[#FEF08A] font-bold leading-relaxed">
+              <div className="rounded-2xl border border-amber-400/60 bg-amber-50 p-3.5 text-xs sm:text-sm text-amber-900 font-bold leading-relaxed">
                 {actionLabel
                   ? `لا يمكن "${actionLabel}" هنا — اذهب للشاشة الرئيسية واضغط على زر «ابدأ العمل الآن مع Cash Dash».`
                   : 'اذهب للشاشة الرئيسية واضغط على زر «ابدأ العمل الآن مع Cash Dash».'}
@@ -132,7 +132,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                   <button
                     type="button"
                     onClick={onOpenRecovery}
-                    className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#6CC497] flex items-center justify-center gap-1.5 border border-[#6CC497]/30"
+                    className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#15803d] flex items-center justify-center gap-1.5 border border-[#1faa53]/35"
                   >
                     <CloudDownload className="h-4 w-4" />
                     <span>لدي حساب سابق — استرجاع من جهاز آخر</span>
@@ -141,7 +141,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="glass-key w-full min-h-[40px] rounded-2xl text-xs font-bold text-[#B6C9BD]"
+                  className="glass-key w-full min-h-[40px] rounded-2xl text-xs font-bold text-[#374151]"
                 >
                   إغلاق
                 </button>
@@ -149,13 +149,13 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div className="rounded-xl border border-[#EAB308]/35 bg-[#EAB308]/10 px-3 py-2 text-[11px] font-bold text-[#FEF08A] text-center leading-relaxed">
+              <div className="rounded-xl border border-amber-400/60 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900 text-center leading-relaxed">
                 سيتم تصفير جميع الفواتير والعملاء والأصناف السابقة نهائياً لتبدأ عملك من الصفر باحترافية.
               </div>
 
               <div>
-                <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#B6C9BD] mb-1">
-                  <Store className="h-3.5 w-3.5 text-[#6CC497]" />
+                <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#374151] mb-1">
+                  <Store className="h-3.5 w-3.5 text-[#15803d]" />
                   <span>اسم التجارة أو المحل (يظهر على الفواتير) *</span>
                 </label>
                 <input
@@ -165,12 +165,12 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                   value={tradeName}
                   onChange={(e) => setTradeName(e.target.value)}
                   placeholder="مثال: تجارة البركة — الحاج أحمد"
-                  className="w-full min-h-[42px] rounded-xl border border-white/15 bg-[#0C1510] px-3.5 text-sm font-bold text-[#E8F0EC] placeholder:text-[#748C7E] focus:border-[#6CC497] outline-none"
+                  className="w-full min-h-[42px] rounded-xl border border-[#111827]/14 bg-white/88 px-3.5 text-sm font-bold text-[#111827] placeholder:text-[#6b7280] focus:border-[#1faa53] outline-none"
                 />
               </div>
 
               <div className="space-y-2 text-center">
-                <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#6CC497]">
+                <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#15803d]">
                   <Lock className="h-3.5 w-3.5" />
                   <span>اختر باسوورد سريع (4 أرقام) *</span>
                 </div>
@@ -182,7 +182,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                       className={`h-3.5 w-3.5 rounded-full border-2 transition ${
                         idx < pinCode.length
                           ? 'border-[#6CC497] bg-[#6CC497] scale-110'
-                          : 'border-white/25 bg-white/5'
+                          : 'border-[#111827]/20 bg-[#f9fafb]/65'
                       }`}
                     />
                   ))}
@@ -194,7 +194,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                       key={d}
                       type="button"
                       onClick={() => handleTapDigit(d)}
-                      className="glass-key h-10 rounded-xl font-num text-base font-extrabold text-white"
+                      className="glass-key h-10 rounded-xl font-num text-base font-extrabold text-[#111827]"
                     >
                       {d}
                     </button>
@@ -203,14 +203,14 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleTapDigit('0')}
-                    className="glass-key h-10 rounded-xl font-num text-base font-extrabold text-white"
+                    className="glass-key h-10 rounded-xl font-num text-base font-extrabold text-[#111827]"
                   >
                     0
                   </button>
                   <button
                     type="button"
                     onClick={handleBackspace}
-                    className="glass-key h-10 rounded-xl text-[#8CA697] hover:text-white flex items-center justify-center"
+                    className="glass-key h-10 rounded-xl text-[#4b5563] hover:text-[#111827] flex items-center justify-center"
                     aria-label="مسح"
                   >
                     <Delete className="h-4 w-4" />
@@ -218,20 +218,20 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                 </div>
               </div>
 
-              <label className="flex items-start gap-2 rounded-xl border border-white/10 bg-black/25 p-2.5 cursor-pointer text-right">
+              <label className="flex items-start gap-2 rounded-xl border border-[#111827]/10 bg-[#f9fafb]/60 p-2.5 cursor-pointer text-right">
                 <input
                   type="checkbox"
                   checked={keepStarterCategories}
                   onChange={(e) => setKeepStarterCategories(e.target.checked)}
                   className="mt-0.5 h-4 w-4 accent-[#6CC497]"
                 />
-                <span className="text-[11px] font-semibold text-[#B6C9BD] leading-snug">
+                <span className="text-[11px] font-semibold text-[#374151] leading-snug">
                   الاحتفاظ بأسماء الأقسام الجاهزة فقط (أجبان، لحوم، ألبان، بقالة) بدون أي فواتير أو عملاء
                 </span>
               </label>
 
               {errorText && (
-                <p className="rounded-xl border border-rose-400/40 bg-rose-950/40 p-2 text-xs font-bold text-rose-200 text-center">
+                <p className="rounded-xl border border-rose-300 bg-rose-50 p-2 text-xs font-bold text-rose-800 text-center">
                   {errorText}
                 </p>
               )}
@@ -249,7 +249,7 @@ export const RealSetupModal: React.FC<RealSetupModalProps> = ({
                 <button
                   type="button"
                   onClick={onOpenRecovery}
-                  className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#6CC497] flex items-center justify-center gap-1.5 border border-[#6CC497]/30"
+                  className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#15803d] flex items-center justify-center gap-1.5 border border-[#1faa53]/35"
                 >
                   <CloudDownload className="h-4 w-4" />
                   <span>لدي حساب سابق (نقل حسابي من جهاز آخر)</span>

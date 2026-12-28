@@ -748,33 +748,33 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col w-full h-[100dvh] bg-[#0A110D] text-[#E8F0EC] overflow-hidden">
+    <div className="fixed inset-0 z-[60] flex flex-col w-full h-[100dvh] cd-app-bg text-[#111827] overflow-hidden">
       {/* Subtle Muted Olive Ambient Backdrop */}
       <div className="pointer-events-none fixed inset-0">
-        <div className="absolute -top-28 right-1/4 h-72 w-72 rounded-full bg-[#1E4D36]/18 blur-[120px]" />
+        <div className="absolute -top-28 right-1/4 h-72 w-72 rounded-full bg-[#1faa53]/12 blur-[120px]" />
         <div className="absolute bottom-10 left-1/5 h-64 w-64 rounded-full bg-[#163828]/14 blur-[110px]" />
       </div>
 
       {/* Full-Screen Top Header */}
-      <header className="relative z-10 shrink-0 border-b border-white/10 bg-[#0A110D]/95 backdrop-blur-xl pt-safe">
+      <header className="relative z-10 shrink-0 border-b border-[#111827]/10 bg-white/85 backdrop-blur-xl backdrop-blur-xl pt-safe">
         <div className="mx-auto w-full max-w-5xl px-3.5 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onClose}
-              className="glass-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-white shrink-0"
+              className="glass-key min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-[#111827] shrink-0"
               aria-label="رجوع"
             >
-              <ArrowRight className="h-4 w-4 text-[#6CC497]" />
+              <ArrowRight className="h-4 w-4 text-[#15803d]" />
               <span>رجوع</span>
             </button>
             <div className="flex items-center gap-2 min-w-0">
-              <Shield className="h-5 w-5 text-[#EAB308] shrink-0" />
+              <Shield className="h-5 w-5 text-amber-700 shrink-0" />
               <div className="min-w-0">
-                <h2 className="text-sm sm:text-base font-extrabold text-[#E8F0EC] truncate">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
                   لوحة إدارة عملاء Cash Dash
                 </h2>
-                <p className="text-[11px] text-[#8CA697] truncate">
+                <p className="text-[11px] text-[#4b5563] truncate">
                   بيانات العملاء، تواريخ الاشتراكات، والمتابعة عبر واتساب
                 </p>
               </div>
@@ -787,7 +787,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                 type="button"
                 disabled={syncingBot}
                 onClick={() => loadExtraAdminData(true)}
-                className="glass-key min-h-[36px] inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-[#6CC497] disabled:opacity-50"
+                className="glass-key min-h-[36px] inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-[#15803d] disabled:opacity-50"
                 aria-label="مزامنة وتحديث"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${syncingBot ? 'animate-spin' : ''}`} />
@@ -799,7 +799,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-[#111827]/[0.06]"
               aria-label="إغلاق"
             >
               <X className="h-4 w-4" />
@@ -817,10 +817,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
               className="my-auto mx-auto w-full max-w-md py-8 text-center space-y-5"
             >
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FACC15]/15 border border-[#FACC15]/40 shadow-lg">
-                <KeyRound className="h-8 w-8 text-[#FACC15]" />
+                <KeyRound className="h-8 w-8 text-amber-700" />
               </div>
               <div>
-                <h3 className="text-lg sm:text-xl font-extrabold text-[#ECFDF5]">
+                <h3 className="text-lg sm:text-xl font-extrabold text-[#111827]">
                   دخول لوحة الإدارة
                 </h3>
                 <p className="text-xs sm:text-sm text-[#A7F3D0]/75 mt-1">
@@ -828,7 +828,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                 </p>
               </div>
               {passcodeError && (
-                <p className="rounded-xl border border-rose-400/40 bg-rose-950/40 px-3 py-2.5 text-xs font-bold text-rose-200">
+                <p className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-800">
                   {passcodeError}
                 </p>
               )}
@@ -840,7 +840,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                 value={passcodeInput}
                 onChange={(e) => setPasscodeInput(e.target.value)}
                 placeholder="أدخل الباسورد..."
-                className="w-full min-h-[52px] rounded-2xl border border-[#FACC15]/40 bg-black/55 px-4 text-center font-num text-2xl font-extrabold tracking-widest text-[#FACC15] outline-none focus:border-[#4ADE80]"
+                className="w-full min-h-[52px] rounded-2xl border border-[#FACC15]/40 bg-black/55 px-4 text-center font-num text-2xl font-extrabold tracking-widest text-amber-700 outline-none focus:border-[#4ADE80]"
               />
               <button
                 type="submit"
@@ -851,22 +851,22 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
               </button>
             </form>
           ) : checking ? (
-            <div className="my-auto py-16 text-center text-sm font-bold text-[#FACC15]">
+            <div className="my-auto py-16 text-center text-sm font-bold text-amber-700">
               جاري التحقق من جلسة قاعدة البيانات...
             </div>
           ) : !user ? (
             <div className="my-auto mx-auto w-full max-w-md py-8 text-center space-y-4">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/35">
-                <Shield className="h-8 w-8 text-[#6CC497]" />
+                <Shield className="h-8 w-8 text-[#15803d]" />
               </div>
-              <p className="text-base font-extrabold text-[#ECFDF5]">
+              <p className="text-base font-extrabold text-[#111827]">
                 اربط جلسة الأدمن بحساب جوجل المعتمد (مرة واحدة على هذا الجهاز)
               </p>
               <p className="text-xs sm:text-sm text-[#A7F3D0]/75 leading-relaxed">
                 لضمان حماية بيانات العملاء وقواعد بيانات Firebase من أي دخول غير مصرح به.
               </p>
               {statusMsg && (
-                <p className="rounded-xl border border-rose-400/40 bg-rose-950/40 px-3 py-2 text-xs font-bold text-rose-200">
+                <p className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">
                   {statusMsg}
                 </p>
               )}
@@ -896,7 +896,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
             </div>
           ) : !isAdmin ? (
             <div className="my-auto mx-auto w-full max-w-md py-8 text-center space-y-4">
-              <p className="text-sm sm:text-base font-extrabold text-rose-300">
+              <p className="text-sm sm:text-base font-extrabold text-rose-700">
                 الحساب الحالي ({user.email}) غير مسجل كأدمن.
               </p>
               <button
@@ -911,72 +911,72 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
           ) : (
             <>
               {statusMsg && (
-                <div className="rounded-2xl border border-[#4ADE80]/50 bg-[#22C55E]/15 p-3 text-xs font-bold text-[#86EFAC]">
+                <div className="rounded-2xl border border-[#4ADE80]/50 bg-[#22C55E]/15 p-3 text-xs font-bold text-[#15803d]">
                   {statusMsg}
                 </div>
               )}
 
               {/* Top Summary KPIs */}
               <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 space-y-1">
-                  <div className="flex items-center justify-between text-xs text-[#9AB3A4]">
+                <div className="rounded-2xl border border-[#111827]/10 bg-[#f3f4f6]/75 p-3.5 space-y-1">
+                  <div className="flex items-center justify-between text-xs text-[#4b5563]">
                     <span>إجمالي العملاء</span>
-                    <Users className="h-4 w-4 text-[#6CC497]" />
+                    <Users className="h-4 w-4 text-[#15803d]" />
                   </div>
-                  <p className="font-num tabular-nums text-2xl font-extrabold text-white">
+                  <p className="font-num tabular-nums text-2xl font-extrabold text-[#111827]">
                     {customerMetrics.totalCustomers}
                   </p>
                   {customerMetrics.registeredStores > 0 && (
-                    <p className="font-num text-[11px] text-[#8CA697]">
+                    <p className="font-num text-[11px] text-[#4b5563]">
                       من {customerMetrics.registeredStores} متجر مسجل بالتطبيق
                     </p>
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 space-y-1">
-                  <div className="flex items-center justify-between text-xs text-[#9AB3A4]">
+                <div className="rounded-2xl border border-[#111827]/10 bg-[#f3f4f6]/75 p-3.5 space-y-1">
+                  <div className="flex items-center justify-between text-xs text-[#4b5563]">
                     <span>اشتراكات سارية</span>
-                    <CheckCircle2 className="h-4 w-4 text-[#4ADE80]" />
+                    <CheckCircle2 className="h-4 w-4 text-[#15803d]" />
                   </div>
-                  <p className="font-num tabular-nums text-2xl font-extrabold text-[#4ADE80]">
+                  <p className="font-num tabular-nums text-2xl font-extrabold text-[#15803d]">
                     {customerMetrics.activeTotal}
                   </p>
-                  <p className="text-[11px] text-[#8CA697]">نشط ويعمل حالياً</p>
+                  <p className="text-[11px] text-[#4b5563]">نشط ويعمل حالياً</p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 space-y-1">
-                  <div className="flex items-center justify-between text-xs text-[#9AB3A4]">
+                <div className="rounded-2xl border border-[#111827]/10 bg-[#f3f4f6]/75 p-3.5 space-y-1">
+                  <div className="flex items-center justify-between text-xs text-[#4b5563]">
                     <span>ينتهي خلال 7 أيام</span>
-                    <Calendar className="h-4 w-4 text-[#FACC15]" />
+                    <Calendar className="h-4 w-4 text-amber-700" />
                   </div>
-                  <p className="font-num tabular-nums text-2xl font-extrabold text-[#FACC15]">
+                  <p className="font-num tabular-nums text-2xl font-extrabold text-amber-700">
                     {customerMetrics.expiringSoon}
                   </p>
-                  <p className="text-[11px] text-[#8CA697]">يستحق التذكير بالتجديد</p>
+                  <p className="text-[11px] text-[#4b5563]">يستحق التذكير بالتجديد</p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 space-y-1">
-                  <div className="flex items-center justify-between text-xs text-[#9AB3A4]">
+                <div className="rounded-2xl border border-[#111827]/10 bg-[#f3f4f6]/75 p-3.5 space-y-1">
+                  <div className="flex items-center justify-between text-xs text-[#4b5563]">
                     <span>منتهي / متابعة واتساب</span>
-                    <MessageCircle className="h-4 w-4 text-rose-300" />
+                    <MessageCircle className="h-4 w-4 text-rose-700" />
                   </div>
-                  <p className="font-num tabular-nums text-2xl font-extrabold text-rose-300">
+                  <p className="font-num tabular-nums text-2xl font-extrabold text-rose-700">
                     {customerMetrics.expiredOrFollowUp}
                   </p>
-                  <p className="text-[11px] text-[#8CA697]">انتهى أو لم يُجدد بعد</p>
+                  <p className="text-[11px] text-[#4b5563]">انتهى أو لم يُجدد بعد</p>
                 </div>
               </section>
 
               {/* Admin Tabs */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1.5 rounded-2xl bg-black/40 p-1 border border-emerald-400/20 flex-wrap">
+                <div className="flex items-center gap-1.5 rounded-2xl bg-[#f3f4f6]/75 p-1 border border-emerald-400/20 flex-wrap">
                   <button
                     type="button"
                     onClick={() => setTab('customers')}
                     className={`min-h-[38px] rounded-xl px-3.5 text-xs font-extrabold transition ${
                       tab === 'customers'
                         ? 'bg-[#FACC15] text-[#050D09]'
-                        : 'text-[#D1FAE5] hover:bg-white/5'
+                        : 'text-[#D1FAE5] hover:bg-[#111827]/[0.04]'
                     }`}
                   >
                     العملاء والاشتراكات ({mergedCustomers.length})
@@ -987,7 +987,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                     className={`min-h-[38px] rounded-xl px-3.5 text-xs font-extrabold transition ${
                       tab === 'requests'
                         ? 'bg-[#FACC15] text-[#050D09]'
-                        : 'text-[#D1FAE5] hover:bg-white/5'
+                        : 'text-[#D1FAE5] hover:bg-[#111827]/[0.04]'
                     }`}
                   >
                     سجل الطلبات ({pendingCount > 0 ? `${pendingCount} معلق` : requests.length})
@@ -998,7 +998,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                     className={`min-h-[38px] rounded-xl px-3.5 text-xs font-extrabold transition ${
                       tab === 'settings'
                         ? 'bg-[#FACC15] text-[#050D09]'
-                        : 'text-[#D1FAE5] hover:bg-white/5'
+                        : 'text-[#D1FAE5] hover:bg-[#111827]/[0.04]'
                     }`}
                   >
                     أرقام الدفع والمشرفين
@@ -1010,7 +1010,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                   <button
                     type="button"
                     onClick={() => signOut(auth)}
-                    className="text-rose-300 underline font-bold"
+                    className="text-rose-700 underline font-bold"
                   >
                     خروج
                   </button>
@@ -1022,13 +1022,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                 <div className="space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                     <div className="relative flex-1">
-                      <Search className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8CA697]" />
+                      <Search className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4b5563]" />
                       <input
                         type="text"
                         value={customerQuery}
                         onChange={(e) => setCustomerQuery(e.target.value)}
                         placeholder="ابحث باسم العميل، المحل، أو رقم الهاتف..."
-                        className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/45 pr-9 pl-3 text-xs sm:text-sm text-[#ECFDF5] outline-none focus:border-[#6CC497]"
+                        className="w-full min-h-[42px] rounded-xl border border-[#111827]/14 bg-[#f3f4f6]/80 pr-9 pl-3 text-xs sm:text-sm text-[#111827] outline-none focus:border-[#1faa53]"
                       />
                     </div>
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -1048,8 +1048,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                           onClick={() => setCustomerFilter(key)}
                           className={`min-h-[36px] rounded-xl px-3 text-xs font-bold whitespace-nowrap transition ${
                             customerFilter === key
-                              ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
-                              : 'glass-key text-[#E8F0EC]'
+                              ? 'bg-[#111827] text-white border border-[#111827]'
+                              : 'glass-key text-[#111827]'
                           }`}
                         >
                           {label}
@@ -1087,7 +1087,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
 
                         const statusColorClass =
                           item.effectiveStatus === 'active'
-                            ? 'text-[#4ADE80]'
+                            ? 'text-[#15803d]'
                             : item.effectiveStatus === 'expiring_soon'
                               ? 'text-[#FACC15]'
                               : item.effectiveStatus === 'expired' ||
@@ -1100,18 +1100,18 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                         return (
                           <div
                             key={item.clientKey}
-                            className="rounded-2xl border border-white/12 bg-black/40 p-4 space-y-3"
+                            className="rounded-2xl border border-[#111827]/14 bg-[#f3f4f6]/75 p-4 space-y-3"
                           >
                             {/* Header: Name + Plan Metadata + Status */}
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
-                                <h3 className="text-base font-extrabold text-[#ECFDF5] truncate">
+                                <h3 className="text-base font-extrabold text-[#111827] truncate">
                                   {item.tradeName}
                                 </h3>
-                                <div className="flex items-center flex-wrap gap-1.5 text-xs text-[#9BB3A4] mt-0.5">
+                                <div className="flex items-center flex-wrap gap-1.5 text-xs text-[#4b5563] mt-0.5">
                                   <span>{SUBSCRIPTION_PLANS[item.planType]?.title}</span>
                                   <span aria-hidden="true">·</span>
-                                  <span className="font-num tabular-nums font-bold text-[#D1FAE5]">
+                                  <span className="font-num tabular-nums font-bold text-[#166534]">
                                     {item.amount} ج.م
                                   </span>
                                 </div>
@@ -1123,16 +1123,16 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                             </div>
 
                             {/* Phone & Direct WhatsApp / Call Follow-Up */}
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-white/8 pt-2.5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#111827]/10 pt-2.5">
                               <div className="flex items-center gap-2 text-xs">
-                                <Phone className="h-3.5 w-3.5 text-[#6CC497] shrink-0" />
-                                <span className="text-[#9AB3A4]">رقم العميل:</span>
+                                <Phone className="h-3.5 w-3.5 text-[#15803d] shrink-0" />
+                                <span className="text-[#4b5563]">رقم العميل:</span>
                                 {item.customerPhone ? (
-                                  <span className="font-num tabular-nums font-extrabold text-[#FACC15]">
+                                  <span className="font-num tabular-nums font-extrabold text-amber-700">
                                     {item.customerPhone}
                                   </span>
                                 ) : (
-                                  <span className="text-[#8CA697]">غير مسجل</span>
+                                  <span className="text-[#4b5563]">غير مسجل</span>
                                 )}
                               </div>
 
@@ -1152,9 +1152,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                                   {cleanTel && (
                                     <a
                                       href={`tel:${cleanTel}`}
-                                      className="glass-key min-h-[36px] rounded-xl px-3 text-xs font-bold text-[#DCECE3] inline-flex items-center gap-1.5"
+                                      className="glass-key min-h-[36px] rounded-xl px-3 text-xs font-bold text-[#1f2937] inline-flex items-center gap-1.5"
                                     >
-                                      <Phone className="h-3.5 w-3.5 text-[#6CC497]" />
+                                      <Phone className="h-3.5 w-3.5 text-[#15803d]" />
                                       <span>اتصال</span>
                                     </a>
                                   )}
@@ -1163,21 +1163,21 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                             </div>
 
                             {/* Exact Start Date / End Date / Time Status Strip */}
-                            <div className="grid grid-cols-3 gap-2 border-t border-white/8 pt-2.5 text-xs">
+                            <div className="grid grid-cols-3 gap-2 border-t border-[#111827]/10 pt-2.5 text-xs">
                               <div className="min-w-0">
-                                <span className="block text-[10px] text-[#8CA697]">بداية الاشتراك</span>
-                                <p className="font-num tabular-nums font-bold text-[#E8F0EC] mt-0.5 truncate">
+                                <span className="block text-[10px] text-[#4b5563]">بداية الاشتراك</span>
+                                <p className="font-num tabular-nums font-bold text-[#111827] mt-0.5 truncate">
                                   {item.startDate || '—'}
                                 </p>
                               </div>
                               <div className="min-w-0">
-                                <span className="block text-[10px] text-[#8CA697]">انتهاء الاشتراك</span>
-                                <p className="font-num tabular-nums font-bold text-[#FACC15] mt-0.5 truncate">
+                                <span className="block text-[10px] text-[#4b5563]">انتهاء الاشتراك</span>
+                                <p className="font-num tabular-nums font-bold text-amber-700 mt-0.5 truncate">
                                   {item.endDate || '—'}
                                 </p>
                               </div>
                               <div className="min-w-0">
-                                <span className="block text-[10px] text-[#8CA697]">المتبقي / الحالة</span>
+                                <span className="block text-[10px] text-[#4b5563]">المتبقي / الحالة</span>
                                 <p className={`font-num tabular-nums font-bold mt-0.5 truncate ${statusColorClass}`}>
                                   {item.timeSummaryText}
                                 </p>
@@ -1185,13 +1185,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                             </div>
 
                             {/* Admin Quick Controls */}
-                            <div className="flex items-center justify-between gap-2 flex-wrap border-t border-white/8 pt-2.5">
+                            <div className="flex items-center justify-between gap-2 flex-wrap border-t border-[#111827]/10 pt-2.5">
                               <div className="flex items-center gap-2 flex-wrap">
                                 {item.latestRequest?.receiptProof && (
                                   <button
                                     type="button"
                                     onClick={() => openReceiptLightbox(item.latestRequest!.receiptProof)}
-                                    className="glass-key min-h-[36px] rounded-xl px-3 text-xs font-bold text-[#FACC15] inline-flex items-center gap-1.5"
+                                    className="glass-key min-h-[36px] rounded-xl px-3 text-xs font-bold text-amber-700 inline-flex items-center gap-1.5"
                                   >
                                     <Eye className="h-3.5 w-3.5" />
                                     <span>عرض الإيصال</span>
@@ -1201,7 +1201,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                                   type="button"
                                   disabled={busyId === item.clientKey}
                                   onClick={() => handleCustomerQuickAction(item, 'activate_6m')}
-                                  className="glass-key min-h-[36px] rounded-xl px-3 text-xs font-bold text-[#6CC497] inline-flex items-center gap-1 disabled:opacity-40"
+                                  className="glass-key min-h-[36px] rounded-xl px-3 text-xs font-bold text-[#15803d] inline-flex items-center gap-1 disabled:opacity-40"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                   <span>
@@ -1228,7 +1228,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                                   type="button"
                                   disabled={busyId === item.clientKey}
                                   onClick={() => handleCustomerQuickAction(item, 'cancel')}
-                                  className="glass-key min-h-[36px] rounded-xl px-3 text-xs font-bold text-amber-300 inline-flex items-center gap-1 disabled:opacity-40"
+                                  className="glass-key min-h-[36px] rounded-xl px-3 text-xs font-bold text-amber-800 inline-flex items-center gap-1 disabled:opacity-40"
                                 >
                                   <Ban className="h-3.5 w-3.5" />
                                   <span>إيقاف الاشتراك</span>
@@ -1263,8 +1263,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                         onClick={() => setStatusFilter(key)}
                         className={`min-h-[34px] rounded-xl px-3 text-xs font-bold whitespace-nowrap ${
                           statusFilter === key
-                            ? 'bg-[#255C40] text-white border border-[#6CC497]/35'
-                            : 'glass-key text-[#E8F0EC]'
+                            ? 'bg-[#111827] text-white border border-[#111827]'
+                            : 'glass-key text-[#111827]'
                         }`}
                       >
                         {label}
@@ -1289,7 +1289,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                         return (
                           <div
                             key={req.id}
-                            className="relative rounded-2xl border border-emerald-400/25 bg-black/40 p-4 space-y-3"
+                            className="relative rounded-2xl border border-emerald-400/25 bg-[#f3f4f6]/75 p-4 space-y-3"
                           >
                             {/* Top-left X Delete Card Button */}
                             <button
@@ -1298,19 +1298,19 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                               onClick={() => handleDeleteRequestCard(req)}
                               title="مسح وإغلاق الكارت"
                               aria-label="مسح وإغلاق الكارت"
-                              className="absolute top-3 left-3 flex h-8 w-8 items-center justify-center rounded-full border border-rose-400/35 bg-rose-950/50 text-rose-300 hover:bg-rose-600 hover:text-white transition disabled:opacity-40"
+                              className="absolute top-3 left-3 flex h-8 w-8 items-center justify-center rounded-full border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition disabled:opacity-40"
                             >
                               <X className="h-4 w-4" />
                             </button>
 
                             <div className="flex items-start justify-between gap-3 pl-10">
                               <div>
-                                <h3 className="text-base font-extrabold text-[#ECFDF5]">
+                                <h3 className="text-base font-extrabold text-[#111827]">
                                   {req.tradeName}
                                 </h3>
                                 <div className="flex items-center flex-wrap gap-2 text-xs text-[#A7F3D0]/85 mt-0.5">
                                   <span>هاتف العميل:</span>
-                                  <span className="font-num tabular-nums font-bold text-[#FACC15]">
+                                  <span className="font-num tabular-nums font-bold text-amber-700">
                                     {req.customerPhone}
                                   </span>
                                   {reqWa && (
@@ -1318,40 +1318,40 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                                       href={reqWa}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 text-[#4ADE80] underline font-bold"
+                                      className="inline-flex items-center gap-1 text-[#15803d] underline font-bold"
                                     >
                                       <MessageCircle className="h-3.5 w-3.5" />
                                       <span>واتساب</span>
                                     </a>
                                   )}
                                 </div>
-                                <p className="text-xs font-bold mt-1 text-[#4ADE80]">
+                                <p className="text-xs font-bold mt-1 text-[#15803d]">
                                   {SUBSCRIPTION_PLANS[req.planType]?.title} ·{' '}
                                   <span className="font-num tabular-nums">{req.amount} ج.م</span>
                                 </p>
                                 {req.startDate && req.endDate && (
-                                  <p className="text-[11px] text-[#D1FAE5] mt-1">
+                                  <p className="text-[11px] text-[#166534] mt-1">
                                     الصلاحية:{' '}
                                     <span className="font-num tabular-nums">{req.startDate}</span> إلى{' '}
-                                    <span className="font-num tabular-nums text-[#FACC15]">
+                                    <span className="font-num tabular-nums text-amber-700">
                                       {req.endDate}
                                     </span>
                                   </p>
                                 )}
                                 {req.adminNote && (
-                                  <p className="text-[11px] text-amber-300 mt-1">{req.adminNote}</p>
+                                  <p className="text-[11px] text-amber-800 mt-1">{req.adminNote}</p>
                                 )}
                               </div>
 
                               <span
                                 className={`text-xs font-extrabold shrink-0 ${
                                   req.status === 'active'
-                                    ? 'text-[#4ADE80]'
+                                    ? 'text-[#15803d]'
                                     : req.status === 'canceled'
-                                      ? 'text-amber-300'
+                                      ? 'text-amber-800'
                                       : req.status === 'rejected'
-                                        ? 'text-rose-300'
-                                        : 'text-[#FACC15]'
+                                        ? 'text-rose-700'
+                                        : 'text-amber-700'
                                 }`}
                               >
                                 {req.status === 'active'
@@ -1369,7 +1369,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                               <button
                                 type="button"
                                 onClick={() => openReceiptLightbox(req.receiptProof)}
-                                className="inline-flex items-center gap-2 rounded-xl border border-[#FACC15]/40 bg-black/50 px-3 py-2 text-xs font-bold text-[#FACC15] hover:bg-black/70"
+                                className="inline-flex items-center gap-2 rounded-xl border border-[#FACC15]/40 bg-black/50 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-black/70"
                               >
                                 <img
                                   src={req.receiptProof}
@@ -1407,7 +1407,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                                     type="button"
                                     disabled={busyId === req.id}
                                     onClick={() => handleCancelFromRequest(req)}
-                                    className="glass-key min-h-[38px] rounded-xl px-3 text-xs font-bold text-amber-300 inline-flex items-center gap-1 disabled:opacity-40"
+                                    className="glass-key min-h-[38px] rounded-xl px-3 text-xs font-bold text-amber-800 inline-flex items-center gap-1 disabled:opacity-40"
                                   >
                                     <Ban className="h-3.5 w-3.5" />
                                     <span>إيقاف الاشتراك</span>
@@ -1420,7 +1420,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                                     setRejectTarget(req);
                                     setRejectReason('صورة الدفع غير صحيحة أو غير مطابقة');
                                   }}
-                                  className="glass-key min-h-[38px] rounded-xl px-3 text-xs font-bold text-rose-300 inline-flex items-center gap-1 disabled:opacity-40"
+                                  className="glass-key min-h-[38px] rounded-xl px-3 text-xs font-bold text-rose-700 inline-flex items-center gap-1 disabled:opacity-40"
                                 >
                                   <XCircle className="h-3.5 w-3.5" />
                                   <span>رفض</span>
@@ -1441,9 +1441,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                   {/* Edit Payment Numbers, Admin WhatsApp & Company Social Links */}
                   <form
                     onSubmit={handleSavePaymentConfig}
-                    className="rounded-2xl border border-[#FACC15]/30 bg-black/40 p-4 space-y-3"
+                    className="rounded-2xl border border-[#FACC15]/30 bg-[#f3f4f6]/75 p-4 space-y-3"
                   >
-                    <h3 className="text-sm font-extrabold text-[#FACC15]">
+                    <h3 className="text-sm font-extrabold text-amber-700">
                       أرقام الاستلام وروابط شركة Emperor Software Development
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1458,7 +1458,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                           onChange={(e) =>
                             setPaymentConfig((p) => ({ ...p, instapayNumber: e.target.value }))
                           }
-                          className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 font-num text-xs text-[#FACC15]"
+                          className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 font-num text-xs text-amber-700"
                         />
                       </div>
                       <div>
@@ -1475,7 +1475,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                               vodafoneCashNumber: e.target.value,
                             }))
                           }
-                          className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 font-num text-xs text-[#FACC15]"
+                          className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 font-num text-xs text-amber-700"
                         />
                       </div>
                       <div>
@@ -1493,18 +1493,18 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                             }))
                           }
                           placeholder="01xxxxxxxxx"
-                          className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 font-num text-xs text-[#4ADE80]"
+                          className="w-full min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 font-num text-xs text-[#15803d]"
                         />
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-white/10 space-y-2.5">
-                      <p className="text-[11px] font-extrabold text-[#6CC497]">
+                    <div className="pt-2 border-t border-[#111827]/10 space-y-2.5">
+                      <p className="text-[11px] font-extrabold text-[#15803d]">
                         روابط صفحة «من نحن» (Emperor Software Development):
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                          <label className="block text-[11px] font-bold text-[#374151] mb-1">
                             رابط صفحة فيسبوك (Facebook)
                           </label>
                           <input
@@ -1515,11 +1515,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                               setPaymentConfig((p) => ({ ...p, facebookUrl: e.target.value }))
                             }
                             placeholder="https://facebook.com/..."
-                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 text-xs text-[#111827]"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                          <label className="block text-[11px] font-bold text-[#374151] mb-1">
                             رابط حساب تيك توك (TikTok)
                           </label>
                           <input
@@ -1530,11 +1530,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                               setPaymentConfig((p) => ({ ...p, tiktokUrl: e.target.value }))
                             }
                             placeholder="https://tiktok.com/@..."
-                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 text-xs text-[#111827]"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                          <label className="block text-[11px] font-bold text-[#374151] mb-1">
                             رابط واتساب الشركة (اختياري)
                           </label>
                           <input
@@ -1545,11 +1545,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                               setPaymentConfig((p) => ({ ...p, whatsappUrl: e.target.value }))
                             }
                             placeholder="https://wa.me/201..."
-                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 text-xs text-[#111827]"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                          <label className="block text-[11px] font-bold text-[#374151] mb-1">
                             رابط الموقع الإلكتروني (Website)
                           </label>
                           <input
@@ -1560,7 +1560,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                               setPaymentConfig((p) => ({ ...p, websiteUrl: e.target.value }))
                             }
                             placeholder="https://..."
-                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                            className="w-full min-h-[40px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 text-xs text-[#111827]"
                           />
                         </div>
                       </div>
@@ -1576,25 +1576,25 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                   </form>
 
                   {/* Primary & Co-Admins */}
-                  <div className="rounded-2xl border border-emerald-400/20 bg-black/40 p-4 space-y-2.5">
-                    <h3 className="text-sm font-extrabold text-[#FACC15]">حسابات الإدارة</h3>
+                  <div className="rounded-2xl border border-emerald-400/20 bg-[#f3f4f6]/75 p-4 space-y-2.5">
+                    <h3 className="text-sm font-extrabold text-amber-700">حسابات الإدارة</h3>
                     <div className="flex items-center justify-between rounded-xl border border-[#FACC15]/35 bg-[#FACC15]/10 px-3.5 py-2.5 text-xs">
-                      <p className="font-extrabold text-[#ECFDF5]">
+                      <p className="font-extrabold text-[#111827]">
                         الأدمن الرئيسي · {PRIMARY_ADMIN_EMAIL}
                       </p>
-                      <span className="text-[11px] font-extrabold text-[#FACC15]">أساسي</span>
+                      <span className="text-[11px] font-extrabold text-amber-700">أساسي</span>
                     </div>
 
                     {admins.map((adm) => (
                       <div
                         key={adm.email}
-                        className="flex items-center justify-between rounded-xl border border-emerald-400/20 bg-black/35 px-3.5 py-2.5 text-xs"
+                        className="flex items-center justify-between rounded-xl border border-emerald-400/20 bg-[#f3f4f6]/70 px-3.5 py-2.5 text-xs"
                       >
                         <div>
-                          <p className="font-extrabold text-[#ECFDF5]">
+                          <p className="font-extrabold text-[#111827]">
                             {adm.displayName} · {adm.email}
                           </p>
-                          <p className="font-num text-[#4ADE80]">{adm.phone}</p>
+                          <p className="font-num text-[#15803d]">{adm.phone}</p>
                         </div>
                         <button
                           type="button"
@@ -1602,7 +1602,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                             await adminRemoveCoAdmin(adm.email);
                             await loadExtraAdminData(false);
                           }}
-                          className="text-rose-400 hover:text-rose-300 p-1.5"
+                          className="text-rose-700 hover:text-rose-700 p-1.5"
                           aria-label="حذف المشرف"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -1614,9 +1614,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                   {/* Add Co-Admin */}
                   <form
                     onSubmit={handleAddAdmin}
-                    className="rounded-2xl border border-emerald-400/25 bg-black/40 p-4 space-y-3"
+                    className="rounded-2xl border border-emerald-400/25 bg-[#f3f4f6]/75 p-4 space-y-3"
                   >
-                    <h4 className="text-sm font-extrabold text-[#4ADE80] flex items-center gap-1.5">
+                    <h4 className="text-sm font-extrabold text-[#15803d] flex items-center gap-1.5">
                       <UserPlus className="h-4 w-4" />
                       <span>إضافة أدمن آخر</span>
                     </h4>
@@ -1627,7 +1627,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                         value={newAdminEmail}
                         onChange={(e) => setNewAdminEmail(e.target.value)}
                         placeholder="بريد جوجل للأدمن"
-                        className="min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                        className="min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 text-xs text-[#111827]"
                       />
                       <input
                         required
@@ -1635,7 +1635,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                         value={newAdminPhone}
                         onChange={(e) => setNewAdminPhone(e.target.value)}
                         placeholder="رقم الهاتف"
-                        className="min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 font-num text-xs text-[#ECFDF5]"
+                        className="min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 font-num text-xs text-[#111827]"
                       />
                       <input
                         required
@@ -1643,7 +1643,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                         value={newAdminName}
                         onChange={(e) => setNewAdminName(e.target.value)}
                         placeholder="اسم المشرف"
-                        className="min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#050D09] px-3 text-xs text-[#ECFDF5]"
+                        className="min-h-[42px] rounded-xl border border-emerald-400/25 bg-[#f9fafb]/85 px-3 text-xs text-[#111827]"
                       />
                     </div>
                     <button
@@ -1656,19 +1656,19 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
 
                   {/* Raw Subscriptions Cleanup Fallback (if any orphan record needs removal) */}
                   {subscriptions.length > 0 && (
-                    <div className="rounded-2xl border border-white/10 bg-black/30 p-4 space-y-2">
-                      <p className="text-xs font-bold text-[#9AB3A4]">
+                    <div className="rounded-2xl border border-[#111827]/10 bg-[#f9fafb]/65 p-4 space-y-2">
+                      <p className="text-xs font-bold text-[#4b5563]">
                         سجلات الاشتراكات المسجلة ({subscriptions.length})
                       </p>
-                      <div className="divide-y divide-white/8 max-h-56 overflow-y-auto">
+                      <div className="divide-y divide-[#111827]/10 max-h-56 overflow-y-auto">
                         {subscriptions.map((sub) => (
                           <div
                             key={sub.clientKey}
                             className="py-2 flex items-center justify-between gap-2 text-xs"
                           >
                             <div className="min-w-0">
-                              <p className="font-bold text-[#ECFDF5] truncate">{sub.tradeName}</p>
-                              <p className="text-[11px] text-[#8CA697] font-num">
+                              <p className="font-bold text-[#111827] truncate">{sub.tradeName}</p>
+                              <p className="text-[11px] text-[#4b5563] font-num">
                                 {sub.startDate} → {sub.endDate} · {computeAccessState(null, sub).badgeText}
                               </p>
                             </div>
@@ -1679,7 +1679,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
                                 await loadExtraAdminData(false);
                               }}
                               title="مسح السجل"
-                              className="p-1.5 text-rose-400 hover:text-rose-300 shrink-0"
+                              className="p-1.5 text-rose-700 hover:text-rose-700 shrink-0"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1702,24 +1702,24 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
           onClick={() => setPreviewReceipt(null)}
         >
           <div
-            className="flex items-center gap-2 mb-3 rounded-2xl border border-white/15 bg-black/70 px-3 py-1.5"
+            className="flex items-center gap-2 mb-3 rounded-2xl border border-[#111827]/14 bg-black/70 px-3 py-1.5"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setZoomScale((z) => Math.min(3.5, Math.round((z + 0.4) * 10) / 10))}
-              className="flex items-center gap-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[#6CC497] hover:bg-white/20"
+              className="flex items-center gap-1 rounded-xl bg-[#111827]/[0.06] px-3 py-1.5 text-xs font-extrabold text-white hover:bg-white/20"
             >
               <ZoomIn className="h-4 w-4" />
               <span>تكبير</span>
             </button>
-            <span className="font-num text-xs font-extrabold text-[#EAB308] px-2">
+            <span className="font-num text-xs font-extrabold text-amber-700 px-2">
               {Math.round(zoomScale * 100)}%
             </span>
             <button
               type="button"
               onClick={() => setZoomScale((z) => Math.max(0.5, Math.round((z - 0.4) * 10) / 10))}
-              className="flex items-center gap-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[#E8F0EC] hover:bg-white/20"
+              className="flex items-center gap-1 rounded-xl bg-[#111827]/[0.06] px-3 py-1.5 text-xs font-extrabold text-[#111827] hover:bg-white/20"
             >
               <ZoomOut className="h-4 w-4" />
               <span>تصغير</span>
@@ -1727,7 +1727,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
             <button
               type="button"
               onClick={() => setZoomScale(1)}
-              className="flex items-center gap-1 rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white/80 hover:bg-white/20"
+              className="flex items-center gap-1 rounded-xl bg-[#111827]/[0.06] px-2.5 py-1.5 text-xs font-bold text-white/80 hover:bg-white/20"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -1742,7 +1742,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
           </div>
 
           <div
-            className="w-full max-w-3xl max-h-[80vh] overflow-auto rounded-2xl border border-white/20 bg-black flex items-center justify-center p-2"
+            className="w-full max-w-3xl max-h-[80vh] overflow-auto rounded-2xl border border-[#111827]/18 bg-black flex items-center justify-center p-2"
             onClick={(e) => e.stopPropagation()}
           >
             <img
@@ -1767,7 +1767,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
             onClick={(e) => e.stopPropagation()}
             className="glass-panel w-full max-w-md rounded-3xl p-5 space-y-4"
           >
-            <h3 className="text-base font-extrabold text-rose-300">
+            <h3 className="text-base font-extrabold text-rose-700">
               رفض تفعيل: {rejectTarget.tradeName}
             </h3>
             <input
@@ -1776,7 +1776,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="سبب الرفض..."
-              className="w-full min-h-[44px] rounded-xl border border-rose-400/35 bg-black/40 px-3 text-sm text-[#ECFDF5]"
+              className="w-full min-h-[44px] rounded-xl border border-rose-300 bg-[#f3f4f6]/75 px-3 text-sm text-[#111827]"
             />
             <div className="flex items-center gap-2">
               <button
@@ -1788,7 +1788,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
               </button>
               <button
                 type="submit"
-                className="flex-1 min-h-[42px] rounded-xl bg-rose-500 text-white text-xs font-extrabold"
+                className="flex-1 min-h-[42px] rounded-xl bg-rose-500 text-[#111827] text-xs font-extrabold"
               >
                 تأكيد رفض التفعيل
               </button>

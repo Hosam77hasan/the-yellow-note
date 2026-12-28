@@ -434,24 +434,24 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
             />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-extrabold text-white truncate">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
               مناديب البيع والتوزيع
             </h2>
-            <p className="text-[11px] sm:text-xs text-[#CBE4D6] mt-0.5 leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-[#374151] mt-0.5 leading-relaxed">
               تظهر فواتير كل مندوب ومحصّلاته والمتبقي عند عملائه وعمولته — وتُضاف كل عملياته وعملائه لحسابك فوراً.
             </p>
-            <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 mt-1.5 text-[11px] font-bold text-[#DCECE3]">
+            <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 mt-1.5 text-[11px] font-bold text-[#1f2937]">
               <span>
-                المناديب: <strong className="font-num text-white">{salesReps.length}</strong>
+                المناديب: <strong className="font-num text-[#111827]">{salesReps.length}</strong>
               </span>
               <span aria-hidden="true">·</span>
               <span>
-                الفواتير: <strong className="font-num text-white">{totalRepInvoices}</strong>
+                الفواتير: <strong className="font-num text-[#111827]">{totalRepInvoices}</strong>
               </span>
               <span aria-hidden="true">·</span>
               <span>
                 إجمالي مبيعاتهم:{' '}
-                <strong className="font-num text-white">{formatMoney(totalRepSalesAll)} ج.م</strong>
+                <strong className="font-num text-[#111827]">{formatMoney(totalRepSalesAll)} ج.م</strong>
               </span>
             </div>
           </div>
@@ -477,17 +477,17 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           onSubmit={handleAddRep}
-          className="glass-panel rounded-2xl p-4 space-y-3 border border-[#6CC497]/30"
+          className="glass-panel rounded-2xl p-4 space-y-3 border border-[#1faa53]/35"
         >
-          <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <h3 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
-              <Plus className="h-4 w-4 text-[#6CC497]" />
+          <div className="flex items-center justify-between border-b border-[#111827]/10 pb-2">
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#111827] flex items-center gap-1.5">
+              <Plus className="h-4 w-4 text-[#15803d]" />
               <span>بيانات المندوب الجديد</span>
             </h3>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-[#111827]/[0.06]"
               aria-label="إغلاق"
             >
               <X className="h-4 w-4" />
@@ -496,7 +496,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+              <label className="block text-[11px] font-bold text-[#374151] mb-1">
                 اسم المندوب *
               </label>
               <input
@@ -506,12 +506,12 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 value={repName}
                 onChange={(e) => setRepName(e.target.value)}
                 placeholder="مثال: أحمد محمد"
-                className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs sm:text-sm font-semibold text-white outline-none focus:border-[#6CC497]"
+                className="w-full min-h-[42px] rounded-xl border border-[#111827]/14 bg-[#f3f4f6]/70 px-3 text-xs sm:text-sm font-semibold text-[#111827] outline-none focus:border-[#1faa53]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+              <label className="block text-[11px] font-bold text-[#374151] mb-1">
                 رقم الهاتف (اختياري)
               </label>
               <input
@@ -519,12 +519,12 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 value={repPhone}
                 onChange={(e) => setRepPhone(e.target.value)}
                 placeholder="مثال: 010..."
-                className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/35 px-3 font-num text-xs sm:text-sm text-white outline-none focus:border-[#6CC497]"
+                className="w-full min-h-[42px] rounded-xl border border-[#111827]/14 bg-[#f3f4f6]/70 px-3 font-num text-xs sm:text-sm text-[#111827] outline-none focus:border-[#1faa53]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+              <label className="block text-[11px] font-bold text-[#374151] mb-1">
                 نسبة العمولة % (اختياري)
               </label>
               <input
@@ -533,13 +533,13 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 value={repCommissionInput}
                 onChange={(e) => setRepCommissionInput(e.target.value)}
                 placeholder="مثال: 5"
-                className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/35 px-3 font-num text-xs sm:text-sm text-white outline-none focus:border-[#6CC497]"
+                className="w-full min-h-[42px] rounded-xl border border-[#111827]/14 bg-[#f3f4f6]/70 px-3 font-num text-xs sm:text-sm text-[#111827] outline-none focus:border-[#1faa53]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+            <label className="block text-[11px] font-bold text-[#374151] mb-1">
               ملاحظات أو خط السير (اختياري)
             </label>
             <input
@@ -547,12 +547,12 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
               value={repNotes}
               onChange={(e) => setRepNotes(e.target.value)}
               placeholder="مثال: خط شرق القاهرة / المندوب الميداني"
-              className="w-full min-h-[40px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs text-white outline-none focus:border-[#6CC497]"
+              className="w-full min-h-[40px] rounded-xl border border-[#111827]/14 bg-[#f3f4f6]/70 px-3 text-xs text-[#111827] outline-none focus:border-[#1faa53]"
             />
           </div>
 
-          <div className="rounded-xl bg-black/30 border border-white/10 p-2.5 text-[11px] text-[#9BB3A4] leading-relaxed">
-            سيظهر للمندوب تطبيق <strong className="text-white">Cash Dash</strong> بالأيقونة البيضاء وباسمه، وتُضاف فواتيره وعملائه الجدد تلقائياً داخل حسابك.
+          <div className="rounded-xl bg-[#f9fafb]/65 border border-[#111827]/10 p-2.5 text-[11px] text-[#4b5563] leading-relaxed">
+            سيظهر للمندوب تطبيق <strong className="text-[#111827]">Cash Dash</strong> بالأيقونة البيضاء وباسمه، وتُضاف فواتيره وعملائه الجدد تلقائياً داخل حسابك.
           </div>
 
           <button
@@ -576,8 +576,8 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
             />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
-            <h3 className="text-sm font-extrabold text-white">لم تقم بإضافة مناديب بيع بعد</h3>
-            <p className="text-xs text-[#9BB3A4] leading-relaxed">
+            <h3 className="text-sm font-extrabold text-[#111827]">لم تقم بإضافة مناديب بيع بعد</h3>
+            <p className="text-xs text-[#4b5563] leading-relaxed">
               أضف اسم كل مندوب ليحصل على رابط تثبيت خاص به (أيقونة بيضاء باسمه) يصدر منه الفواتير وتصلك مبيعاته وعملاؤه لحظياً.
             </p>
           </div>
@@ -615,7 +615,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(idx * 0.03, 0.2) }}
                 className={`glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-3 ${
-                  !rep.active ? 'opacity-80 border-amber-400/35' : ''
+                  !rep.active ? 'opacity-80 border-amber-300' : ''
                 }`}
               >
                 {/* Header: White Rep Icon + Name + Clean Status + Explicit "إيقاف مؤقت" & Delete */}
@@ -629,29 +629,29 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                       />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
+                      <h3 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
                         {rep.name}
                       </h3>
                       <p className="text-[11px] font-bold mt-0.5 flex items-center gap-1.5 flex-wrap">
-                        <span className={rep.active ? 'text-[#6CC497]' : 'text-amber-300'}>
+                        <span className={rep.active ? 'text-[#15803d]' : 'text-amber-800'}>
                           {rep.active ? 'نشط' : 'موقوف مؤقتاً'}
                         </span>
                         <span className="text-[#6F887A]" aria-hidden="true">·</span>
                         {rep.phone && (
                           <>
-                            <span className="inline-flex items-center gap-1 font-num text-[#B6C9BD]">
-                              <Phone className="h-3 w-3 text-[#6CC497]" />
+                            <span className="inline-flex items-center gap-1 font-num text-[#374151]">
+                              <Phone className="h-3 w-3 text-[#15803d]" />
                               {rep.phone}
                             </span>
                             <span className="text-[#6F887A]" aria-hidden="true">·</span>
                           </>
                         )}
-                        <span className="text-[#8EA698]">
+                        <span className="text-[#4b5563]">
                           أُضيف {formatDateAr(rep.createdAt.slice(0, 10))}
                         </span>
                       </p>
                       {rep.notes && (
-                        <p className="text-[11px] text-[#9BB3A4] mt-0.5 truncate">{rep.notes}</p>
+                        <p className="text-[11px] text-[#4b5563] mt-0.5 truncate">{rep.notes}</p>
                       )}
                     </div>
                   </div>
@@ -663,8 +663,8 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                       onClick={() => handleToggleActive(rep)}
                       className={`min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold whitespace-nowrap border transition ${
                         rep.active
-                          ? 'border-amber-400/35 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20'
-                          : 'border-[#6CC497]/40 bg-[#255C40]/40 text-[#86EFAC] hover:bg-[#255C40]/60'
+                          ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-500/20'
+                          : 'border-[#1faa53]/35 bg-[#1faa53]/14 text-white hover:bg-[#1faa53]/18'
                       }`}
                     >
                       {rep.active ? (
@@ -687,7 +687,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                           ? onPromptRealSetup?.('حذف المندوب')
                           : setDeletingRep(rep)
                       }
-                      className="h-9 w-9 flex items-center justify-center rounded-xl border border-rose-400/25 bg-rose-950/35 text-rose-300 hover:bg-rose-900/50"
+                      className="h-9 w-9 flex items-center justify-center rounded-xl border border-rose-300 bg-rose-950/35 text-rose-700 hover:bg-rose-900/50"
                       title="حذف المندوب"
                       aria-label={`حذف ${rep.name}`}
                     >
@@ -698,7 +698,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
 
                 {/* Timeframe Switcher (اليوم | الأسبوع | الشهر | الكل) */}
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 rounded-xl bg-black/35 p-1 border border-white/10">
+                  <div className="flex items-center gap-1 rounded-xl bg-[#f3f4f6]/70 p-1 border border-[#111827]/10">
                     {(['today', 'week', 'month', 'all'] as RepPeriod[]).map((period) => (
                       <button
                         key={period}
@@ -709,7 +709,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                         className={`min-h-[30px] rounded-lg px-2.5 text-[11px] font-extrabold whitespace-nowrap transition ${
                           activePeriod === period
                             ? 'bg-white text-[#0B1610] shadow-sm'
-                            : 'text-[#9BB3A4] hover:text-white'
+                            : 'text-[#4b5563] hover:text-[#111827]'
                         }`}
                       >
                         {PERIOD_LABELS[period]}
@@ -718,7 +718,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   </div>
 
                   {repCommissionRate > 0 && (
-                    <span className="font-num text-[11px] font-extrabold text-[#EAB308] whitespace-nowrap">
+                    <span className="font-num text-[11px] font-extrabold text-amber-700 whitespace-nowrap">
                       عمولة {repCommissionRate}%: {formatMoney(estimatedCommission)} ج.م
                     </span>
                   )}
@@ -729,13 +729,13 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => openRepDetails(rep, activePeriod, 'invoices')}
-                    className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
+                    className="rounded-xl bg-[#f9fafb]/65 hover:bg-[#f3f4f6]/80 border border-[#111827]/10 p-2.5 text-right transition min-h-[64px]"
                   >
-                    <span className="block text-[10px] font-bold text-[#8EA698]">فواتيره</span>
-                    <strong className="font-num text-sm font-extrabold text-white tabular-nums mt-0.5 block">
+                    <span className="block text-[10px] font-bold text-[#4b5563]">فواتيره</span>
+                    <strong className="font-num text-sm font-extrabold text-[#111827] tabular-nums mt-0.5 block">
                       {st.count} فاتورة
                     </strong>
-                    <span className="text-[9.5px] font-bold text-[#6CC497] mt-0.5 block">
+                    <span className="text-[9.5px] font-bold text-[#15803d] mt-0.5 block">
                       اضغط للعرض
                     </span>
                   </button>
@@ -743,12 +743,12 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => openRepDetails(rep, activePeriod, 'invoices')}
-                    className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
+                    className="rounded-xl bg-[#f9fafb]/65 hover:bg-[#f3f4f6]/80 border border-[#111827]/10 p-2.5 text-right transition min-h-[64px]"
                   >
-                    <span className="block text-[10px] font-bold text-[#8EA698]">
+                    <span className="block text-[10px] font-bold text-[#4b5563]">
                       إجمالي المبيعات
                     </span>
-                    <strong className="font-num text-sm font-extrabold text-[#6CC497] tabular-nums mt-0.5 block truncate">
+                    <strong className="font-num text-sm font-extrabold text-[#15803d] tabular-nums mt-0.5 block truncate">
                       {formatMoney(st.totalSales)} ج.م
                     </strong>
                   </button>
@@ -756,12 +756,12 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => openRepDetails(rep, activePeriod, 'customers')}
-                    className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
+                    className="rounded-xl bg-[#f9fafb]/65 hover:bg-[#f3f4f6]/80 border border-[#111827]/10 p-2.5 text-right transition min-h-[64px]"
                   >
-                    <span className="block text-[10px] font-bold text-[#8EA698]">
+                    <span className="block text-[10px] font-bold text-[#4b5563]">
                       تحصيل المندوب
                     </span>
-                    <strong className="font-num text-sm font-extrabold text-white tabular-nums mt-0.5 block truncate">
+                    <strong className="font-num text-sm font-extrabold text-[#111827] tabular-nums mt-0.5 block truncate">
                       {formatMoney(st.collectedAmount)} ج.م
                     </strong>
                   </button>
@@ -769,14 +769,14 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => openRepDetails(rep, activePeriod, 'customers')}
-                    className="rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 p-2.5 text-right transition min-h-[64px]"
+                    className="rounded-xl bg-[#f9fafb]/65 hover:bg-[#f3f4f6]/80 border border-[#111827]/10 p-2.5 text-right transition min-h-[64px]"
                   >
-                    <span className="block text-[10px] font-bold text-[#8EA698]">
+                    <span className="block text-[10px] font-bold text-[#4b5563]">
                       المديونية
                     </span>
                     <strong
                       className={`font-num text-sm font-extrabold tabular-nums mt-0.5 block truncate ${
-                        st.remainingAmount > 0 ? 'text-rose-300' : 'text-[#8EA698]'
+                        st.remainingAmount > 0 ? 'text-rose-700' : 'text-[#4b5563]'
                       }`}
                     >
                       {formatMoney(st.remainingAmount)} ج.م
@@ -794,20 +794,20 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                     <Calculator className="h-4 w-4 text-[#A7F3D0]" />
                     <span>تفاصيل المندوب والفواتير</span>
                   </span>
-                  <ChevronLeft className="h-4 w-4 text-white shrink-0" />
+                  <ChevronLeft className="h-4 w-4 text-[#111827] shrink-0" />
                 </button>
 
                 {/* Rep App Link & Share Button (Resend anytime if deleted on rep phone) */}
-                <div className="space-y-2 rounded-xl border border-white/10 bg-[#0D1712] p-2.5">
-                  <div className="flex items-center justify-between gap-2 text-[10px] text-[#9BB3A4]">
-                    <span className="font-bold text-[#DCE9E1] truncate">
+                <div className="space-y-2 rounded-xl border border-[#111827]/10 bg-[#0D1712] p-2.5">
+                  <div className="flex items-center justify-between gap-2 text-[10px] text-[#4b5563]">
+                    <span className="font-bold text-[#111827] truncate">
                       رابط تطبيق المندوب (يُعاد إرساله لو تم مسحه من هاتفه)
                     </span>
                   </div>
 
                   <p
                     dir="ltr"
-                    className="rounded-lg bg-black/40 border border-white/10 px-2.5 py-1.5 font-num text-[10px] text-[#9AC5AE] truncate select-all"
+                    className="rounded-lg bg-[#f3f4f6]/75 border border-[#111827]/10 px-2.5 py-1.5 font-num text-[10px] text-[#374151] truncate select-all"
                   >
                     {repLink}
                   </p>
@@ -844,10 +844,10 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel flex max-h-[94dvh] w-full sm:max-w-3xl flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] overflow-hidden"
+            className="glass-panel flex max-h-[94dvh] w-full sm:max-w-3xl flex-col rounded-t-3xl sm:rounded-3xl text-[#111827] overflow-hidden"
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3.5 bg-[#0E1913]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#111827]/10 px-4 py-3.5 bg-[#0E1913]">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="h-10 w-10 rounded-xl bg-white p-1 shrink-0 flex items-center justify-center">
                   <img
@@ -857,10 +857,10 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
                     تفاصيل المندوب
                   </h3>
-                  <p className="text-[11px] font-bold text-[#8EA698] truncate">
+                  <p className="text-[11px] font-bold text-[#4b5563] truncate">
                     {detailRep.name} · {detailRep.active ? 'نشط' : 'موقوف مؤقتاً'}
                     {detailRep.phone ? ` · ${detailRep.phone}` : ''}
                   </p>
@@ -869,7 +869,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
               <button
                 type="button"
                 onClick={() => setDetailRepId(null)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+                className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-[#111827]/[0.06] shrink-0"
                 aria-label="إغلاق التفاصيل"
               >
                 <X className="h-5 w-5" />
@@ -879,7 +879,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-4">
               {/* Period Filter Bar */}
-              <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-black/35 p-1 border border-white/10">
+              <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-[#f3f4f6]/70 p-1 border border-[#111827]/10">
                 {(['today', 'week', 'month', 'all'] as RepPeriod[]).map((period) => (
                   <button
                     key={period}
@@ -888,7 +888,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                     className={`min-h-[38px] rounded-lg text-xs font-extrabold whitespace-nowrap transition ${
                       detailPeriod === period
                         ? 'bg-white text-[#0B1610] shadow-sm'
-                        : 'text-[#B6C9BD] hover:text-white'
+                        : 'text-[#374151] hover:text-[#111827]'
                     }`}
                   >
                     {PERIOD_LABELS[period]}
@@ -898,52 +898,52 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
 
               {/* 4 Financial Summary Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="rounded-xl border border-white/10 bg-black/30 p-3">
-                  <span className="block text-[10px] font-bold text-[#8EA698]">عدد الفواتير</span>
-                  <strong className="font-num text-base sm:text-lg font-extrabold text-white tabular-nums mt-0.5 block">
+                <div className="rounded-xl border border-[#111827]/10 bg-[#f9fafb]/65 p-3">
+                  <span className="block text-[10px] font-bold text-[#4b5563]">عدد الفواتير</span>
+                  <strong className="font-num text-base sm:text-lg font-extrabold text-[#111827] tabular-nums mt-0.5 block">
                     {detailStats.count} فاتورة
                   </strong>
                 </div>
 
-                <div className="rounded-xl border border-[#6CC497]/30 bg-[#1B3A29]/45 p-3">
-                  <span className="block text-[10px] font-bold text-[#CBE4D6]">إجمالي المبيعات</span>
-                  <strong className="font-num text-base sm:text-lg font-extrabold text-[#6CC497] tabular-nums mt-0.5 block">
+                <div className="rounded-xl border border-[#1faa53]/35 bg-[#1B3A29]/45 p-3">
+                  <span className="block text-[10px] font-bold text-[#374151]">إجمالي المبيعات</span>
+                  <strong className="font-num text-base sm:text-lg font-extrabold text-[#15803d] tabular-nums mt-0.5 block">
                     {formatMoney(detailStats.totalSales)} ج.م
                   </strong>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-black/30 p-3">
-                  <span className="block text-[10px] font-bold text-[#8EA698]">تحصيل المندوب</span>
-                  <strong className="font-num text-base sm:text-lg font-extrabold text-white tabular-nums mt-0.5 block">
+                <div className="rounded-xl border border-[#111827]/10 bg-[#f9fafb]/65 p-3">
+                  <span className="block text-[10px] font-bold text-[#4b5563]">تحصيل المندوب</span>
+                  <strong className="font-num text-base sm:text-lg font-extrabold text-[#111827] tabular-nums mt-0.5 block">
                     {formatMoney(detailStats.collectedAmount)} ج.م
                   </strong>
                 </div>
 
-                <div className="rounded-xl border border-rose-400/25 bg-rose-950/20 p-3">
-                  <span className="block text-[10px] font-bold text-rose-200">المديونية</span>
-                  <strong className="font-num text-base sm:text-lg font-extrabold text-rose-300 tabular-nums mt-0.5 block">
+                <div className="rounded-xl border border-rose-300 bg-rose-950/20 p-3">
+                  <span className="block text-[10px] font-bold text-rose-800">المديونية</span>
+                  <strong className="font-num text-base sm:text-lg font-extrabold text-rose-700 tabular-nums mt-0.5 block">
                     {formatMoney(detailStats.remainingAmount)} ج.م
                   </strong>
                 </div>
               </div>
 
               {/* Compact Commission Card */}
-              <div className="rounded-2xl border border-[#EAB308]/30 bg-[#121D16] p-3 sm:p-3.5 space-y-2.5">
+              <div className="rounded-2xl border border-amber-400/60 bg-[#121D16] p-3 sm:p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EAB308]/15 text-[#EAB308]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
                       <Calculator className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-extrabold text-white truncate">
+                      <h4 className="text-xs sm:text-sm font-extrabold text-[#111827] truncate">
                         احسب نسبة مندوبك بسهولة
                       </h4>
                       {parsedCommissionRate > 0 ? (
-                        <p className="text-[11px] font-bold text-[#EAB308] font-num tabular-nums truncate">
+                        <p className="text-[11px] font-bold text-amber-700 font-num tabular-nums truncate">
                           العمولة المستحقة ({parsedCommissionRate}%): {formatMoney(calculatedCommission)} ج.م
                         </p>
                       ) : (
-                        <p className="text-[10.5px] text-[#9BB3A4] truncate">
+                        <p className="text-[10.5px] text-[#4b5563] truncate">
                           أضف نسبة العمولة على المبيعات أو التحصيل
                         </p>
                       )}
@@ -955,7 +955,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                     onClick={() => setShowCommissionEditor((v) => !v)}
                     className={`min-h-[36px] rounded-xl px-3 text-xs font-extrabold whitespace-nowrap shrink-0 transition ${
                       showCommissionEditor
-                        ? 'glass-key text-[#DCE9E1]'
+                        ? 'glass-key text-[#111827]'
                         : 'white-key text-[#0B1610]'
                     }`}
                   >
@@ -968,15 +968,15 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 </div>
 
                 {showCommissionEditor && (
-                  <div className="space-y-2.5 border-t border-white/10 pt-2.5">
-                    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-black/40 p-1 border border-white/10">
+                  <div className="space-y-2.5 border-t border-[#111827]/10 pt-2.5">
+                    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#f3f4f6]/75 p-1 border border-[#111827]/10">
                       <button
                         type="button"
                         onClick={() => setCommissionBasis('total')}
                         className={`min-h-[34px] rounded-lg px-2 text-[11px] font-extrabold whitespace-nowrap transition ${
                           commissionBasis === 'total'
                             ? 'bg-white text-[#0B1610]'
-                            : 'text-[#9BB3A4] hover:text-white'
+                            : 'text-[#4b5563] hover:text-[#111827]'
                         }`}
                       >
                         من إجمالي المبيعات
@@ -987,7 +987,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                         className={`min-h-[34px] rounded-lg px-2 text-[11px] font-extrabold whitespace-nowrap transition ${
                           commissionBasis === 'collected'
                             ? 'bg-white text-[#0B1610]'
-                            : 'text-[#9BB3A4] hover:text-white'
+                            : 'text-[#4b5563] hover:text-[#111827]'
                         }`}
                       >
                         من التحصيل
@@ -1002,9 +1002,9 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                           value={commissionDraft}
                           onChange={(e) => setCommissionDraft(e.target.value)}
                           placeholder="أدخل النسبة % مثلاً 5"
-                          className="w-full min-h-[40px] rounded-xl border border-white/20 bg-black/45 px-3 font-num text-xs sm:text-sm font-extrabold text-white outline-none focus:border-[#EAB308]"
+                          className="w-full min-h-[40px] rounded-xl border border-[#111827]/18 bg-[#f3f4f6]/80 px-3 font-num text-xs sm:text-sm font-extrabold text-[#111827] outline-none focus:border-[#EAB308]"
                         />
-                        <span className="absolute left-3 top-3 font-num text-xs font-bold text-[#8EA698]">
+                        <span className="absolute left-3 top-3 font-num text-xs font-bold text-[#4b5563]">
                           %
                         </span>
                       </div>
@@ -1023,11 +1023,11 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-[11px]">
-                      <span className="text-[#B6C9BD] font-num tabular-nums">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f3f4f6]/75 border border-[#111827]/10 px-3 py-2 text-[11px]">
+                      <span className="text-[#374151] font-num tabular-nums">
                         {formatMoney(commissionBaseAmount)} ج.م × {parsedCommissionRate}%
                       </span>
-                      <span className="font-num font-extrabold text-[#EAB308] tabular-nums">
+                      <span className="font-num font-extrabold text-amber-700 tabular-nums">
                         العمولة: {formatMoney(calculatedCommission)} ج.م
                       </span>
                     </div>
@@ -1036,14 +1036,14 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
               </div>
 
               {/* Sub-tabs: Invoices vs Customers Breakdown */}
-              <div className="grid grid-cols-2 gap-2 border-b border-white/10 pb-3">
+              <div className="grid grid-cols-2 gap-2 border-b border-[#111827]/10 pb-3">
                 <button
                   type="button"
                   onClick={() => setDetailSubTab('invoices')}
                   className={`min-h-[40px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
                     detailSubTab === 'invoices'
                       ? 'emerald-key text-white'
-                      : 'glass-key text-[#9BB3A4]'
+                      : 'glass-key text-[#4b5563]'
                   }`}
                 >
                   <FileText className="h-3.5 w-3.5" />
@@ -1055,7 +1055,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   className={`min-h-[40px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
                     detailSubTab === 'customers'
                       ? 'emerald-key text-white'
-                      : 'glass-key text-[#9BB3A4]'
+                      : 'glass-key text-[#4b5563]'
                   }`}
                 >
                   <Users className="h-3.5 w-3.5" />
@@ -1066,37 +1066,37 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
               {/* Tab Content */}
               {detailSubTab === 'invoices' ? (
                 detailRepInvoices.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-[#8EA698]">
+                  <div className="rounded-xl border border-dashed border-[#111827]/14 p-6 text-center text-xs text-[#4b5563]">
                     لا توجد فواتير صادرة لهذا المندوب خلال «{PERIOD_LABELS[detailPeriod]}».
                   </div>
                 ) : (
-                  <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/25 overflow-hidden">
+                  <div className="divide-y divide-[#111827]/10 rounded-2xl border border-[#111827]/10 bg-[#f9fafb]/60 overflow-hidden">
                     {detailRepInvoices.map((inv) => (
                       <button
                         key={inv.id}
                         type="button"
                         onClick={() => setEditingInvoice(inv)}
-                        className="w-full p-3 flex items-center justify-between gap-2 text-right hover:bg-white/5 transition"
+                        className="w-full p-3 flex items-center justify-between gap-2 text-right hover:bg-[#111827]/[0.04] transition"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                          <p className="text-xs sm:text-sm font-extrabold text-[#111827] truncate">
                             #{inv.invoiceNumber} — {inv.customerName}
                           </p>
-                          <p className="text-[11px] text-[#8EA698] mt-0.5">
+                          <p className="text-[11px] text-[#4b5563] mt-0.5">
                             {formatDateTimeAr(inv.createdAt)} · {inv.items.length} أصناف
                           </p>
                         </div>
 
                         <div className="text-left shrink-0 space-y-0.5">
-                          <p className="font-num text-xs sm:text-sm font-extrabold text-[#6CC497] tabular-nums">
+                          <p className="font-num text-xs sm:text-sm font-extrabold text-[#15803d] tabular-nums">
                             {formatMoney(inv.totalAmount)} ج.م
                           </p>
                           <p className="font-num text-[10px] font-bold tabular-nums">
-                            <span className="text-[#B6C9BD]">
+                            <span className="text-[#374151]">
                               مدفوع {formatMoney(inv.paidAmount)}
                             </span>
                             {inv.remainingAmount > 0 && (
-                              <span className="text-rose-300 mr-1.5">
+                              <span className="text-rose-700 mr-1.5">
                                 · متبقي {formatMoney(inv.remainingAmount)}
                               </span>
                             )}
@@ -1107,27 +1107,27 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                   </div>
                 )
               ) : detailCustomerBreakdown.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-[#8EA698]">
+                <div className="rounded-xl border border-dashed border-[#111827]/14 p-6 text-center text-xs text-[#4b5563]">
                   لم يبع المندوب لأي عملاء خلال «{PERIOD_LABELS[detailPeriod]}».
                 </div>
               ) : (
-                <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/25 overflow-hidden">
+                <div className="divide-y divide-[#111827]/10 rounded-2xl border border-[#111827]/10 bg-[#f9fafb]/60 overflow-hidden">
                   {detailCustomerBreakdown.map((cust) => (
                     <div
                       key={cust.key}
                       className="p-3 flex items-center justify-between gap-2.5"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                        <p className="text-xs sm:text-sm font-extrabold text-[#111827] truncate">
                           {cust.customerName}
                         </p>
-                        <p className="text-[11px] text-[#8EA698] mt-0.5">
+                        <p className="text-[11px] text-[#4b5563] mt-0.5">
                           <span className="font-num">{cust.invoiceCount}</span> فاتورة
                           {cust.phone ? ` · ${cust.phone}` : ''}
                           {cust.liveCustomerDebt !== null && (
-                            <span className="text-[#B6C9BD]">
+                            <span className="text-[#374151]">
                               {' · '}رصيد العميل الكلي:{' '}
-                              <strong className="font-num text-white">
+                              <strong className="font-num text-[#111827]">
                                 {formatMoney(cust.liveCustomerDebt)} ج.م
                               </strong>
                             </span>
@@ -1136,15 +1136,15 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                       </div>
 
                       <div className="text-left shrink-0 space-y-0.5">
-                        <p className="font-num text-xs font-extrabold text-[#6CC497] tabular-nums">
+                        <p className="font-num text-xs font-extrabold text-[#15803d] tabular-nums">
                           مشتريات: {formatMoney(cust.totalBought)} ج.م
                         </p>
                         <p className="font-num text-[10px] font-bold tabular-nums">
-                          <span className="text-[#B6C9BD]">
+                          <span className="text-[#374151]">
                             تحصيل {formatMoney(cust.paidAtSale)}
                           </span>
                           {cust.remainingOnInvoices > 0 && (
-                            <span className="text-rose-300 mr-1.5">
+                            <span className="text-rose-700 mr-1.5">
                               · مديونية {formatMoney(cust.remainingOnInvoices)}
                             </span>
                           )}
@@ -1194,13 +1194,13 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 text-[#E8F0EC]"
+            className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 text-[#111827]"
           >
             <div className="space-y-1.5">
-              <h3 className="text-base font-extrabold text-rose-300">
+              <h3 className="text-base font-extrabold text-rose-700">
                 حذف المندوب «{deletingRep.name}»؟
               </h3>
-              <p className="text-xs text-[#B6C9BD] leading-relaxed">
+              <p className="text-xs text-[#374151] leading-relaxed">
                 عند حذف المندوب سيتم إيقاف صلاحية تطبيق المندوب على جهازه فوراً ولن يتمكن من إنشاء فواتير جديدة، بينما ستبقى فواتيره السابقة محفوظة في «مبيعاتي» باسمه.
               </p>
             </div>
@@ -1218,7 +1218,7 @@ export const SalesRepsTab: React.FC<SalesRepsTabProps> = ({
                 type="button"
                 disabled={deletingBusy}
                 onClick={() => setDeletingRep(null)}
-                className="glass-key min-h-[42px] rounded-xl px-4 text-xs font-bold text-white"
+                className="glass-key min-h-[42px] rounded-xl px-4 text-xs font-bold text-[#111827]"
               >
                 إلغاء
               </button>

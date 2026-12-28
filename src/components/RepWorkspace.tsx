@@ -149,18 +149,18 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
 
   if (accessState.loaded && (!accessState.exists || !accessState.active)) {
     return (
-      <div className="min-h-[100dvh] bg-[#0A110D] text-[#E8F0EC] flex items-center justify-center p-5">
-        <div className="glass-panel max-w-md w-full rounded-3xl p-6 text-center space-y-4 border border-rose-400/30">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 border border-rose-400/35">
-            <ShieldAlert className="h-7 w-7 text-rose-300" />
+      <div className="min-h-[100dvh] cd-app-bg text-[#111827] flex items-center justify-center p-5">
+        <div className="glass-panel max-w-md w-full rounded-[20px] p-6 text-center space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 border border-rose-300">
+            <ShieldAlert className="h-7 w-7 text-rose-700" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-base sm:text-lg font-extrabold text-white">
+            <h2 className="text-base sm:text-lg font-bold text-[#111827] cd-text-shadow">
               {!accessState.exists
                 ? 'تم إيقاف صلاحية المندوب'
                 : 'حساب المندوب متوقف مؤقتاً'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#9BB3A4] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
               {!accessState.exists
                 ? 'قام صاحب العمل بحذف هذا المندوب من قائمة المناديب، لذلك لم يعد هذا الرابط فعالاً.'
                 : 'قام صاحب العمل بإيقاف حساب المندوب مؤقتاً. تواصل مع الإدارة لإعادة التفعيل.'}
@@ -169,9 +169,9 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
           <button
             type="button"
             onClick={() => refreshData()}
-            className="glass-key w-full min-h-[42px] rounded-xl text-xs font-bold text-white inline-flex items-center justify-center gap-1.5"
+            className="white-key w-full min-h-[42px] rounded-[8px] text-xs font-bold text-[#111827] inline-flex items-center justify-center gap-1.5"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-[#6CC497]" />
+            <RefreshCw className="h-3.5 w-3.5 text-[#1faa53]" />
             <span>تحقق من الحالة</span>
           </button>
         </div>
@@ -193,30 +193,32 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
 
   if (!accessState.loaded || loadingData) {
     return (
-      <div className="min-h-[100dvh] bg-[#0A110D] text-[#E8F0EC] flex flex-col items-center justify-center gap-3 p-6">
-        <div className="h-14 w-14 rounded-2xl bg-white p-2 shadow-xl flex items-center justify-center">
-          <img
-            src={`${import.meta.env.BASE_URL || '/'}rep-emblem-192.png`}
-            alt="Cash Dash"
-            className="h-full w-full object-contain rounded-lg"
-          />
+      <div className="min-h-[100dvh] cd-app-bg text-[#111827] flex flex-col items-center justify-center gap-3 p-6">
+        <div className="glass-panel rounded-[20px] px-8 py-6 flex flex-col items-center gap-3">
+          <div className="h-14 w-14 rounded-2xl bg-white border border-[#111827]/15 p-2 shadow-sm flex items-center justify-center">
+            <img
+              src={`${import.meta.env.BASE_URL || '/'}rep-emblem-192.png`}
+              alt="Cash Dash"
+              className="h-full w-full object-contain rounded-lg"
+            />
+          </div>
+          <div className="h-6 w-6 rounded-full border-2 border-[#1faa53]/25 border-t-[#1faa53] animate-spin" />
+          <p className="text-xs font-bold text-[#374151]">جاري فتح حساب المندوب {repDisplayName}...</p>
         </div>
-        <div className="h-6 w-6 rounded-full border-2 border-[#6CC497]/30 border-t-[#6CC497] animate-spin" />
-        <p className="text-xs font-bold text-[#9AC5AE]">جاري فتح حساب المندوب {repDisplayName}...</p>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="min-h-[100dvh] bg-[#0A110D] text-[#E8F0EC] flex items-center justify-center p-5 text-center">
-        <div className="glass-panel max-w-md w-full rounded-2xl p-5 space-y-3">
-          <h2 className="text-base font-extrabold text-white">تعذر تحميل بيانات المتجر</h2>
-          <p className="text-xs text-[#9AB3A4]">{loadError}</p>
+      <div className="min-h-[100dvh] cd-app-bg text-[#111827] flex items-center justify-center p-5 text-center">
+        <div className="glass-panel max-w-md w-full rounded-[20px] p-5 space-y-3">
+          <h2 className="text-base font-bold text-[#111827] cd-text-shadow">تعذر تحميل بيانات المتجر</h2>
+          <p className="text-xs text-[#374151]">{loadError}</p>
           <button
             type="button"
             onClick={() => refreshData()}
-            className="white-key w-full min-h-[42px] rounded-xl text-xs font-extrabold"
+            className="emerald-key w-full min-h-[42px] rounded-[8px] text-xs font-bold"
           >
             إعادة المحاولة
           </button>
@@ -226,18 +228,14 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
   }
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-[#0A110D] text-[#E8F0EC] relative overflow-hidden">
-      <div className="pointer-events-none fixed inset-0">
-        <div className="absolute -top-28 right-1/4 h-72 w-72 rounded-full bg-[#1E4D36]/18 blur-[120px]" />
-      </div>
-
+    <div className="h-[100dvh] flex flex-col cd-app-bg text-[#111827] relative overflow-hidden">
       <OfflineIndicator />
 
-      {/* Restricted Rep Top Bar (White Emblem + Rep Name + Today Sales + Install Now) */}
-      <header className="shrink-0 z-30 border-b border-white/10 bg-[#0A110D]/95 backdrop-blur-xl pt-safe">
+      {/* Restricted Rep Top Bar */}
+      <header className="shrink-0 z-30 border-b border-[#111827]/15 bg-white/80 backdrop-blur-xl pt-safe shadow-sm">
         <div className="mx-auto max-w-4xl px-2.5 sm:px-6 min-h-14 py-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-white p-1 shadow-sm shrink-0 flex items-center justify-center">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-white border border-[#111827]/15 p-1 shadow-sm shrink-0 flex items-center justify-center">
               <img
                 src={`${import.meta.env.BASE_URL || '/'}rep-emblem-192.png`}
                 alt="Cash Dash"
@@ -246,23 +244,23 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <span className="text-[11px] sm:text-sm font-extrabold text-white truncate">
+                <span className="text-[11px] sm:text-sm font-bold text-[#111827] cd-text-shadow-soft truncate">
                   {repDisplayName}
                 </span>
-                <BadgeCheck className="h-3.5 w-3.5 text-[#6CC497] shrink-0" />
+                <BadgeCheck className="h-3.5 w-3.5 text-[#1faa53] shrink-0" />
               </div>
-              <p className="text-[9.5px] sm:text-[11px] font-bold text-[#8AB89E] truncate">
+              <p className="text-[9.5px] sm:text-[11px] font-bold text-[#4b5563] truncate">
                 {tradeDisplayName} · Cash Dash
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="text-left rounded-xl border border-white/10 bg-white/5 px-2.5 py-1">
-              <span className="block text-[8.5px] sm:text-[9.5px] text-[#8EA698] whitespace-nowrap">
+            <div className="text-left rounded-xl border border-[#111827]/14 bg-[#f9fafb]/80 px-2.5 py-1">
+              <span className="block text-[8.5px] sm:text-[9.5px] font-bold text-[#4b5563] whitespace-nowrap">
                 مبيعاتي اليوم
               </span>
-              <span className="font-num text-[11px] sm:text-xs font-extrabold text-[#6CC497] whitespace-nowrap">
+              <span className="font-num text-[11px] sm:text-xs font-bold text-[#15803d] whitespace-nowrap">
                 {formatMoney(myTodayStats.total)} ج.م
               </span>
             </div>
@@ -291,38 +289,38 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
           />
 
           {/* Compact Read-Only List of ONLY This Rep's Invoices */}
-          <section className="glass-panel rounded-2xl overflow-hidden">
-            <div className="border-b border-white/10 bg-[#15241C] px-3.5 py-2.5 flex items-center justify-between gap-2">
-              <h3 className="text-xs sm:text-sm font-extrabold text-white">
+          <section className="glass-panel rounded-[20px] overflow-hidden">
+            <div className="border-b border-[#111827]/10 bg-[#f9fafb]/75 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <h3 className="text-xs sm:text-sm font-bold text-[#111827] cd-text-shadow-soft">
                 فواتيري الصادرة ({myInvoices.length})
               </h3>
-              <span className="font-num text-[11px] font-bold text-[#6CC497]">
+              <span className="font-num text-[11px] font-bold text-[#15803d]">
                 اليوم: {myTodayStats.count} فاتورة
               </span>
             </div>
 
             {myInvoices.length === 0 ? (
-              <div className="p-5 text-center text-xs text-[#8EA698]">
+              <div className="p-5 text-center text-xs text-[#4b5563]">
                 لم تصدر أي فواتير بعد — أنشئ أول فاتورة من الأعلى لتصل لصاحب العمل فوراً.
               </div>
             ) : (
-              <div className="divide-y divide-white/10 max-h-[320px] overflow-y-auto">
+              <div className="divide-y divide-[#111827]/10 max-h-[320px] overflow-y-auto">
                 {myInvoices.slice(0, 30).map((inv) => (
                   <div
                     key={inv.id}
                     onClick={() => setViewingInvoice(inv)}
-                    className="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-white/5 cursor-pointer"
+                    className="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-[#111827]/[0.04] cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-[#E8F0EC] truncate">
+                      <p className="text-xs sm:text-sm font-bold text-[#111827] truncate">
                         #{inv.invoiceNumber} — {inv.customerName}
                       </p>
-                      <p className="text-[11px] text-[#8EA698]">
+                      <p className="text-[11px] text-[#4b5563]">
                         {formatDateTimeAr(inv.createdAt)} · {inv.items.length} أصناف
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-num text-xs sm:text-sm font-extrabold text-[#6CC497]">
+                      <span className="font-num text-xs sm:text-sm font-bold text-[#15803d]">
                         {formatMoney(inv.totalAmount)} ج.م
                       </span>
                       <button
@@ -331,7 +329,7 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
                           e.stopPropagation();
                           setViewingInvoice(inv);
                         }}
-                        className="glass-key min-h-[32px] inline-flex items-center gap-1 rounded-lg px-2 text-[10px] font-bold text-[#DCE9E1]"
+                        className="white-key min-h-[32px] inline-flex items-center gap-1 rounded-lg px-2 text-[10px] font-bold text-[#111827]"
                       >
                         <FileText className="h-3 w-3" />
                         <span>مشاركة</span>

@@ -128,9 +128,9 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#0A110D] text-[#E8F0EC] flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <div className="min-h-[100dvh] w-full cd-app-bg text-[#111827] flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
       <div className="pointer-events-none fixed inset-0">
-        <div className="absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-[#1E4D36]/22 blur-[120px]" />
+        <div className="absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-[#1faa53]/12 blur-[120px]" />
         <div className="absolute bottom-8 left-1/5 h-64 w-64 rounded-full bg-[#163828]/18 blur-[110px]" />
       </div>
 
@@ -141,7 +141,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
             className={`mx-auto h-20 w-20 rounded-3xl p-2.5 shadow-2xl flex items-center justify-center border ${
               isRep
                 ? 'bg-white border-white/40'
-                : 'bg-[#12261B] border-[#6CC497]/40'
+                : 'bg-[#12261B] border-[#1faa53]/35'
             }`}
           >
             <img
@@ -152,23 +152,23 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
             />
           </div>
           <div>
-            <h1 className="text-lg sm:text-xl font-extrabold text-white">{appTitle}</h1>
-            <p className="text-xs sm:text-sm font-semibold text-[#9BB3A4] mt-1">{appSubtitle}</p>
+            <h1 className="text-lg sm:text-xl font-extrabold text-[#111827]">{appTitle}</h1>
+            <p className="text-xs sm:text-sm font-semibold text-[#4b5563] mt-1">{appSubtitle}</p>
           </div>
         </div>
 
         {/* Main Install Card */}
-        <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border border-[#6CC497]/35 shadow-2xl">
+        <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border border-[#1faa53]/35 shadow-2xl">
           {justInstalled ? (
             <div className="text-center space-y-3.5 py-2">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#6CC497]/20 border border-[#6CC497]/50">
-                <CheckCircle2 className="h-7 w-7 text-[#6CC497]" />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#6CC497]/20 border border-[#1faa53]/35">
+                <CheckCircle2 className="h-7 w-7 text-[#15803d]" />
               </div>
               <div className="space-y-1.5">
-                <h2 className="text-base sm:text-lg font-extrabold text-white">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#111827]">
                   تم تثبيت التطبيق بنجاح
                 </h2>
-                <p className="text-xs sm:text-sm text-[#DCECE3] leading-relaxed font-semibold">
+                <p className="text-xs sm:text-sm text-[#1f2937] leading-relaxed font-semibold">
                   {isMobile
                     ? 'أغلق المتصفح الآن، وافتح التطبيق مباشرة من الأيقونة المثبتة على شاشة موبايلك الرئيسية ليعمل معك بملء الشاشة.'
                     : 'أغلق المتصفح الآن، وافتح التطبيق من الأيقونة المثبتة على سطح المكتب أو قائمة التطبيقات ليعمل في نافذة مستقلة.'}
@@ -177,7 +177,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
               <button
                 type="button"
                 onClick={onContinueInBrowser}
-                className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-bold text-[#B6C9BD] hover:text-white"
+                className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-bold text-[#374151] hover:text-[#111827]"
               >
                 متابعة الدخول هنا مؤقتاً
               </button>
@@ -186,21 +186,21 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
             /* iOS Safari (Apple restricts automatic install prompts on iPhone/iPad) */
             <div className="space-y-4">
               <div className="space-y-1 text-center">
-                <h2 className="text-base sm:text-lg font-extrabold text-[#FDE047]">
+                <h2 className="text-base sm:text-lg font-extrabold text-amber-800">
                   أضف التطبيق إلى الشاشة الرئيسية
                 </h2>
-                <p className="text-xs text-[#B6C9BD] leading-relaxed">
+                <p className="text-xs text-[#374151] leading-relaxed">
                   على هواتف آيفون (Safari) لا يسمح النظام بالتثبيت التلقائي بزر واحد — أضفه في خطوة سريعة ليفتح بملء الشاشة:
                 </p>
               </div>
 
               {isInAppBrowser ? (
                 <div className="space-y-2.5">
-                  <div className="rounded-2xl border border-[#EAB308]/35 bg-[#EAB308]/10 p-3.5 text-xs leading-relaxed text-[#E8F0EC] space-y-1.5">
-                    <p className="font-extrabold text-[#FDE047]">
+                  <div className="rounded-2xl border border-amber-400/60 bg-amber-50 p-3.5 text-xs leading-relaxed text-[#111827] space-y-1.5">
+                    <p className="font-extrabold text-amber-800">
                       افتح الرابط أولاً في متصفح Safari:
                     </p>
-                    <p className="text-[#DCECE3]">
+                    <p className="text-[#1f2937]">
                       اضغط زر المشاركة أو القائمة ثم اختر <strong>الفتح في Safari</strong>، وبعدها اضغط «إضافة إلى الشاشة الرئيسية» ثم أغلق المتصفح وافتح الأيقونة.
                     </p>
                   </div>
@@ -223,15 +223,15 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
                   </button>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-white/10 bg-black/35 p-3.5 space-y-2.5 text-xs text-[#E8F0EC] leading-relaxed">
+                <div className="rounded-2xl border border-[#111827]/10 bg-[#f3f4f6]/70 p-3.5 space-y-2.5 text-xs text-[#111827] leading-relaxed">
                   <div className="flex items-start gap-2.5">
-                    <Share className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
+                    <Share className="h-4 w-4 shrink-0 text-[#15803d] mt-0.5" />
                     <span>
                       اضغط على زر <strong>المشاركة</strong> في متصفح Safari.
                     </span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <PlusSquare className="h-4 w-4 shrink-0 text-[#6CC497] mt-0.5" />
+                    <PlusSquare className="h-4 w-4 shrink-0 text-[#15803d] mt-0.5" />
                     <span>
                       اختر <strong>إضافة إلى الشاشة الرئيسية</strong> ثم أغلق Safari وافتح التطبيق من الأيقونة.
                     </span>
@@ -243,10 +243,10 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
             /* Android & Desktop: ALWAYS 1-Tap Install Button (No 3-dots manual steps!) */
             <div className="space-y-4">
               <div className="space-y-1 text-center">
-                <h2 className="text-base sm:text-lg font-extrabold text-[#FDE047]">
+                <h2 className="text-base sm:text-lg font-extrabold text-amber-800">
                   ثبّت التطبيق لتجربة أفضل بملء الشاشة
                 </h2>
-                <p className="text-xs text-[#B6C9BD] leading-relaxed">
+                <p className="text-xs text-[#374151] leading-relaxed">
                   {isRep && isStandaloneCapturedByOwner
                     ? 'تم فتح رابط المندوب داخل تطبيق المالك المثبّت على هذا الهاتف — افتحه في Chrome أو أرسله لهاتف المندوب ليظهر التثبيت بملء الشاشة.'
                     : isInAppBrowser
@@ -278,16 +278,16 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyUrl}
-                  className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#DCECE3] flex items-center justify-center gap-2"
+                  className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#1f2937] flex items-center justify-center gap-2"
                 >
                   {copiedLink ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-[#6CC497]" />
-                      <span className="text-[#6CC497]">تم نسخ رابط التطبيق</span>
+                      <Check className="h-3.5 w-3.5 text-[#15803d]" />
+                      <span className="text-[#15803d]">تم نسخ رابط التطبيق</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5 text-[#6CC497]" />
+                      <Copy className="h-3.5 w-3.5 text-[#15803d]" />
                       <span>نسخ رابط التطبيق</span>
                     </>
                   )}
@@ -295,10 +295,10 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
               )}
 
               {promptUnavailableNote && (
-                <div className="rounded-2xl border border-[#EAB308]/35 bg-[#EAB308]/10 p-3.5 space-y-2.5 text-center">
+                <div className="rounded-2xl border border-amber-400/60 bg-amber-50 p-3.5 space-y-2.5 text-center">
                   {isInIframe ? (
                     <>
-                      <p className="text-xs font-semibold text-[#FDE047] leading-relaxed">
+                      <p className="text-xs font-semibold text-amber-800 leading-relaxed">
                         أنت الآن داخل نافذة المعاينة — افتح التطبيق في نافذة مستقلة ليظهر زر التثبيت المباشر على جهازك.
                       </p>
                       <a
@@ -313,7 +313,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
                     </>
                   ) : (
                     <>
-                      <p className="text-xs font-semibold text-[#FDE047] leading-relaxed">
+                      <p className="text-xs font-semibold text-amber-800 leading-relaxed">
                         {isRep
                           ? isMobile
                             ? 'إذا لم يظهر مربع التثبيت تلقائياً: افتح قائمة المتصفح (⋮) بالأعلى واضغط «الإضافة إلى الشاشة الرئيسية». وإن كنت تجرّب على نفس هاتف المالك المثبّت عليه Cash Dash، أرسله لهاتف المندوب وسيظهر له التثبيت المباشر فوراً.'
@@ -345,7 +345,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
             <button
               type="button"
               onClick={onContinueInBrowser}
-              className="min-h-[40px] px-4 py-2 text-xs font-bold text-[#8CA697] hover:text-white underline transition"
+              className="min-h-[40px] px-4 py-2 text-xs font-bold text-[#4b5563] hover:text-[#111827] underline transition"
             >
               تخطي والدخول مؤقتاً
             </button>

@@ -119,14 +119,14 @@ export const ShareSheetModal: React.FC<ShareSheetModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 text-[#E8F0EC] shadow-2xl"
+        className="glass-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4 text-[#111827] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="flex items-center justify-between border-b border-[#111827]/10 pb-3">
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
+            <h3 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
               {titleText}
             </h3>
-            <p className="text-[11px] text-[#8EA698]">
+            <p className="text-[11px] text-[#4b5563]">
               {target.type === 'invoice'
                 ? `الإجمالي: ${formatMoney(target.invoice.totalAmount)} ج.م`
                 : `المديونية الحالية: ${formatMoney(target.remainingDebt)} ج.م`}
@@ -135,7 +135,7 @@ export const ShareSheetModal: React.FC<ShareSheetModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-[#111827]/[0.06] shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -144,7 +144,7 @@ export const ShareSheetModal: React.FC<ShareSheetModalProps> = ({
         {/* Period Selector for Customer Statement */}
         {target.type === 'statement' && (
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold text-[#9BB3A4]">
+            <label className="block text-[11px] font-bold text-[#4b5563]">
               اختر فترة كشف الحساب للمشاركة:
             </label>
             <div className="grid grid-cols-5 gap-1.5">
@@ -155,8 +155,8 @@ export const ShareSheetModal: React.FC<ShareSheetModalProps> = ({
                   onClick={() => setPeriod(p)}
                   className={`min-h-[34px] rounded-lg text-[11px] font-extrabold transition ${
                     period === p
-                      ? 'bg-[#F4F6F5] text-[#0B1610]'
-                      : 'glass-key text-[#B6C9BD]'
+                      ? 'bg-white text-[#0B1610]'
+                      : 'glass-key text-[#374151]'
                   }`}
                 >
                   {p === 'day'
@@ -171,25 +171,25 @@ export const ShareSheetModal: React.FC<ShareSheetModalProps> = ({
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-[#6CC497] font-semibold">
+            <p className="text-[10px] text-[#15803d] font-semibold">
               سيتم تجهيز الكشف لفترة: {STATEMENT_PERIOD_LABELS[period]}
             </p>
           </div>
         )}
 
         {statusMsg && (
-          <div className="rounded-xl border border-[#6CC497]/35 bg-[#255C40]/30 p-2.5 text-xs font-bold text-[#B6C9BD]">
+          <div className="rounded-xl border border-[#1faa53]/35 bg-[#1faa53]/12 p-2.5 text-xs font-bold text-[#166534]">
             {statusMsg}
           </div>
         )}
 
         <div className="space-y-2.5">
-          {/* Primary Share as PDF (WhatsApp / Telegram / System Share) */}
+          {/* Primary WhatsApp / Share Action (#1faa53 flat button, NO text-shadow) */}
           <button
             type="button"
             disabled={busy}
             onClick={() => handleAction('share')}
-            className="emerald-key w-full min-h-[46px] rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-50"
+            className="emerald-key w-full min-h-[46px] rounded-[8px] text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Share2 className="h-4 w-4" />
             <span>{busy ? 'جاري التجهيز...' : 'مشاركة PDF (واتساب / تليجرام)'}</span>
@@ -201,7 +201,7 @@ export const ShareSheetModal: React.FC<ShareSheetModalProps> = ({
               href={waPreviewUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[44px] rounded-2xl bg-[#25D366] hover:bg-[#20BD5A] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition"
+              className="w-full min-h-[46px] rounded-[8px] bg-[#1faa53] hover:brightness-95 text-white text-sm font-bold flex items-center justify-center gap-2 transition"
             >
               <FileText className="h-4 w-4" />
               <span>إرسال التفاصيل على واتساب مباشرة</span>
@@ -213,9 +213,9 @@ export const ShareSheetModal: React.FC<ShareSheetModalProps> = ({
             type="button"
             disabled={busy}
             onClick={() => handleAction('download')}
-            className="glass-key w-full min-h-[42px] rounded-2xl text-xs font-extrabold text-[#E8F0EC] flex items-center justify-center gap-2 disabled:opacity-50"
+            className="white-key w-full min-h-[44px] rounded-[8px] text-xs font-bold text-[#111827] flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            <Download className="h-4 w-4 text-[#6CC497]" />
+            <Download className="h-4 w-4 text-[#1faa53]" />
             <span>تحميل ملف PDF على الجهاز</span>
           </button>
         </div>

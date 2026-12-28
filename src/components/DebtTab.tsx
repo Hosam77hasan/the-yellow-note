@@ -217,33 +217,33 @@ export const DebtTab: React.FC<DebtTabProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
         <div className="md:col-span-7 emerald-key rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#CBE4D6]">
+            <p className="text-[11px] font-bold text-[#374151]">
               إجمالي المديونية (الفلوس اللي بره عند العملاء)
             </p>
-            <p className="font-num text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+            <p className="font-num text-xl sm:text-2xl font-extrabold text-[#111827] mt-0.5">
               {formatMoney(summary.totalDebt)} ج.م
             </p>
-            <p className="text-[11px] font-semibold text-[#DCECE3] mt-0.5">
+            <p className="text-[11px] font-semibold text-[#1f2937] mt-0.5">
               <span className="font-num font-bold">{summary.debtorsCount}</span> عملاء عليهم مديونية
               {' · '}
               خصومات ممنوحة:{' '}
               <span className="font-num font-bold">{formatMoney(summary.totalDiscounts)}</span> ج.م
             </p>
           </div>
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/25 border border-white/15 text-rose-300">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f9fafb]/60 border border-[#111827]/14 text-rose-700">
             <Wallet className="h-5 w-5" />
           </div>
         </div>
 
         <div className="md:col-span-5 glass-panel rounded-2xl p-3 flex flex-col justify-between gap-2.5">
-          <div className="flex items-center gap-1.5 rounded-xl bg-black/35 p-1 border border-white/10">
+          <div className="flex items-center gap-1.5 rounded-xl bg-[#f3f4f6]/70 p-1 border border-[#111827]/10">
             <button
               type="button"
               onClick={() => setFilterMode('debtors')}
               className={`flex-1 min-h-[34px] rounded-lg text-[11px] font-extrabold transition ${
                 filterMode === 'debtors'
-                  ? 'bg-[#F4F6F5] text-[#0B1610]'
-                  : 'text-[#B6C9BD] hover:bg-white/5'
+                  ? 'bg-white text-[#0B1610]'
+                  : 'text-[#374151] hover:bg-[#111827]/[0.04]'
               }`}
             >
               عليهم مديونية ({summary.debtorsCount})
@@ -253,8 +253,8 @@ export const DebtTab: React.FC<DebtTabProps> = ({
               onClick={() => setFilterMode('all')}
               className={`flex-1 min-h-[34px] rounded-lg text-[11px] font-extrabold transition ${
                 filterMode === 'all'
-                  ? 'bg-[#F4F6F5] text-[#0B1610]'
-                  : 'text-[#B6C9BD] hover:bg-white/5'
+                  ? 'bg-white text-[#0B1610]'
+                  : 'text-[#374151] hover:bg-[#111827]/[0.04]'
               }`}
             >
               كل العملاء ({customers.length})
@@ -262,13 +262,13 @@ export const DebtTab: React.FC<DebtTabProps> = ({
           </div>
 
           <div className="relative">
-            <Search className="h-3.5 w-3.5 absolute right-3 top-3 text-[#8EA698]" />
+            <Search className="h-3.5 w-3.5 absolute right-3 top-3 text-[#4b5563]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ابحث باسم العميل أو المحل..."
-              className="w-full min-h-[38px] rounded-xl border border-white/15 bg-black/35 pr-8 pl-3 text-xs font-semibold text-[#E8F0EC] placeholder:text-[#748C7E] outline-none focus:border-white/40"
+              className="w-full min-h-[38px] rounded-xl border border-[#111827]/14 bg-[#f3f4f6]/70 pr-8 pl-3 text-xs font-semibold text-[#111827] placeholder:text-[#6b7280] outline-none focus:border-[#1faa53]"
             />
           </div>
         </div>
@@ -276,29 +276,29 @@ export const DebtTab: React.FC<DebtTabProps> = ({
 
       {/* Unlinked Cash/Walk-in Credit Invoices (if any exist with remainingAmount > 0) */}
       {unlinkedCreditInvoices.length > 0 && (
-        <div className="glass-panel rounded-2xl p-3.5 space-y-2 border border-rose-400/25">
-          <h3 className="text-xs sm:text-sm font-extrabold text-rose-300">
+        <div className="glass-panel rounded-2xl p-3.5 space-y-2 border border-rose-300">
+          <h3 className="text-xs sm:text-sm font-extrabold text-rose-700">
             فواتير مديونية غير مرتبطة بحساب عميل مسجل ({unlinkedCreditInvoices.length})
           </h3>
-          <div className="divide-y divide-white/10">
+          <div className="divide-y divide-[#111827]/10">
             {unlinkedCreditInvoices.map((inv) => (
               <div
                 key={inv.id}
                 onClick={() => setEditingInvoice(inv)}
-                className="py-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 rounded-xl px-2"
+                className="py-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#111827]/[0.04] rounded-xl px-2"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold text-white truncate">
+                  <p className="text-xs font-extrabold text-[#111827] truncate">
                     #{inv.invoiceNumber} — {inv.customerName}
                   </p>
-                  <p className="text-[11px] text-[#8EA698]">
+                  <p className="text-[11px] text-[#4b5563]">
                     {formatDateTimeAr(inv.createdAt)} · الإجمالي{' '}
                     <span className="font-num">{formatMoney(inv.totalAmount)}</span> ج.م · دفع{' '}
-                    <span className="font-num text-[#6CC497]">{formatMoney(inv.paidAmount)}</span>
+                    <span className="font-num text-[#15803d]">{formatMoney(inv.paidAmount)}</span>
                     {inv.repName ? ` · المندوب: ${inv.repName}` : ''}
                   </p>
                 </div>
-                <span className="font-num text-xs font-extrabold text-rose-300 shrink-0">
+                <span className="font-num text-xs font-extrabold text-rose-700 shrink-0">
                   باقي {formatMoney(inv.remainingAmount)} ج.م
                 </span>
               </div>
@@ -309,7 +309,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
 
       {/* Debtors Cards */}
       {visibleList.length === 0 ? (
-        <div className="glass-panel rounded-2xl p-7 text-center text-xs text-[#8EA698]">
+        <div className="glass-panel rounded-2xl p-7 text-center text-xs text-[#4b5563]">
           {filterMode === 'debtors'
             ? 'لا توجد مديونيات مستحقة على أي عميل حالياً.'
             : 'لا يوجد عملاء مطابقون للبحث.'}
@@ -335,18 +335,18 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(idx * 0.02, 0.2) }}
                 className={`glass-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 transition ${
-                  remainingDebt > 0 ? 'border-rose-400/20 hover:border-rose-400/40' : ''
+                  remainingDebt > 0 ? 'border-rose-300 hover:border-rose-300' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-sm font-extrabold text-[#E8F0EC] truncate">
+                    <h3 className="text-sm font-extrabold text-[#111827] truncate">
                       {customer.name}
                     </h3>
-                    <p className="text-[11px] text-[#8EA698] mt-0.5 flex items-center gap-2 flex-wrap">
+                    <p className="text-[11px] text-[#4b5563] mt-0.5 flex items-center gap-2 flex-wrap">
                       {customer.phone && (
                         <span className="inline-flex items-center gap-1 font-num">
-                          <Phone className="h-3 w-3 text-[#6CC497]" />
+                          <Phone className="h-3 w-3 text-[#15803d]" />
                           {customer.phone}
                         </span>
                       )}
@@ -354,12 +354,12 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                     </p>
                   </div>
                   <div className="text-left shrink-0">
-                    <span className="block text-[10px] font-semibold text-[#8EA698]">
+                    <span className="block text-[10px] font-semibold text-[#4b5563]">
                       المديونية المتبقية
                     </span>
                     <span
                       className={`font-num text-sm sm:text-base font-extrabold ${
-                        remainingDebt > 0 ? 'text-rose-300' : 'text-[#6CC497]'
+                        remainingDebt > 0 ? 'text-rose-700' : 'text-[#15803d]'
                       }`}
                     >
                       {formatMoney(remainingDebt)} ج.م
@@ -368,28 +368,28 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                 </div>
 
                 {/* Compact Breakdown Line */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-black/25 border border-white/10 p-2 text-[10px] text-[#8EA698]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-[#f9fafb]/60 border border-[#111827]/10 p-2 text-[10px] text-[#4b5563]">
                   <div>
                     <span className="block">المشتريات</span>
-                    <strong className="font-num text-xs text-white">
+                    <strong className="font-num text-xs text-[#111827]">
                       {formatMoney(totalPurchases)}
                     </strong>
                   </div>
                   <div>
                     <span className="block">الخصومات</span>
-                    <strong className="font-num text-xs text-amber-300">
+                    <strong className="font-num text-xs text-amber-800">
                       {formatMoney(totalDiscounts)}
                     </strong>
                   </div>
                   <div>
                     <span className="block">تم دفع</span>
-                    <strong className="font-num text-xs text-[#6CC497]">
+                    <strong className="font-num text-xs text-[#15803d]">
                       {formatMoney(totalPaid)}
                     </strong>
                   </div>
                   <div>
                     <span className="block">الفواتير / مرتجع</span>
-                    <strong className="font-num text-xs text-[#DCE9E1]">
+                    <strong className="font-num text-xs text-[#111827]">
                       {invoiceCount} · {formatMoney(totalReturns)}
                     </strong>
                   </div>
@@ -399,10 +399,10 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveCustomerId(customer.id)}
-                    className="glass-key flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-[#DCE9E1]"
+                    className="glass-key flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-[#111827]"
                   >
                     <span>كشف المديونية الكامل والسداد</span>
-                    <ChevronLeft className="h-3.5 w-3.5 text-[#8AB89E]" />
+                    <ChevronLeft className="h-3.5 w-3.5 text-[#374151]" />
                   </button>
                   <button
                     type="button"
@@ -430,16 +430,16 @@ export const DebtTab: React.FC<DebtTabProps> = ({
           onClick={() => setActiveCustomerId(null)}
         >
           <div
-            className="glass-panel flex max-h-[92dvh] w-full sm:max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl"
+            className="glass-panel flex max-h-[92dvh] w-full sm:max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl text-[#111827] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="shrink-0 flex items-center justify-between border-b border-white/10 bg-[#121E17] px-4 py-3 rounded-t-3xl">
+            <div className="shrink-0 flex items-center justify-between border-b border-[#111827]/10 bg-[#121E17] px-4 py-3 rounded-t-3xl">
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
+                <h3 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
                   كشف مديونية: {activeLedger.customer.name}
                 </h3>
-                <p className="text-[11px] text-[#8EA698]">
+                <p className="text-[11px] text-[#4b5563]">
                   سجل شامل بالتاريخ لكل الفواتير والخصومات والمدفوعات والمرتجعات
                 </p>
               </div>
@@ -464,7 +464,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveCustomerId(null)}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-[#111827]/[0.06] shrink-0"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -474,33 +474,33 @@ export const DebtTab: React.FC<DebtTabProps> = ({
             <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-4">
               {/* Complete Account Totals */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
-                  <span className="text-[10px] font-semibold text-[#8EA698]">المشتريات</span>
+                <div className="rounded-xl border border-[#111827]/10 bg-[#f9fafb]/60 p-2.5">
+                  <span className="text-[10px] font-semibold text-[#4b5563]">المشتريات</span>
                   <p className="font-num text-xs sm:text-sm font-extrabold mt-0.5">
                     {formatMoney(activeLedger.totalPurchases)} ج.م
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
-                  <span className="text-[10px] font-semibold text-[#8EA698]">الخصومات</span>
-                  <p className="font-num text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">
+                <div className="rounded-xl border border-[#111827]/10 bg-[#f9fafb]/60 p-2.5">
+                  <span className="text-[10px] font-semibold text-[#4b5563]">الخصومات</span>
+                  <p className="font-num text-xs sm:text-sm font-extrabold text-amber-800 mt-0.5">
                     {formatMoney(activeLedger.totalDiscounts)} ج.م
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
-                  <span className="text-[10px] font-semibold text-[#8EA698]">تم دفع</span>
-                  <p className="font-num text-xs sm:text-sm font-extrabold text-[#6CC497] mt-0.5">
+                <div className="rounded-xl border border-[#111827]/10 bg-[#f9fafb]/60 p-2.5">
+                  <span className="text-[10px] font-semibold text-[#4b5563]">تم دفع</span>
+                  <p className="font-num text-xs sm:text-sm font-extrabold text-[#15803d] mt-0.5">
                     {formatMoney(activeLedger.totalPaid)} ج.م
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-black/25 p-2.5">
-                  <span className="text-[10px] font-semibold text-[#8EA698]">المرتجعات</span>
-                  <p className="font-num text-xs sm:text-sm font-extrabold text-[#DCE9E1] mt-0.5">
+                <div className="rounded-xl border border-[#111827]/10 bg-[#f9fafb]/60 p-2.5">
+                  <span className="text-[10px] font-semibold text-[#4b5563]">المرتجعات</span>
+                  <p className="font-num text-xs sm:text-sm font-extrabold text-[#111827] mt-0.5">
                     {formatMoney(activeLedger.totalReturns)} ج.م
                   </p>
                 </div>
-                <div className="col-span-2 sm:col-span-1 rounded-xl border border-rose-400/40 bg-rose-950/35 p-2.5">
-                  <span className="text-[10px] font-bold text-rose-200">المتبقي عليه</span>
-                  <p className="font-num text-sm sm:text-base font-extrabold text-rose-300 mt-0.5">
+                <div className="col-span-2 sm:col-span-1 rounded-xl border border-rose-300 bg-rose-950/35 p-2.5">
+                  <span className="text-[10px] font-bold text-rose-800">المتبقي عليه</span>
+                  <p className="font-num text-sm sm:text-base font-extrabold text-rose-700 mt-0.5">
                     {formatMoney(activeLedger.remainingDebt)} ج.م
                   </p>
                 </div>
@@ -509,11 +509,11 @@ export const DebtTab: React.FC<DebtTabProps> = ({
               {/* Record Payment Form */}
               <form
                 onSubmit={handleRecordPayment}
-                className="rounded-2xl border border-white/15 bg-black/25 p-3.5 space-y-2.5"
+                className="rounded-2xl border border-[#111827]/14 bg-[#f9fafb]/60 p-3.5 space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-white">
-                    <Banknote className="h-4 w-4 text-[#6CC497]" />
+                  <h4 className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-[#111827]">
+                    <Banknote className="h-4 w-4 text-[#15803d]" />
                     <span>تسجيل دفعة سداد من المديونية</span>
                   </h4>
                   {activeLedger.remainingDebt > 0 && (
@@ -524,7 +524,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                           ? onPromptRealSetup?.('تسجيل دفعة سداد')
                           : setPayAmount(String(activeLedger.remainingDebt))
                       }
-                      className="text-[11px] font-bold underline text-[#9AC5AE]"
+                      className="text-[11px] font-bold underline text-[#374151]"
                     >
                       سداد الكل ({formatMoney(activeLedger.remainingDebt)} ج.م)
                     </button>
@@ -532,7 +532,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
+                    <label className="block text-[10px] font-semibold text-[#4b5563] mb-1">
                       المبلغ المدفوع (ج.م)
                     </label>
                     <input
@@ -549,11 +549,11 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                         setPayAmount(e.target.value);
                       }}
                       placeholder="المبلغ"
-                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-extrabold text-white"
+                      className="w-full min-h-[38px] rounded-xl border border-[#111827]/14 bg-white/88 px-3 font-num text-xs font-extrabold text-[#111827]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
+                    <label className="block text-[10px] font-semibold text-[#4b5563] mb-1">
                       التاريخ
                     </label>
                     <input
@@ -566,11 +566,11 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                         if (isPreviewMode) return;
                         setPayDate(e.target.value);
                       }}
-                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 font-num text-xs font-bold text-[#E8F0EC]"
+                      className="w-full min-h-[38px] rounded-xl border border-[#111827]/14 bg-white/88 px-3 font-num text-xs font-bold text-[#111827]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#8EA698] mb-1">
+                    <label className="block text-[10px] font-semibold text-[#4b5563] mb-1">
                       ملاحظة
                     </label>
                     <input
@@ -584,7 +584,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                         setPayNote(e.target.value);
                       }}
                       placeholder="تحصيل نقدي..."
-                      className="w-full min-h-[38px] rounded-xl border border-white/15 bg-[#0A110D] px-3 text-xs text-[#E8F0EC]"
+                      className="w-full min-h-[38px] rounded-xl border border-[#111827]/14 bg-white/88 px-3 text-xs text-[#111827]"
                     />
                   </div>
                 </div>
@@ -599,12 +599,12 @@ export const DebtTab: React.FC<DebtTabProps> = ({
 
               {/* Unified Full Timeline (Invoices + Payments + Returns by date) */}
               <div className="space-y-2.5">
-                <h4 className="text-xs sm:text-sm font-extrabold text-white">
+                <h4 className="text-xs sm:text-sm font-extrabold text-[#111827]">
                   كشف الحركات الكامل بالتاريخ ({activeLedger.timeline.length})
                 </h4>
 
                 {activeLedger.timeline.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-white/15 p-5 text-center text-xs text-[#8EA698]">
+                  <div className="rounded-xl border border-dashed border-[#111827]/14 p-5 text-center text-xs text-[#4b5563]">
                     لا توجد حركات مسجلة لهذا العميل حتى الآن.
                   </div>
                 ) : (
@@ -615,22 +615,22 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                         return (
                           <div
                             key={`inv-${inv.id}`}
-                            className="rounded-2xl border border-white/10 bg-black/25 p-3 space-y-2"
+                            className="rounded-2xl border border-[#111827]/10 bg-[#f9fafb]/60 p-3 space-y-2"
                           >
-                            <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-2">
+                            <div className="flex items-start justify-between gap-2 border-b border-[#111827]/10 pb-2">
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-white">
-                                    <Receipt className="h-3.5 w-3.5 text-[#6CC497]" />
+                                  <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[#111827]">
+                                    <Receipt className="h-3.5 w-3.5 text-[#15803d]" />
                                     فاتورة #{inv.invoiceNumber}
                                   </span>
                                   <span
                                     className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
                                       inv.status === 'paid'
-                                        ? 'bg-[#255C40]/40 text-[#6CC497]'
+                                        ? 'bg-[#1faa53]/14 text-white'
                                         : inv.status === 'partial'
-                                          ? 'bg-amber-500/20 text-amber-300'
-                                          : 'bg-rose-500/20 text-rose-300'
+                                          ? 'bg-amber-500/20 text-amber-800'
+                                          : 'bg-rose-500/20 text-rose-700'
                                     }`}
                                   >
                                     {inv.status === 'paid'
@@ -640,11 +640,11 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                                         : 'مديونية'}
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-[#8EA698] flex items-center gap-1.5 flex-wrap mt-0.5">
-                                  <Calendar className="h-3 w-3 text-[#6CC497]" />
+                                <p className="text-[11px] text-[#4b5563] flex items-center gap-1.5 flex-wrap mt-0.5">
+                                  <Calendar className="h-3 w-3 text-[#15803d]" />
                                   <span>{formatDateTimeAr(inv.createdAt)}</span>
                                   {inv.repName && (
-                                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-[#9AC5AE]">
+                                    <span className="rounded bg-[#111827]/[0.06] px-1.5 py-0.5 text-[10px] font-bold text-[#374151]">
                                       المندوب: {inv.repName}
                                     </span>
                                   )}
@@ -661,7 +661,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                                       customerPhone: activeLedger.customer.phone,
                                     })
                                   }
-                                  className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2 text-[10px] font-bold text-[#6CC497]"
+                                  className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2 text-[10px] font-bold text-[#15803d]"
                                   title="مشاركة الفاتورة"
                                 >
                                   <Share2 className="h-3 w-3" />
@@ -670,7 +670,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setEditingInvoice(inv)}
-                                  className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2.5 text-[10px] font-bold text-[#DCE9E1]"
+                                  className="glass-key min-h-[30px] inline-flex items-center gap-1 rounded-lg px-2.5 text-[10px] font-bold text-[#111827]"
                                 >
                                   <FileText className="h-3 w-3" />
                                   <span>تفاصيل</span>
@@ -683,7 +683,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                               {inv.items.map((it) => (
                                 <div
                                   key={it.id}
-                                  className="flex items-center justify-between gap-2 text-[#B6C9BD]"
+                                  className="flex items-center justify-between gap-2 text-[#374151]"
                                 >
                                   <span className="truncate">
                                     • {it.productName} (
@@ -692,7 +692,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                                       : `${it.qty} ${UNIT_SHORT_LABELS[it.unit]}`}{' '}
                                     × {formatMoney(it.finalPrice)})
                                   </span>
-                                  <span className="font-num font-bold text-white shrink-0">
+                                  <span className="font-num font-bold text-[#111827] shrink-0">
                                     {formatMoney(it.lineTotal)} ج.م
                                   </span>
                                 </div>
@@ -700,30 +700,30 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                             </div>
 
                             {/* Invoice Totals Breakdown */}
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-white/10 text-[11px]">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-[#111827]/10 text-[11px]">
                               <div>
-                                <span className="text-[#8EA698]">الصافي: </span>
-                                <strong className="font-num text-white">
+                                <span className="text-[#4b5563]">الصافي: </span>
+                                <strong className="font-num text-[#111827]">
                                   {formatMoney(inv.totalAmount)}
                                 </strong>
                               </div>
                               <div>
-                                <span className="text-[#8EA698]">الخصم: </span>
-                                <strong className="font-num text-amber-300">
+                                <span className="text-[#4b5563]">الخصم: </span>
+                                <strong className="font-num text-amber-800">
                                   {formatMoney(inv.totalDiscount || 0)}
                                 </strong>
                               </div>
                               <div>
-                                <span className="text-[#8EA698]">تم دفع: </span>
-                                <strong className="font-num text-[#6CC497]">
+                                <span className="text-[#4b5563]">تم دفع: </span>
+                                <strong className="font-num text-[#15803d]">
                                   {formatMoney(inv.paidAmount)}
                                 </strong>
                               </div>
                               <div>
-                                <span className="text-[#8EA698]">المتبقي: </span>
+                                <span className="text-[#4b5563]">المتبقي: </span>
                                 <strong
                                   className={`font-num ${
-                                    inv.remainingAmount > 0 ? 'text-rose-300' : 'text-[#6CC497]'
+                                    inv.remainingAmount > 0 ? 'text-rose-700' : 'text-[#15803d]'
                                   }`}
                                 >
                                   {formatMoney(inv.remainingAmount)}
@@ -739,22 +739,22 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                         return (
                           <div
                             key={`pay-${pay.id}`}
-                            className="rounded-2xl border border-[#6CC497]/25 bg-[#1B422E]/25 p-3 flex items-center justify-between gap-3"
+                            className="rounded-2xl border border-[#1faa53]/35 bg-[#1B422E]/25 p-3 flex items-center justify-between gap-3"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#255C40]/50 text-[#6CC497]">
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1faa53]/15 text-white">
                                 <ArrowDownLeft className="h-4 w-4" />
                               </div>
                               <div className="min-w-0">
-                                <p className="text-xs sm:text-sm font-extrabold text-[#E8F0EC]">
+                                <p className="text-xs sm:text-sm font-extrabold text-[#111827]">
                                   دفعة سداد نقدي
                                 </p>
-                                <p className="text-[11px] text-[#9AC5AE] truncate">
+                                <p className="text-[11px] text-[#374151] truncate">
                                   {formatDateAr(pay.date)} · {pay.note}
                                 </p>
                               </div>
                             </div>
-                            <span className="font-num text-sm font-extrabold text-[#6CC497] shrink-0">
+                            <span className="font-num text-sm font-extrabold text-[#15803d] shrink-0">
                               -{formatMoney(pay.amount)} ج.م
                             </span>
                           </div>
@@ -765,17 +765,17 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                       return (
                         <div
                           key={`ret-${ret.id}`}
-                          className="rounded-2xl border border-amber-400/25 bg-amber-950/20 p-3 flex items-center justify-between gap-3"
+                          className="rounded-2xl border border-amber-300 bg-amber-50 p-3 flex items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-800">
                               <RotateCcw className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs sm:text-sm font-extrabold text-amber-200 truncate">
+                              <p className="text-xs sm:text-sm font-extrabold text-amber-800 truncate">
                                 مرتجع: {ret.productName}
                               </p>
-                              <p className="text-[11px] text-[#9BB3A4] truncate">
+                              <p className="text-[11px] text-[#4b5563] truncate">
                                 {formatDateTimeAr(ret.createdAt)} · الكمية:{' '}
                                 {ret.unit === 'weight'
                                   ? formatWeightAr(ret.qty)
@@ -784,7 +784,7 @@ export const DebtTab: React.FC<DebtTabProps> = ({
                               </p>
                             </div>
                           </div>
-                          <span className="font-num text-sm font-extrabold text-amber-300 shrink-0">
+                          <span className="font-num text-sm font-extrabold text-amber-800 shrink-0">
                             -{formatMoney(ret.refundAmount)} ج.م
                           </span>
                         </div>

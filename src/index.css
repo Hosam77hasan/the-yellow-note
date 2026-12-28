@@ -1,12 +1,32 @@
 @import "tailwindcss";
 
+:root {
+  --cd-bg-dark: #151c19;
+  --cd-bg-mid: #1f2a26;
+  --cd-bg-deep: #0f1513;
+  --cd-glass-bg: rgba(255, 255, 255, 0.78);
+  --cd-glass-inner-bg: rgba(249, 250, 251, 0.58);
+  --cd-glass-border: rgba(17, 24, 39, 0.24);
+  --cd-glass-border-soft: rgba(17, 24, 39, 0.14);
+  --cd-divider: rgba(17, 24, 39, 0.1);
+  --cd-radius-card: 20px;
+  --cd-radius-inner: 14px;
+  --cd-radius-btn: 8px;
+  --cd-radius-pill: 999px;
+  --cd-ink: #111827;
+  --cd-ink-body: #374151;
+  --cd-ink-muted: #4b5563;
+  --cd-cta-green: #1faa53;
+  --cd-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 18px 46px rgba(0, 0, 0, 0.34);
+  --cd-text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
 @layer base {
   html,
   body {
     font-family: "Cairo", system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
-    background-color: #0A110D;
-    color: #E8F0EC;
+    color: var(--cd-ink);
     overscroll-behavior: none;
     overflow-x: hidden;
     scrollbar-width: none;
@@ -33,59 +53,214 @@
   }
 
   .font-num {
-    font-family: "IBM Plex Mono", "Cairo", monospace;
+    font-family: "Cairo", "IBM Plex Mono", sans-serif;
     font-variant-numeric: tabular-nums;
   }
 
   .font-signature {
     font-family: "Aref Ruqaa", "Cairo", serif;
   }
+
+  .font-editorial-display {
+    font-family: "DM Serif Display", "Snell Roundhand", "Segoe Script", "Brush Script MT", serif;
+  }
 }
 
+/* Cohesive dark gradient backdrop so translucent frosted white cards & shadows pop clearly */
+.cd-app-bg {
+  background-color: var(--cd-bg-dark);
+  background-image:
+    radial-gradient(ellipse 68% 46% at 14% 12%, rgba(45, 92, 74, 0.55), transparent 62%),
+    radial-gradient(ellipse 60% 42% at 86% 18%, rgba(56, 82, 76, 0.45), transparent 58%),
+    radial-gradient(ellipse 72% 50% at 22% 86%, rgba(34, 68, 56, 0.48), transparent 64%),
+    radial-gradient(ellipse 58% 44% at 82% 84%, rgba(58, 72, 68, 0.42), transparent 60%),
+    linear-gradient(155deg, var(--cd-bg-dark) 0%, var(--cd-bg-mid) 48%, var(--cd-bg-deep) 100%);
+  background-attachment: fixed;
+}
+
+/* Frosted White Glass Card */
 .glass-panel {
-  background: linear-gradient(155deg, rgba(22, 36, 28, 0.94), rgba(14, 24, 18, 0.96));
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(167, 215, 184, 0.14);
+  background: var(--cd-glass-bg);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  border: 1px solid var(--cd-glass-border);
+  border-radius: var(--cd-radius-card);
+  color: var(--cd-ink);
+  box-shadow: var(--cd-shadow-card);
 }
 
+/* Inner soft detail/spec box inside frosted cards */
+.glass-inner-box {
+  background: var(--cd-glass-inner-bg);
+  border: 1px solid var(--cd-glass-border-soft);
+  border-radius: var(--cd-radius-inner);
+}
+
+/* Interactive Frosted White Glass Card / Tile */
 .glass-key {
-  background: linear-gradient(160deg, rgba(28, 46, 36, 0.92), rgba(19, 32, 24, 0.96));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(167, 215, 184, 0.18);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
-  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), border-color 130ms ease, background-color 130ms ease;
+  background: var(--cd-glass-bg);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  border: 1px solid var(--cd-glass-border);
+  border-radius: var(--cd-radius-card);
+  color: var(--cd-ink);
+  box-shadow: var(--cd-shadow-card);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.glass-key:hover {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(17, 24, 39, 0.32);
+  transform: translateY(-1px);
 }
 
 .glass-key:active {
-  transform: scale(0.985);
+  transform: scale(0.985) translateY(0);
 }
 
+/* Primary Action Button (#1faa53, 8px radius, white text, NO text-shadow, Cairo 700 15px) */
 .emerald-key {
-  background: linear-gradient(160deg, #255C40, #1A422E);
-  color: #FFFFFF;
-  border: 1px solid rgba(187, 224, 203, 0.28);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), filter 130ms ease;
+  background: var(--cd-cta-green);
+  color: #ffffff;
+  font-family: "Cairo", system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: var(--cd-radius-btn);
+  text-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 20px rgba(31, 170, 83, 0.28);
+  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), filter 130ms ease, box-shadow 130ms ease;
 }
 
-.emerald-key:active {
+.emerald-key:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.emerald-key:active:not(:disabled) {
   transform: scale(0.985);
-  filter: brightness(0.94);
+  filter: brightness(0.92);
 }
 
+.emerald-key:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Secondary Light Glass Button */
 .white-key {
-  background: #F4F6F5;
-  color: #0B1610;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
-  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), background-color 130ms ease;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--cd-ink);
+  text-shadow: none;
+  border: 1px solid rgba(17, 24, 39, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 6px 18px rgba(0, 0, 0, 0.16);
+  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), background-color 130ms ease, border-color 130ms ease;
 }
 
-.white-key:active {
+.white-key:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(17, 24, 39, 0.3);
+}
+
+.white-key:active:not(:disabled) {
   transform: scale(0.985);
-  background: #E5ECE8;
+  background: #f3f4f6;
+}
+
+.white-key:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Pill Filters / Selectable Tabs (border-radius: 999px) */
+.cd-pill-selected {
+  background: #111827;
+  border: 1px solid #111827;
+  border-radius: var(--cd-radius-pill);
+  color: #ffffff;
+  text-shadow: none;
+}
+
+.cd-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 24, 39, 0.18);
+  border-radius: var(--cd-radius-pill);
+  color: #111827;
+  text-shadow: none;
+}
+
+/* Hairline divider utility */
+.cd-hairline {
+  border-color: var(--cd-divider);
+}
+
+/* Scrim overlay for text placed over images */
+.cd-img-scrim {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 0%, rgba(15, 23, 42, 0.62) 100%);
+}
+
+/* Exact Glassmorphism text-shadow backing (0 1px 6px rgba(0, 0, 0, 0.7)) */
+.cd-text-shadow,
+.cd-text-shadow-soft {
+  text-shadow: var(--cd-text-shadow);
+}
+
+.glass-panel :is(h1, h2, h3, h4, p, span, label, dt, dd, strong, b):not(
+  .emerald-key,
+  .emerald-key *,
+  .cd-pill-selected,
+  .cd-pill-selected *,
+  .white-key,
+  .white-key *,
+  .cd-pill,
+  .cd-pill *,
+  [class*="text-white"],
+  [class*="text-white"] *,
+  input,
+  textarea,
+  select
+),
+.glass-key :is(h1, h2, h3, h4, p, span, label, strong, b):not(
+  .emerald-key,
+  .emerald-key *,
+  .cd-pill-selected,
+  .cd-pill-selected *,
+  .white-key,
+  .white-key *,
+  [class*="text-white"],
+  [class*="text-white"] *
+),
+header :is(h1, h2, span, p):not(
+  .emerald-key,
+  .emerald-key *,
+  .cd-pill-selected,
+  .cd-pill-selected *,
+  .white-key,
+  .white-key *,
+  [class*="text-white"],
+  [class*="text-white"] *
+) {
+  text-shadow: var(--cd-text-shadow);
+}
+
+/* Keep solid buttons, secondary buttons, pills, white-text badges, gold card, and form inputs crisp without text shadow */
+.emerald-key,
+.emerald-key *,
+.cd-pill-selected,
+.cd-pill-selected *,
+.white-key,
+.white-key *,
+.cd-pill,
+.cd-pill *,
+.gold-metallic-card,
+.gold-metallic-card *,
+[class*="text-white"],
+[class*="text-white"] *,
+input,
+select,
+textarea {
+  text-shadow: none !important;
 }
 
 @keyframes goldSheen {
@@ -115,8 +290,8 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 252, 226, 0.85),
     inset 0 -2px 0 rgba(102, 70, 12, 0.45),
-    0 10px 26px rgba(0, 0, 0, 0.45),
-    0 0 24px rgba(212, 166, 58, 0.25);
+    0 14px 32px rgba(0, 0, 0, 0.34),
+    0 0 22px rgba(212, 166, 58, 0.24);
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 140ms ease;
 }
 
@@ -138,6 +313,13 @@
 .gold-metallic-card:active {
   transform: scale(0.985);
   filter: brightness(0.96);
+}
+
+/* Global light-frosted readability rules for native form controls */
+input,
+select,
+textarea {
+  font-family: "Cairo", system-ui, -apple-system, sans-serif;
 }
 
 .pt-safe {

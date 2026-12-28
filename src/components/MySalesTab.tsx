@@ -196,13 +196,13 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           onClick={() => selectFilter('today')}
           className={`rounded-2xl p-3 sm:p-3.5 text-right transition ${
             activeFilter === 'today'
-              ? 'bg-[#F4F6F5] text-[#0B1610] ring-2 ring-white shadow-md'
+              ? 'bg-white text-[#0B1610] ring-2 ring-[#111827]/25 shadow-md'
               : 'emerald-key text-white'
           }`}
         >
           <span
             className={`text-[11px] font-bold ${
-              activeFilter === 'today' ? 'text-[#2C553E]' : 'text-[#CBE4D6]'
+              activeFilter === 'today' ? 'text-[#2C553E]' : 'text-[#374151]'
             }`}
           >
             مبيعات اليوم
@@ -212,7 +212,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           </p>
           <p
             className={`text-[10px] font-semibold mt-0.5 ${
-              activeFilter === 'today' ? 'text-[#2C553E]' : 'text-[#DCECE3]'
+              activeFilter === 'today' ? 'text-[#2C553E]' : 'text-[#1f2937]'
             }`}
           >
             <span className="font-num">{summary.todayInvoices.length}</span> عملية · اضغط للعرض
@@ -225,27 +225,27 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           onClick={() => selectFilter('week')}
           className={`rounded-2xl p-3 sm:p-3.5 text-right transition ${
             activeFilter === 'week'
-              ? 'bg-[#F4F6F5] text-[#0B1610] ring-2 ring-white shadow-md'
-              : 'glass-panel text-[#E8F0EC] hover:border-white/25'
+              ? 'bg-white text-[#0B1610] ring-2 ring-[#111827]/25 shadow-md'
+              : 'glass-panel text-[#111827] hover:border-[#111827]/20'
           }`}
         >
           <span
             className={`text-[11px] font-semibold ${
-              activeFilter === 'week' ? 'text-[#2C553E]' : 'text-[#8EA698]'
+              activeFilter === 'week' ? 'text-[#2C553E]' : 'text-[#4b5563]'
             }`}
           >
             مبيعات الأسبوع
           </span>
           <p
             className={`font-num text-base sm:text-xl font-extrabold mt-0.5 ${
-              activeFilter === 'week' ? 'text-[#0B1610]' : 'text-[#6CC497]'
+              activeFilter === 'week' ? 'text-[#0B1610]' : 'text-[#15803d]'
             }`}
           >
             {formatMoney(summary.weekSales)} ج.م
           </p>
           <p
             className={`text-[10px] mt-0.5 ${
-              activeFilter === 'week' ? 'text-neutral-600 font-bold' : 'text-[#8EA698]'
+              activeFilter === 'week' ? 'text-neutral-600 font-bold' : 'text-[#4b5563]'
             }`}
           >
             <span className="font-num font-bold">{summary.weekInvoices.length}</span> عملية بيع
@@ -258,27 +258,27 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           onClick={() => selectFilter('month')}
           className={`rounded-2xl p-3 sm:p-3.5 text-right transition ${
             activeFilter === 'month'
-              ? 'bg-[#F4F6F5] text-[#0B1610] ring-2 ring-white shadow-md'
-              : 'glass-panel text-[#E8F0EC] hover:border-white/25'
+              ? 'bg-white text-[#0B1610] ring-2 ring-[#111827]/25 shadow-md'
+              : 'glass-panel text-[#111827] hover:border-[#111827]/20'
           }`}
         >
           <span
             className={`text-[11px] font-semibold ${
-              activeFilter === 'month' ? 'text-[#2C553E]' : 'text-[#8EA698]'
+              activeFilter === 'month' ? 'text-[#2C553E]' : 'text-[#4b5563]'
             }`}
           >
             مبيعات الشهر
           </span>
           <p
             className={`font-num text-base sm:text-xl font-extrabold mt-0.5 ${
-              activeFilter === 'month' ? 'text-[#0B1610]' : 'text-[#6CC497]'
+              activeFilter === 'month' ? 'text-[#0B1610]' : 'text-[#15803d]'
             }`}
           >
             {formatMoney(summary.monthSales)} ج.م
           </p>
           <p
             className={`text-[10px] mt-0.5 ${
-              activeFilter === 'month' ? 'text-neutral-600 font-bold' : 'text-[#8EA698]'
+              activeFilter === 'month' ? 'text-neutral-600 font-bold' : 'text-[#4b5563]'
             }`}
           >
             <span className="font-num font-bold">{summary.monthInvoices.length}</span> عملية بيع
@@ -291,27 +291,27 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           onClick={() => selectFilter('year')}
           className={`rounded-2xl p-3 sm:p-3.5 text-right transition ${
             activeFilter === 'year'
-              ? 'bg-[#F4F6F5] text-[#0B1610] ring-2 ring-white shadow-md'
-              : 'glass-panel text-[#E8F0EC] hover:border-white/25'
+              ? 'bg-white text-[#0B1610] ring-2 ring-[#111827]/25 shadow-md'
+              : 'glass-panel text-[#111827] hover:border-[#111827]/20'
           }`}
         >
           <span
             className={`text-[11px] font-semibold ${
-              activeFilter === 'year' ? 'text-[#2C553E]' : 'text-[#8EA698]'
+              activeFilter === 'year' ? 'text-[#2C553E]' : 'text-[#4b5563]'
             }`}
           >
             مبيعات السنة ({summary.yearLabel})
           </span>
           <p
             className={`font-num text-base sm:text-xl font-extrabold mt-0.5 ${
-              activeFilter === 'year' ? 'text-[#0B1610]' : 'text-[#6CC497]'
+              activeFilter === 'year' ? 'text-[#0B1610]' : 'text-[#15803d]'
             }`}
           >
             {formatMoney(summary.yearSales)} ج.م
           </p>
           <p
             className={`text-[10px] mt-0.5 ${
-              activeFilter === 'year' ? 'text-neutral-600 font-bold' : 'text-[#8EA698]'
+              activeFilter === 'year' ? 'text-neutral-600 font-bold' : 'text-[#4b5563]'
             }`}
           >
             <span className="font-num font-bold">{summary.yearInvoices.length}</span> عملية بيع
@@ -327,27 +327,27 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           onClick={() => selectFilter('credit')}
           className={`rounded-2xl p-3 sm:p-3.5 text-right transition ${
             activeFilter === 'credit'
-              ? 'bg-[#F4F6F5] text-[#0B1610] ring-2 ring-white shadow-md'
-              : 'glass-panel border-rose-400/25 text-[#E8F0EC] hover:border-rose-400/45'
+              ? 'bg-white text-[#0B1610] ring-2 ring-[#111827]/25 shadow-md'
+              : 'glass-panel border-rose-300 text-[#111827] hover:border-rose-300'
           }`}
         >
           <span
             className={`text-[11px] font-bold ${
-              activeFilter === 'credit' ? 'text-rose-700' : 'text-rose-300'
+              activeFilter === 'credit' ? 'text-rose-700' : 'text-rose-700'
             }`}
           >
             المديونية اللي بره
           </span>
           <p
             className={`font-num text-base sm:text-xl font-extrabold mt-0.5 ${
-              activeFilter === 'credit' ? 'text-rose-600' : 'text-rose-300'
+              activeFilter === 'credit' ? 'text-rose-600' : 'text-rose-700'
             }`}
           >
             {formatMoney(summary.totalOutsideCredit)} ج.م
           </p>
           <p
             className={`text-[10px] mt-0.5 ${
-              activeFilter === 'credit' ? 'text-neutral-600 font-bold' : 'text-[#8EA698]'
+              activeFilter === 'credit' ? 'text-neutral-600 font-bold' : 'text-[#4b5563]'
             }`}
           >
             <span className="font-num font-bold">{summary.creditCustomers.length}</span> عملاء عليهم مديونية
@@ -359,14 +359,14 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           onClick={() => selectFilter('all')}
           className={`rounded-2xl p-3 sm:p-3.5 text-right flex items-center justify-between gap-2 transition ${
             activeFilter === 'all'
-              ? 'bg-[#F4F6F5] text-[#0B1610] ring-2 ring-white shadow-md'
-              : 'glass-panel text-[#E8F0EC] hover:border-white/25'
+              ? 'bg-white text-[#0B1610] ring-2 ring-[#111827]/25 shadow-md'
+              : 'glass-panel text-[#111827] hover:border-[#111827]/20'
           }`}
         >
           <div className="min-w-0">
             <span
               className={`text-[11px] font-semibold ${
-                activeFilter === 'all' ? 'text-neutral-600' : 'text-[#8EA698]'
+                activeFilter === 'all' ? 'text-neutral-600' : 'text-[#4b5563]'
               }`}
             >
               إجمالي المبيعات الكلي
@@ -376,11 +376,11 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
             </p>
             <p
               className={`text-[10px] mt-0.5 ${
-                activeFilter === 'all' ? 'text-neutral-600' : 'text-[#8EA698]'
+                activeFilter === 'all' ? 'text-neutral-600' : 'text-[#4b5563]'
               }`}
             >
               مرتجع:{' '}
-              <span className="font-num font-bold text-rose-400">
+              <span className="font-num font-bold text-rose-700">
                 {formatMoney(summary.totalReturnsAmount)}
               </span>{' '}
               ج.م
@@ -394,14 +394,14 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
           onClick={() => selectFilter('new_customers')}
           className={`rounded-2xl p-3 sm:p-3.5 text-right flex items-center justify-between gap-2 transition ${
             activeFilter === 'new_customers'
-              ? 'bg-[#F4F6F5] text-[#0B1610] ring-2 ring-white shadow-md'
-              : 'glass-panel text-[#E8F0EC] hover:border-white/25'
+              ? 'bg-white text-[#0B1610] ring-2 ring-[#111827]/25 shadow-md'
+              : 'glass-panel text-[#111827] hover:border-[#111827]/20'
           }`}
         >
           <div className="min-w-0">
             <span
               className={`text-[11px] font-semibold ${
-                activeFilter === 'new_customers' ? 'text-neutral-600' : 'text-[#8EA698]'
+                activeFilter === 'new_customers' ? 'text-neutral-600' : 'text-[#4b5563]'
               }`}
             >
               العملاء والجدد
@@ -411,7 +411,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
             </p>
             <p
               className={`text-[10px] mt-0.5 truncate ${
-                activeFilter === 'new_customers' ? 'text-neutral-600' : 'text-[#8EA698]'
+                activeFilter === 'new_customers' ? 'text-neutral-600' : 'text-[#4b5563]'
               }`}
             >
               جدد الشهر: <span className="font-num font-bold">{summary.newCustomersMonthList.length}</span> · الأسبوع:{' '}
@@ -424,8 +424,8 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
 
       {/* Dynamic Details Panel */}
       <div ref={detailsRef} className="glass-panel rounded-2xl overflow-hidden">
-        <div className="border-b border-white/10 bg-[#15241C] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs sm:text-sm font-extrabold text-white">
+        <div className="border-b border-[#111827]/10 bg-[#f9fafb]/75 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs sm:text-sm font-extrabold text-[#111827]">
             {filterTitleMap[activeFilter]}
           </h3>
           <div className="flex items-center gap-2">
@@ -433,7 +433,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
               <select
                 value={selectedRepFilter}
                 onChange={(e) => setSelectedRepFilter(e.target.value)}
-                className="min-h-[30px] rounded-lg border border-white/15 bg-[#0A110D] px-2 text-[11px] font-bold text-[#DCE9E1]"
+                className="min-h-[30px] rounded-lg border border-[#111827]/14 bg-white/88 px-2 text-[11px] font-bold text-[#111827]"
               >
                 <option value="all">كل المبيعات والمناديب</option>
                 {repOptions.map((r) => (
@@ -447,7 +447,7 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveFilter('all')}
-                className="rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-[#DCE9E1]"
+                className="rounded-lg bg-[#111827]/[0.06] hover:bg-[#111827]/10 px-2.5 py-1 text-[11px] font-bold text-[#111827]"
               >
                 عرض كل العمليات
               </button>
@@ -457,28 +457,28 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
 
         {activeFilter === 'new_customers' ? (
           summary.newCustomersMonthList.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#8EA698] space-y-2">
+            <div className="p-6 text-center text-xs text-[#4b5563] space-y-2">
               <Users className="h-6 w-6 mx-auto opacity-50" />
               <p>لم يُضف عملاء جدد خلال هذا الشهر بعد.</p>
             </div>
           ) : (
-            <div className="divide-y divide-white/10 max-h-[420px] overflow-y-auto">
+            <div className="divide-y divide-[#111827]/10 max-h-[420px] overflow-y-auto">
               {summary.newCustomersMonthList.map((cust) => {
                 const bal = computeCustomerBalance(cust.id, invoices, payments, returns);
                 return (
                   <div key={cust.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-[#E8F0EC] truncate">
+                      <p className="text-xs sm:text-sm font-bold text-[#111827] truncate">
                         {cust.name}
                       </p>
-                      <p className="text-[11px] text-[#8EA698]">
+                      <p className="text-[11px] text-[#4b5563]">
                         انضم: {formatDateAr(cust.createdAt.slice(0, 10))} ·{' '}
                         <span className="font-num">{bal.invoiceCount}</span> فواتير
                       </p>
                     </div>
                     <span
                       className={`font-num text-xs font-extrabold shrink-0 ${
-                        bal.remainingDebt > 0 ? 'text-rose-300' : 'text-[#6CC497]'
+                        bal.remainingDebt > 0 ? 'text-rose-700' : 'text-[#15803d]'
                       }`}
                     >
                       {formatMoney(bal.remainingDebt)} ج.م
@@ -491,16 +491,16 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
         ) : (
           <>
             {activeFilter === 'credit' && summary.creditCustomers.length > 0 && (
-              <div className="border-b border-white/10 bg-black/20 px-3.5 py-2.5 space-y-1.5">
-                <p className="text-[11px] font-bold text-rose-300">العملاء اللي عليهم مديونية:</p>
+              <div className="border-b border-[#111827]/10 bg-[#f9fafb]/55 px-3.5 py-2.5 space-y-1.5">
+                <p className="text-[11px] font-bold text-rose-700">العملاء اللي عليهم مديونية:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {summary.creditCustomers.map(({ customer, remainingDebt }) => (
                     <span
                       key={customer.id}
-                      className="rounded-lg bg-white/5 border border-white/10 px-2 py-1 text-[11px] font-semibold text-[#DCE9E1]"
+                      className="rounded-lg bg-[#f9fafb]/65 border border-[#111827]/10 px-2 py-1 text-[11px] font-semibold text-[#111827]"
                     >
                       {customer.name}:{' '}
-                      <strong className="font-num text-rose-300">
+                      <strong className="font-num text-rose-700">
                         {formatMoney(remainingDebt)} ج.م
                       </strong>
                     </span>
@@ -510,37 +510,37 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
             )}
 
             {filteredInvoices.length === 0 ? (
-              <div className="p-6 text-center text-xs text-[#8EA698]">
+              <div className="p-6 text-center text-xs text-[#4b5563]">
                 لا توجد عمليات بيع مطابقة لهذه الفترة.
               </div>
             ) : (
-              <div className="divide-y divide-white/10 max-h-[460px] overflow-y-auto">
+              <div className="divide-y divide-[#111827]/10 max-h-[460px] overflow-y-auto">
                 {filteredInvoices.map((inv) => (
                   <div
                     key={inv.id}
                     onClick={() => setEditingInvoice(inv)}
-                    className="px-3.5 py-2.5 flex items-center justify-between gap-2.5 hover:bg-white/5 cursor-pointer transition"
+                    className="px-3.5 py-2.5 flex items-center justify-between gap-2.5 hover:bg-[#111827]/[0.04] cursor-pointer transition"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <p className="text-xs sm:text-sm font-bold text-[#E8F0EC] truncate">
+                        <p className="text-xs sm:text-sm font-bold text-[#111827] truncate">
                           #{inv.invoiceNumber} — {inv.customerName}
                         </p>
                         {inv.repName && (
-                          <span className="rounded-md bg-white/10 border border-white/15 px-1.5 py-0.5 text-[10px] font-bold text-[#9AC5AE]">
+                          <span className="rounded-md bg-[#111827]/[0.06] border border-[#111827]/14 px-1.5 py-0.5 text-[10px] font-bold text-[#374151]">
                             المندوب: {inv.repName}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#8EA698]">
+                      <p className="text-[11px] text-[#4b5563]">
                         {formatDateTimeAr(inv.createdAt)} · {inv.items.length} أصناف ·{' '}
                         <span
                           className={
                             inv.status === 'paid'
-                              ? 'text-[#6CC497] font-bold'
+                              ? 'text-[#15803d] font-bold'
                               : inv.status === 'partial'
-                                ? 'text-amber-300 font-bold'
-                                : 'text-rose-300 font-bold'
+                                ? 'text-amber-800 font-bold'
+                                : 'text-rose-700 font-bold'
                           }
                         >
                           {inv.status === 'paid'
@@ -553,11 +553,11 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <div className="text-left">
-                        <span className="font-num text-xs sm:text-sm font-extrabold text-white block">
+                        <span className="font-num text-xs sm:text-sm font-extrabold text-[#111827] block">
                           {formatMoney(inv.totalAmount)} ج.م
                         </span>
                         {inv.remainingAmount > 0 && (
-                          <span className="font-num text-[10px] text-rose-300 block">
+                          <span className="font-num text-[10px] text-rose-700 block">
                             باقي {formatMoney(inv.remainingAmount)}
                           </span>
                         )}
@@ -568,9 +568,9 @@ export const MySalesTab: React.FC<MySalesTabProps> = ({
                           e.stopPropagation();
                           setEditingInvoice(inv);
                         }}
-                        className="glass-key min-h-[34px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-bold text-[#DCE9E1]"
+                        className="glass-key min-h-[34px] inline-flex items-center gap-1 rounded-xl px-2.5 text-[11px] font-bold text-[#111827]"
                       >
-                        <FileText className="h-3.5 w-3.5 text-[#8AB89E]" />
+                        <FileText className="h-3.5 w-3.5 text-[#374151]" />
                         <span>تفاصيل</span>
                       </button>
                     </div>

@@ -754,26 +754,28 @@ function MerchantOwnerApp() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-[#0A110D] text-[#E8F0EC] flex flex-col items-center justify-center gap-3 p-6">
-        <div className="h-10 w-10 rounded-full border-3 border-[#6CC497]/30 border-t-[#6CC497] animate-spin" />
-        <p className="text-xs font-bold text-[#9AC5AE]">جاري فتح Cash Dash...</p>
+      <div className="min-h-[100dvh] cd-app-bg text-[#111827] flex flex-col items-center justify-center gap-3 p-6">
+        <div className="glass-panel rounded-[20px] px-8 py-6 flex flex-col items-center gap-3">
+          <div className="h-9 w-9 rounded-full border-3 border-[#1faa53]/25 border-t-[#1faa53] animate-spin" />
+          <p className="text-xs font-bold text-[#374151]">جاري فتح Cash Dash...</p>
+        </div>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="min-h-[100dvh] bg-[#0A110D] text-[#E8F0EC] flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <div className="glass-panel max-w-md w-full rounded-2xl p-5 space-y-3">
-          <h2 className="text-base font-extrabold text-white">تعذر فتح Cash Dash</h2>
-          <p className="text-xs text-[#9AB3A4] leading-relaxed">{loadError}</p>
+      <div className="min-h-[100dvh] cd-app-bg text-[#111827] flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <div className="glass-panel max-w-md w-full rounded-[20px] p-5 space-y-3">
+          <h2 className="text-base font-bold text-[#111827] cd-text-shadow">تعذر فتح Cash Dash</h2>
+          <p className="text-xs text-[#374151] leading-relaxed">{loadError}</p>
           <button
             type="button"
             onClick={() => {
               setLoading(true);
               refreshData();
             }}
-            className="white-key w-full min-h-[42px] rounded-xl text-xs font-extrabold"
+            className="emerald-key w-full min-h-[44px] rounded-[8px] text-xs font-bold"
           >
             إعادة المحاولة
           </button>
@@ -797,30 +799,24 @@ function MerchantOwnerApp() {
   }
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-[#0A110D] text-[#E8F0EC] relative overflow-hidden">
-      {/* Soft Muted Olive Ambient Backdrop */}
-      <div className="pointer-events-none fixed inset-0">
-        <div className="absolute -top-28 right-1/4 h-72 w-72 rounded-full bg-[#1E4D36]/18 blur-[120px]" />
-        <div className="absolute bottom-10 left-1/5 h-64 w-64 rounded-full bg-[#163828]/14 blur-[110px]" />
-      </div>
-
+    <div className="h-[100dvh] flex flex-col cd-app-bg text-[#111827] relative overflow-hidden">
       <OfflineIndicator />
 
       {liveAlert && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md rounded-2xl border border-[#6CC497]/35 bg-[#122219]/95 px-4 py-2.5 text-xs font-bold text-[#E8F0EC] shadow-2xl flex items-center justify-between gap-2">
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md rounded-[16px] border border-[#111827]/20 bg-white/95 backdrop-blur-md px-4 py-2.5 text-xs font-bold text-[#111827] shadow-2xl flex items-center justify-between gap-2">
           <span>{liveAlert}</span>
           <button
             type="button"
             onClick={() => setLiveAlert(null)}
-            className="rounded-lg bg-white/10 px-2 py-1 text-[11px]"
+            className="rounded-lg bg-[#1faa53] text-white px-2.5 py-1 text-[11px] font-bold"
           >
             تم
           </button>
         </div>
       )}
 
-      {/* Compact Top App Bar */}
-      <header className="shrink-0 z-30 border-b border-white/10 bg-[#0A110D]/90 backdrop-blur-xl pt-safe">
+      {/* Frosted White Glass Top App Bar */}
+      <header className="shrink-0 z-30 border-b border-[#111827]/24 bg-white/78 backdrop-blur-md pt-safe shadow-sm">
         <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
           {activeTab !== 'home' && !accessState.isLocked ? (
             /* Calm Sub-Screen Header: ONLY Back Button + Full Screen Title */
@@ -828,13 +824,13 @@ function MerchantOwnerApp() {
               <button
                 type="button"
                 onClick={handleBackToHome}
-                className="glass-key min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-extrabold text-white shrink-0"
+                className="white-key min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold text-[#111827] shrink-0"
                 aria-label="رجوع"
               >
-                <ArrowRight className="h-4 w-4 text-[#6CC497]" />
+                <ArrowRight className="h-4 w-4 text-[#1faa53]" />
                 <span>رجوع</span>
               </button>
-              <h1 className="text-sm sm:text-base font-extrabold text-[#E8F0EC] truncate">
+              <h1 className="text-sm sm:text-base font-bold text-[#111827] cd-text-shadow-soft truncate">
                 {TAB_TITLES[activeTab]}
               </h1>
               <div className="w-[68px] shrink-0" aria-hidden="true" />
@@ -866,18 +862,18 @@ function MerchantOwnerApp() {
                   <button
                     type="button"
                     onClick={() => openModalWithHistory('subscription')}
-                    className="white-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap"
+                    className="emerald-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1 text-[11px] sm:text-xs font-bold whitespace-nowrap"
                   >
-                    <Crown className="h-3.5 w-3.5 text-[#B45309]" />
+                    <Crown className="h-3.5 w-3.5" />
                     <span>{accessState.ctaText}</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => openModalWithHistory('settings')}
-                    className="glass-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#DCE9E1] whitespace-nowrap"
+                    className="white-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#111827] whitespace-nowrap"
                   >
-                    <Settings className="h-3.5 w-3.5 text-[#8AB89E]" />
+                    <Settings className="h-3.5 w-3.5 text-[#374151]" />
                     <span>الإعدادات</span>
                   </button>
                 )}
@@ -893,19 +889,19 @@ function MerchantOwnerApp() {
           {accessState.isLocked ? (
             /* Hard Paywall Screen after 7-day trial or subscription expiry */
             <div className="min-h-[70dvh] flex items-center justify-center p-2">
-              <div className="glass-panel max-w-md w-full rounded-3xl p-6 text-center space-y-4 border border-[#EAB308]/35">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAB308]/15 border border-[#EAB308]/40">
-                  <Lock className="h-7 w-7 text-[#EAB308]" />
+              <div className="glass-panel max-w-md w-full rounded-[20px] p-6 text-center space-y-4">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 border border-amber-300">
+                  <Lock className="h-7 w-7 text-amber-700" />
                 </div>
                 <div className="space-y-1.5">
-                  <h2 className="text-base sm:text-lg font-extrabold text-white">
+                  <h2 className="text-base sm:text-lg font-bold text-[#111827] cd-text-shadow">
                     {accessState.phase === 'sub_expired'
                       ? 'انتهى اشتراكك — فعّل الآن'
                       : accessState.phase === 'sub_canceled'
                         ? 'تم إيقاف الاشتراك — اشترك الآن'
                         : 'انتهت الفترة المجانية (7 أيام)'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#9BB3A4] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
                     {accessState.phase === 'sub_expired'
                       ? 'انتهت مدة باقتك الحالية. جدّد الاشتراك الآن لمواصلة إدارة مبيعاتك وعملائك وفواتيرك بأمان.'
                       : 'انتهت مدة التجربة المجانية الخاصة بهذا الجهاز. اشترك الآن لمواصلة استخدام Cash Dash بكامل بياناتك المحفوظة.'}
@@ -914,9 +910,9 @@ function MerchantOwnerApp() {
                 <button
                   type="button"
                   onClick={() => openModalWithHistory('subscription')}
-                  className="white-key w-full min-h-[46px] rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2"
+                  className="emerald-key w-full min-h-[46px] rounded-[8px] text-sm font-bold flex items-center justify-center gap-2"
                 >
-                  <Crown className="h-4 w-4 text-[#B45309]" />
+                  <Crown className="h-4 w-4" />
                   <span>{accessState.ctaText}</span>
                 </button>
               </div>

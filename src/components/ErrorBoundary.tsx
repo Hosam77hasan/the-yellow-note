@@ -24,10 +24,10 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0A110D] text-[#E8F0EC] flex items-center justify-center p-6 text-center">
+        <div className="min-h-screen cd-app-bg text-[#111827] flex items-center justify-center p-6 text-center">
           <div className="glass-panel max-w-md w-full rounded-3xl p-6 space-y-4">
-            <h2 className="text-lg font-extrabold text-[#6CC497]">تنبيه من Cash Dash</h2>
-            <p className="text-xs text-[#9BB3A4] break-words">{this.state.message}</p>
+            <h2 className="text-lg font-extrabold text-[#15803d]">تنبيه من Cash Dash</h2>
+            <p className="text-xs text-[#4b5563] break-words">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}

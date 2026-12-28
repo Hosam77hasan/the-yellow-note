@@ -258,23 +258,23 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({ onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col w-full h-[100dvh] bg-[#0A110D] text-[#E8F0EC] overflow-hidden">
+    <div className="fixed inset-0 z-[70] flex flex-col w-full h-[100dvh] cd-app-bg text-[#111827] overflow-hidden">
       {/* Compact Sticky Top Bar */}
-      <header className="relative z-10 shrink-0 border-b border-white/10 bg-[#0A110D]/95 backdrop-blur-xl pt-safe">
+      <header className="relative z-10 shrink-0 border-b border-[#111827]/10 bg-white/85 backdrop-blur-xl backdrop-blur-xl pt-safe">
         <div className="mx-auto w-full max-w-4xl px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={onClose}
-              className="glass-key min-h-[38px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-white shrink-0"
+              className="glass-key min-h-[38px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold text-[#111827] shrink-0"
               aria-label="رجوع"
             >
-              <ArrowRight className="h-4 w-4 text-[#6CC497]" />
+              <ArrowRight className="h-4 w-4 text-[#15803d]" />
               <span>رجوع</span>
             </button>
             <div className="flex items-center gap-2 min-w-0">
-              <BookOpen className="h-4 w-4 text-[#EAB308] shrink-0" />
-              <h2 className="text-xs sm:text-base font-extrabold text-white truncate">
+              <BookOpen className="h-4 w-4 text-amber-700 shrink-0" />
+              <h2 className="text-xs sm:text-base font-extrabold text-[#111827] truncate">
                 كيف يعمل النظام
               </h2>
             </div>
@@ -284,16 +284,16 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({ onClose }) => 
             <button
               type="button"
               onClick={() => setViewMode((m) => (m === 'booklet' ? 'full_pdf' : 'booklet'))}
-              className="glass-key min-h-[36px] rounded-xl px-2.5 sm:px-3 text-[11px] sm:text-xs font-extrabold text-[#DCECE3] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="glass-key min-h-[36px] rounded-xl px-2.5 sm:px-3 text-[11px] sm:text-xs font-extrabold text-[#1f2937] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               {viewMode === 'booklet' ? (
                 <>
-                  <Layers className="h-3.5 w-3.5 text-[#6CC497]" />
+                  <Layers className="h-3.5 w-3.5 text-[#15803d]" />
                   <span>عرض الكل</span>
                 </>
               ) : (
                 <>
-                  <FileText className="h-3.5 w-3.5 text-[#EAB308]" />
+                  <FileText className="h-3.5 w-3.5 text-amber-700" />
                   <span>صفحة بصفحة</span>
                 </>
               )}
@@ -302,7 +302,7 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({ onClose }) => 
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-[#111827]/[0.06] shrink-0"
               aria-label="إغلاق"
             >
               <X className="h-4 w-4" />
@@ -372,7 +372,7 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({ onClose }) => 
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className={`font-num text-xs font-extrabold shrink-0 ${
-                            isActive ? 'text-[#6CC497]' : 'text-[#1E6B45]'
+                            isActive ? 'text-[#15803d]' : 'text-[#1E6B45]'
                           }`}
                         >
                           {sec.num}.
@@ -381,7 +381,7 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({ onClose }) => 
                       </div>
                       <ChevronLeft
                         className={`h-3.5 w-3.5 shrink-0 ${
-                          isActive ? 'text-[#6CC497]' : 'text-neutral-400'
+                          isActive ? 'text-[#15803d]' : 'text-neutral-400'
                         }`}
                       />
                     </button>
@@ -418,7 +418,7 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({ onClose }) => 
                       onClick={() =>
                         handleSelectSection(Math.min(GUIDE_SECTIONS.length - 1, activeIndex + 1))
                       }
-                      className="min-h-[44px] rounded-xl bg-[#1E6B45] hover:bg-[#175536] px-4 py-2 text-xs sm:text-sm font-extrabold text-white inline-flex items-center gap-1.5 disabled:opacity-40 transition"
+                      className="emerald-key min-h-[44px] rounded-[10px] px-4 py-2 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
                     >
                       <span>القسم التالي</span>
                       <ChevronLeft className="h-4 w-4" />

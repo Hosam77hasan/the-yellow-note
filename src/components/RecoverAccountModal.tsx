@@ -115,12 +115,12 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-md flex-col rounded-t-3xl sm:rounded-3xl text-[#E8F0EC] shadow-2xl border border-[#6CC497]/30"
+        className="glass-panel flex max-h-[92dvh] w-full sm:max-w-md flex-col rounded-t-3xl sm:rounded-3xl text-[#111827] shadow-2xl border border-[#1faa53]/35"
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[#111827]/10 px-4 py-3">
           <div className="flex items-center gap-2 min-w-0">
-            <CloudDownload className="h-5 w-5 text-[#6CC497] shrink-0" />
-            <h2 className="text-sm sm:text-base font-extrabold text-white truncate">
+            <CloudDownload className="h-5 w-5 text-[#15803d] shrink-0" />
+            <h2 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
               لدي حساب سابق — استرجاع الحساب
             </h2>
           </div>
@@ -128,7 +128,7 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-[#111827]/[0.06] shrink-0"
             aria-label="إغلاق"
           >
             <X className="h-4 w-4" />
@@ -138,13 +138,13 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
           {step === 'credentials' && (
             <form onSubmit={handleLookupSubmit} className="space-y-3.5">
-              <div className="rounded-2xl border border-[#6CC497]/30 bg-[#255C40]/20 p-3 text-[11px] sm:text-xs text-[#DCECE3] leading-relaxed">
-                إذا انتقلت لهاتف جديد أو مسحت بيانات المتصفح، أدخل <strong className="text-white">اسم التجارة</strong> (أو <strong className="text-white">كود الاسترجاع</strong>) مع <strong className="text-white">الباسوورد</strong> لاستعادة كافة منتجاتك وعملائك وفواتيرك واشتراكك فوراً.
+              <div className="rounded-2xl border border-[#1faa53]/35 bg-[#1faa53]/10 p-3 text-[11px] sm:text-xs text-white leading-relaxed">
+                إذا انتقلت لهاتف جديد أو مسحت بيانات المتصفح، أدخل <strong className="text-[#111827]">اسم التجارة</strong> (أو <strong className="text-[#111827]">كود الاسترجاع</strong>) مع <strong className="text-[#111827]">الباسوورد</strong> لاستعادة كافة منتجاتك وعملائك وفواتيرك واشتراكك فوراً.
               </div>
 
               <div>
-                <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#B6C9BD] mb-1">
-                  <Store className="h-3.5 w-3.5 text-[#6CC497]" />
+                <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#374151] mb-1">
+                  <Store className="h-3.5 w-3.5 text-[#15803d]" />
                   <span>اسم التجارة المسجل أو كود الاسترجاع (CD-...) *</span>
                 </label>
                 <input
@@ -157,12 +157,12 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
                     setIdentifier(e.target.value);
                   }}
                   placeholder="مثال: تجارة البركة أو CD-ABCD-1234"
-                  className="w-full min-h-[44px] rounded-xl border border-white/15 bg-[#0C1510] px-3.5 text-sm font-bold text-[#E8F0EC] placeholder:text-[#748C7E] focus:border-[#6CC497] outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-[#111827]/14 bg-white/88 px-3.5 text-sm font-bold text-[#111827] placeholder:text-[#6b7280] focus:border-[#1faa53] outline-none"
                 />
               </div>
 
               <div className="space-y-2 text-center">
-                <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#6CC497]">
+                <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#15803d]">
                   <Lock className="h-3.5 w-3.5" />
                   <span>أدخل باسوورد الحساب القديم (4 أرقام) *</span>
                 </div>
@@ -174,7 +174,7 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
                       className={`h-3.5 w-3.5 rounded-full border-2 transition ${
                         idx < pinCode.length
                           ? 'border-[#6CC497] bg-[#6CC497] scale-110'
-                          : 'border-white/25 bg-white/5'
+                          : 'border-[#111827]/20 bg-[#f9fafb]/65'
                       }`}
                     />
                   ))}
@@ -186,7 +186,7 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
                       key={d}
                       type="button"
                       onClick={() => handleTapDigit(d)}
-                      className="glass-key h-10 rounded-xl font-num text-base font-extrabold text-white"
+                      className="glass-key h-10 rounded-xl font-num text-base font-extrabold text-[#111827]"
                     >
                       {d}
                     </button>
@@ -195,14 +195,14 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleTapDigit('0')}
-                    className="glass-key h-10 rounded-xl font-num text-base font-extrabold text-white"
+                    className="glass-key h-10 rounded-xl font-num text-base font-extrabold text-[#111827]"
                   >
                     0
                   </button>
                   <button
                     type="button"
                     onClick={handleBackspace}
-                    className="glass-key h-10 rounded-xl text-[#8CA697] hover:text-white flex items-center justify-center"
+                    className="glass-key h-10 rounded-xl text-[#4b5563] hover:text-[#111827] flex items-center justify-center"
                     aria-label="مسح"
                   >
                     <Delete className="h-4 w-4" />
@@ -211,7 +211,7 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
               </div>
 
               {errorText && (
-                <p className="rounded-xl border border-rose-400/40 bg-rose-950/45 p-2.5 text-xs font-bold text-rose-200 text-center leading-relaxed">
+                <p className="rounded-xl border border-rose-300 bg-rose-950/45 p-2.5 text-xs font-bold text-rose-800 text-center leading-relaxed">
                   {errorText}
                 </p>
               )}
@@ -229,21 +229,21 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
 
           {step === 'questions' && foundRecord && (
             <form onSubmit={handleVerifyQuestionsSubmit} className="space-y-3">
-              <div className="rounded-2xl border border-[#6CC497]/35 bg-[#255C40]/20 p-3 space-y-1">
-                <div className="flex items-center gap-2 text-[#6CC497]">
+              <div className="rounded-2xl border border-[#1faa53]/35 bg-[#1faa53]/10 p-3 space-y-1">
+                <div className="flex items-center gap-2 text-[#15803d]">
                   <ShieldCheck className="h-4 w-4 shrink-0" />
-                  <span className="text-xs sm:text-sm font-extrabold text-white">
+                  <span className="text-xs sm:text-sm font-extrabold text-[#111827]">
                     تم العثور على حساب: {foundRecord.tradeName}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#B6C9BD]">
+                <p className="text-[11px] text-[#374151]">
                   أجب عن أسئلة الأمان الثلاثة كما سجلتها لإكمال فتح حسابك على هذا الجهاز:
                 </p>
               </div>
 
               {foundRecord.securityQuestions.slice(0, 3).map((sq, idx) => (
                 <div key={sq.question}>
-                  <label className="block text-[11px] font-bold text-[#B6C9BD] mb-1">
+                  <label className="block text-[11px] font-bold text-[#374151] mb-1">
                     {idx + 1}. {sq.question}
                   </label>
                   <input
@@ -257,13 +257,13 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
                       setAnswers(next);
                     }}
                     placeholder="اكتب إجابتك المسجلة..."
-                    className="w-full min-h-[42px] rounded-xl border border-white/15 bg-[#0C1510] px-3 text-xs sm:text-sm font-semibold text-[#E8F0EC] outline-none focus:border-[#6CC497]"
+                    className="w-full min-h-[42px] rounded-xl border border-[#111827]/14 bg-white/88 px-3 text-xs sm:text-sm font-semibold text-[#111827] outline-none focus:border-[#1faa53]"
                   />
                 </div>
               ))}
 
               {errorText && (
-                <p className="rounded-xl border border-rose-400/40 bg-rose-950/45 p-2.5 text-xs font-bold text-rose-200 text-center leading-relaxed">
+                <p className="rounded-xl border border-rose-300 bg-rose-950/45 p-2.5 text-xs font-bold text-rose-800 text-center leading-relaxed">
                   {errorText}
                 </p>
               )}
@@ -276,7 +276,7 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
                     setErrorText(null);
                     setStep('credentials');
                   }}
-                  className="glass-key min-h-[44px] rounded-xl px-4 text-xs font-bold text-[#DCE9E1] inline-flex items-center gap-1"
+                  className="glass-key min-h-[44px] rounded-xl px-4 text-xs font-bold text-[#111827] inline-flex items-center gap-1"
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
                   <span>رجوع</span>
@@ -295,11 +295,11 @@ export const RecoverAccountModal: React.FC<RecoverAccountModalProps> = ({
 
           {step === 'success' && (
             <div className="py-6 text-center space-y-3">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#255C40]/35 border border-[#6CC497]/50">
-                <CheckCircle2 className="h-8 w-8 text-[#6CC497]" />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1faa53]/12 border border-[#1faa53]/35">
+                <CheckCircle2 className="h-8 w-8 text-[#15803d]" />
               </div>
-              <h3 className="text-base font-extrabold text-white">تم استرجاع حسابك بنجاح!</h3>
-              <p className="text-xs text-[#B6C9BD]">
+              <h3 className="text-base font-extrabold text-[#111827]">تم استرجاع حسابك بنجاح!</h3>
+              <p className="text-xs text-[#374151]">
                 تم ربط هذا الجهاز بحسابك السحابي وإعادة تحميل جميع شاشاتك كما كانت.
               </p>
             </div>
