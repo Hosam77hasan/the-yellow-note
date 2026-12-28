@@ -170,8 +170,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked, onAcco
             transition={{ type: 'spring', stiffness: 450, damping: 22 }}
             className={`h-4 w-4 rounded-full border-2 transition-colors ${
               filled
-                ? 'border-[#6CC497] bg-[#6CC497]'
-                : 'border-[#111827]/20 bg-[#f9fafb]/65'
+                ? 'border-[#1faa53] bg-[#1faa53] shadow-[0_0_8px_rgba(31,170,83,0.3)]'
+                : 'border-[#111827]/22 bg-white'
             }`}
           />
         );
@@ -244,7 +244,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked, onAcco
               className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover shadow-xl"
             />
           </motion.div>
-          <span dir="ltr" className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111827] leading-tight">
+          <span
+            dir="ltr"
+            className="text-xl sm:text-2xl font-editorial-display tracking-wide text-[#111827] leading-tight"
+          >
             Cash Dash
           </span>
           {settings?.tradeName && (
@@ -531,8 +534,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked, onAcco
                 className="space-y-3 text-center"
               >
                 <div>
-                  <h2 className="text-sm sm:text-base font-extrabold text-[#111827]">أدخل الباسوورد للدخول</h2>
-                  <p className="text-[11px] text-[#4b5563] mt-0.5">4 أرقام</p>
+                  <h2 className="text-sm sm:text-base font-bold text-[#111827]">أدخل الباسوورد للدخول</h2>
+                  <p className="text-[11px] font-medium text-[#6b7280] mt-0.5">4 أرقام</p>
                 </div>
 
                 {renderPinDots(loginPin)}
@@ -566,7 +569,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked, onAcco
             <button
               type="button"
               onClick={() => setShowRecoverModal(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#15803d] hover:text-[#111827] py-1.5 px-3 rounded-xl"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803d] hover:text-[#111827] py-1.5 px-3 rounded-xl transition"
             >
               <CloudDownload className="h-3.5 w-3.5" />
               <span>لدي حساب سابق (استرجاع من جهاز آخر)</span>
@@ -581,9 +584,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ settings, onUnlocked, onAcco
                 setTimeout(() => setShareMsg(null), 2500);
               }
             }}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4b5563] hover:text-[#111827] py-1 px-3 rounded-xl"
+            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4b5563] hover:text-[#111827] py-1 px-3 rounded-xl transition"
           >
-            <Share2 className="h-3.5 w-3.5 text-[#15803d]" />
+            <Share2 className="h-3.5 w-3.5 text-[#1faa53]" />
             <span>مشاركة رابط التطبيق</span>
           </button>
           {shareMsg && (

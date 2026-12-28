@@ -187,7 +187,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
             <div className="space-y-4">
               <div className="space-y-1 text-center">
                 <h2 className="text-base sm:text-lg font-extrabold text-amber-800">
-                  أضف التطبيق إلى الشاشة الرئيسية
+                  حمل التطبيق
                 </h2>
                 <p className="text-xs text-[#374151] leading-relaxed">
                   على هواتف آيفون (Safari) لا يسمح النظام بالتثبيت التلقائي بزر واحد — أضفه في خطوة سريعة ليفتح بملء الشاشة:
@@ -269,7 +269,7 @@ export const InstallFirstScreen: React.FC<InstallFirstScreenProps> = ({
                 ) : (
                   <>
                     <Download className="h-4.5 w-4.5 text-[#1A422E] shrink-0" />
-                    <span>أضف إلى الشاشة الرئيسية</span>
+                    <span>حمل التطبيق</span>
                   </>
                 )}
               </button>

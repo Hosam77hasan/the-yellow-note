@@ -231,20 +231,18 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
     <div className="h-[100dvh] flex flex-col cd-app-bg text-[#111827] relative overflow-hidden">
       <OfflineIndicator />
 
-      {/* Restricted Rep Top Bar */}
-      <header className="shrink-0 z-30 border-b border-[#111827]/15 bg-white/80 backdrop-blur-xl pt-safe shadow-sm">
-        <div className="mx-auto max-w-4xl px-2.5 sm:px-6 min-h-14 py-1.5 flex items-center justify-between gap-2">
+      {/* Floating Transparent Rep Header */}
+      <header className="shrink-0 z-30 pt-safe bg-transparent border-0 shadow-none">
+        <div className="mx-auto max-w-4xl px-3 sm:px-6 min-h-14 py-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-white border border-[#111827]/15 p-1 shadow-sm shrink-0 flex items-center justify-center">
-              <img
-                src={`${import.meta.env.BASE_URL || '/'}rep-emblem-192.png`}
-                alt="Cash Dash"
-                className="h-full w-full object-contain rounded-lg"
-              />
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL || '/'}rep-emblem-192.png`}
+              alt="Cash Dash"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-contain shrink-0 border border-[#111827]/12 bg-white p-0.5 shadow-sm"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <span className="text-[11px] sm:text-sm font-bold text-[#111827] cd-text-shadow-soft truncate">
+                <span className="text-[12px] sm:text-sm font-bold text-[#111827] truncate">
                   {repDisplayName}
                 </span>
                 <BadgeCheck className="h-3.5 w-3.5 text-[#1faa53] shrink-0" />
@@ -256,8 +254,8 @@ export const RepWorkspace: React.FC<RepWorkspaceProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="text-left rounded-xl border border-[#111827]/14 bg-[#f9fafb]/80 px-2.5 py-1">
-              <span className="block text-[8.5px] sm:text-[9.5px] font-bold text-[#4b5563] whitespace-nowrap">
+            <div className="text-left rounded-xl border border-[#111827]/8 bg-white px-2.5 py-1 shadow-sm">
+              <span className="block text-[8.5px] sm:text-[9.5px] font-bold text-[#6b7280] whitespace-nowrap">
                 مبيعاتي اليوم
               </span>
               <span className="font-num text-[11px] sm:text-xs font-bold text-[#15803d] whitespace-nowrap">

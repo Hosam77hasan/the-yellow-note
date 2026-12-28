@@ -515,12 +515,13 @@ function MerchantOwnerApp() {
     return computeAccessState(trialFirstSeenMs, effectiveSub);
   }, [trialFirstSeenMs, effectiveSub, timeTick]);
 
-  // Seed initial history guard once unlocked so hardware Back / edge-swipe stays inside the app
+  // Ensure initial history entry is marked home without adding an extra guard entry so single Back exits immediately
   useEffect(() => {
     if (!unlocked) return;
     try {
-      window.history.replaceState({ cdView: 'home' }, '');
-      window.history.pushState({ cdView: 'home', cdGuard: true }, '');
+      if (!(window.history.state as { cdView?: string } | null)?.cdView) {
+        window.history.replaceState({ cdView: 'home' }, '');
+      }
     } catch {
       // Ignore history restrictions
     }
@@ -567,12 +568,7 @@ function MerchantOwnerApp() {
         setActiveTab(nextTab && nextTab !== cur.activeTab ? nextTab : 'home');
         return;
       }
-      // On home screen: re-arm guard so accidental single back-swipe doesn't exit immediately
-      try {
-        window.history.pushState({ cdView: 'home', cdGuard: true }, '');
-      } catch {
-        // Ignore
-      }
+      // On home screen: do NOT re-arm guard so Back exits the app immediately on the first press
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -815,28 +811,28 @@ function MerchantOwnerApp() {
         </div>
       )}
 
-      {/* Frosted White Glass Top App Bar */}
-      <header className="shrink-0 z-30 border-b border-[#111827]/24 bg-white/78 backdrop-blur-md pt-safe shadow-sm">
+      {/* Floating Transparent Top Header (zero box/background/border) */}
+      <header className="shrink-0 z-30 pt-safe bg-transparent border-0 shadow-none">
         <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
           {activeTab !== 'home' && !accessState.isLocked ? (
-            /* Calm Sub-Screen Header: ONLY Back Button + Full Screen Title */
+            /* Calm Sub-Screen Floating Header */
             <div className="flex items-center justify-between gap-3 w-full">
               <button
                 type="button"
                 onClick={handleBackToHome}
-                className="white-key min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold text-[#111827] shrink-0"
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-1 py-1 text-xs font-bold text-[#111827] hover:text-[#1faa53] active:scale-95 transition shrink-0"
                 aria-label="رجوع"
               >
                 <ArrowRight className="h-4 w-4 text-[#1faa53]" />
                 <span>رجوع</span>
               </button>
-              <h1 className="text-sm sm:text-base font-bold text-[#111827] cd-text-shadow-soft truncate">
+              <h1 className="text-sm sm:text-base font-bold text-[#111827] truncate">
                 {TAB_TITLES[activeTab]}
               </h1>
-              <div className="w-[68px] shrink-0" aria-hidden="true" />
+              <div className="w-[56px] shrink-0" aria-hidden="true" />
             </div>
           ) : (
-            /* Home Screen (or Paywall) Header: Logo + Settings (or Subscribe CTA) */
+            /* Home Screen (or Paywall) Floating Header: Logo + Bare Gear Icon */
             <>
               <div
                 onClick={() => {
@@ -854,7 +850,11 @@ function MerchantOwnerApp() {
                 }}
                 className="whitespace-nowrap shrink-0 text-right cursor-default select-none"
               >
-                <AppLogo size="sm" tradeName={isPreviewMode ? undefined : settings?.tradeName} />
+                <AppLogo
+                  size="sm"
+                  tone="dark"
+                  tradeName={isPreviewMode ? undefined : settings?.tradeName}
+                />
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -871,10 +871,10 @@ function MerchantOwnerApp() {
                   <button
                     type="button"
                     onClick={() => openModalWithHistory('settings')}
-                    className="white-key min-h-[34px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#111827] whitespace-nowrap"
+                    className="p-2 text-[#111827] hover:text-[#1faa53] active:scale-90 transition shrink-0"
+                    aria-label="الإعدادات"
                   >
-                    <Settings className="h-3.5 w-3.5 text-[#374151]" />
-                    <span>الإعدادات</span>
+                    <Settings className="h-5 w-5" />
                   </button>
                 )}
               </div>
